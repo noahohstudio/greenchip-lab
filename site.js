@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261202a';
+  const VER = '20261202b';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };

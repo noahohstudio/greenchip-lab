@@ -10,7 +10,7 @@ window.LIB = {
   title: 'greenchip lab',
   // Where comments live once hosted: the Google Sheet's web app address (lab/hosting/comments-sheet.gs), ending in /exec.
   // Empty here means the local server's api/comments (Noah, Dec 1, chose GitHub Pages + Google Sheet).
-  commentsApi: '',
+  commentsApi: 'https://script.google.com/macros/s/AKfycbxRR41Nba_80ZUZLQdtpoiSQLo3OqdhstVCCzaSvualmTkkT1gBn3CXBRlDpO97K_p6/exec',  // deployed Dec 1 from Noah's Google account
   lede: 'Concepts for Mason: wallet, patronage, and the identity and motion they share. Each flow plays as a loop: your screens as they are, then the new flow beside the screen it answers.',
   // Each of Mason's screens' height in points (all are 402 wide). Taller than 874 scrolls in the phone; shorter sits at
   // the top. Read from the exports in before/.
