@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>05 Backed since, in every thread</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   .lay-body, #tbody { position: absolute; left: 0; right: 0; top: 109px; bottom: 0; padding: 15px var(--gc-m) 0; overflow: hidden; }
   .rep { padding: 14px 0; border-top: 1px solid var(--gc-divider); }
@@ -25,9 +25,9 @@
   <div class="under" id="thread"></div>
   <div class="layer" id="settings"></div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 // The note and Priya's reply are Mason's own (Q3.5, Q3.2). Replies the file doesn't have are drawn as lines, not words.
@@ -51,21 +51,21 @@ $('#settings').innerHTML = GC.head('Mason Webb', '&lt;', '') + `<div class="lay-
 GC.flow({
   steps: [
     { dur: 3800, then: 'Q3.5', view: 'supporter view',
-      cap: 'A critique thread on Mason\'s work. It reads the same for everyone: no filter, no backers\' corner.',
+      cap: 'Solution: one thread for everyone. No backers\' corner.',
       run: async () => { $$('.rep').forEach((r, i) => { r.style.animation = `rise .5s var(--gc-ease) ${i * 90}ms both`; }); } },
     { dur: 3800, then: 'Q2.1', view: 'supporter view',
-      cap: 'Whether it shows is the patron\'s choice, in their settings for that artist, off by default.',
+      cap: 'Solution: showing it is the patron\'s choice, off by default.',
       run: async () => { await GC.touch('.reply-bar .mute'); GC.push($('#settings'), $('#thread')); } },
     { dur: 2800, then: 'Q2.1', view: 'supporter view',
       focus: '#tog',
-      cap: 'On: it says how long, never how much.',
+      cap: 'Solution: it says how long, never how much.',
       run: async () => { await GC.touch('#tog'); $('#tog').setAttribute('aria-checked', 'true'); GC.haptic(); } },
     { dur: 4000, then: 'Q3.2', view: 'supporter view',
       focus: '#r-pr .since',
-      cap: 'Back in the thread, under Priya\'s name, small and grey: backing Mason since Aug. Matter of fact, no badge.',
+      cap: 'Solution: under Priya\'s name, small and grey: backing Mason since Aug.',
       run: async () => { await GC.touch([28, 86]); GC.pop($('#settings'), $('#thread')); await GC.sleep(500); $('#r-pr .since').classList.add('on'); } },
     { dur: 4000, then: 'O1.8', view: 'artist view',
-      cap: 'Mason sees the same thread, word for word. Who backs Mason stays private, in the patrons list, O1.8.',
+      cap: 'Solution: Mason sees the same thread. Who backs Mason stays private.',
       run: async () => { const t = $('#thread'); t.style.transition = 'opacity .3s'; t.style.opacity = .2; await GC.sleep(300); t.style.opacity = 1; } }
   ]
 });

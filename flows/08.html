@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>08 There and back, without the noise</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   .lbl { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 16px; margin-bottom: 6px; }
   .web__top svg { width: 11px; height: 11px; stroke: var(--gc-off-white); fill: none; stroke-width: 1.5; opacity: .7; }
@@ -37,9 +37,9 @@
     <div class="stage" id="res"></div>
   </div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 // Q1.5, in Mason's words, without the fee row (a supporter never pays one). Rows by name, alphabetical.
@@ -66,27 +66,27 @@ GC.flow({
   steps: [
     { dur: 3400, then: 'Q1.5', view: 'supporter view',
       focus: '.pdock .row',
-      cap: 'The summary shows only what applies. No "greenchip fee $0.00": a supporter never pays one.',
+      cap: 'Solution: only what applies. No greenchip fee of $0.00.',
       run: async () => { $$('#list .row').forEach((r, i) => { r.style.animationDelay = i * 60 + 'ms'; }); } },
     { dur: 3000, then: 'Q1.5', view: 'supporter view', edge: 'Edge case: no one picked',
-      cap: 'No one picked: it says so, and the button waits.',
+      cap: 'Solution: no one picked yet? It says so, and the button waits.',
       run: async () => { fill([]); } },
     { dur: 5200, then: 'Q1.5', view: 'supporter view', edge: 'Edge case: a lot',
       focus: '#list',
-      cap: 'A lot: the list scrolls in the middle and fades at both ends, one value everywhere. The total and the button stay put.',
+      cap: 'Solution: a long list scrolls; the total and the button stay put.',
       run: async () => { fill(LOT); await GC.sleep(700); await GC.scroll('#list', 200, 1600); await GC.sleep(300); await GC.scroll('#list', 0, 900); } },
     { dur: 2600, then: 'Q1.5', view: 'supporter view', cap: 'Back to a few.',
       run: async () => { fill(FEW); } },
     { dur: 3600, then: 'Q1.6', view: 'supporter view',
       focus: '.web__top',
-      cap: 'Continue on the web: greenchip.art rises over the app with the browser\'s bar. You can tell you\'ve left.',
+      cap: 'Solution: greenchip.art rises over the app, with the browser\'s bar.',
       run: async () => { await GC.touch('#go'); GC.toWeb($('#app'), $('#web')); } },
     { dur: 3600, then: 'Q1.7', view: 'supporter view',
       focus: '#backto',
-      cap: 'The web\'s result has one way back, Back to greenchip, because this page is outside the app.',
+      cap: 'Solution: the web page has one way back.',
       run: async () => { await GC.touch('#pay'); $('#wpay').style.display = 'none'; const r = $('#wres'); r.style.display = ''; r.style.animation = 'rise .5s var(--gc-ease) both'; } },
     { dur: 4800, then: 'Q1.7', view: 'supporter view',
-      cap: 'The page sinks away and the app takes it from there: the shared ending, See Mason\'s work first.',
+      cap: 'Solution: the app takes it from there, with the shared ending.',
       run: async () => { await GC.touch('#backto'); GC.fromWeb($('#app'), $('#web')); $('#res').classList.add('is-on'); await GC.sleep(350); $('#res .end').classList.add('in'); } }
   ]
 });

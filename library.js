@@ -29,8 +29,8 @@ window.LIB = {
       title: 'One wallet, with the money you can read', line: 'The balance, then what\'s held, then every row by month. Withdraw is a pill you hold.',
       date: 'Nov 30', kind: 'flow', src: 'flows/01.html',
       before: [
-        { focus: [[312, 76, 74, 28], [16, 231, 330, 20]], code: 'R1.10', cap: 'Every row sits at one level. One line covers every hold, and Withdraw is a word in the corner.' },
-        { focus: [[16, 204, 370, 104]], code: 'R1.12', cap: 'Withdrawing is its own screen with two choices: wait for the 15th, or instant at 1%.' }
+        { focus: [[312, 76, 74, 28], [16, 231, 330, 20]], code: 'R1.10', cap: 'Problem: every row looks the same, and Withdraw hides in the corner.' },
+        { focus: [[16, 204, 370, 104]], code: 'R1.12', cap: 'Problem: withdrawing takes a whole extra screen.' }
       ],
       breaks: [],
       open: ['$20.33 of the $140.33 held has no row in R1.10 [?].', 'Who marks a sale arrived: the buyer, the artist or the carrier [?].', 'Prints 5 to 7 in the edge case are samples.']
@@ -39,8 +39,8 @@ window.LIB = {
       title: 'The month, in squares', line: 'Each kind of money as grey squares, greenchip\'s share outlined. Tap one and it turns green.',
       date: 'Nov 30', kind: 'flow', src: 'flows/02.html',
       before: [
-        { focus: [[16, 124, 370, 214]], code: 'R1.15', cap: 'The artist\'s month is a table of percentages: exact, but it reads like a spreadsheet, not a month.' },
-        { focus: [[16, 192, 370, 236]], code: 'Q2.2', cap: 'The supporter\'s charge is exact too, but where each dollar went takes reading line by line.' }
+        { focus: [[16, 124, 370, 214]], code: 'R1.15', cap: 'Problem: the month reads like a spreadsheet of percentages.' },
+        { focus: [[16, 192, 370, 236]], code: 'Q2.2', cap: 'Problem: where each dollar went takes reading line by line.' }
       ],
       breaks: ['The squares are new to Mason\'s system. They use only its grey and its green, and green marks the one kind you opened.'],
       open: ['September\'s single rows aren\'t in the file: the two shown are November\'s patrons on September\'s charge day.', 'One square is about $20 for the artist and $1 for the supporter: one scale for both, or not [?].']
@@ -49,7 +49,7 @@ window.LIB = {
       title: 'Given, as a list or a gallery', line: 'What goes out each month and what went once, apart. Rows slide open as shelves of the work.',
       date: 'Nov 30', kind: 'flow', src: 'flows/03.html',
       before: [
-        { focus: [[16, 180, 200, 26], [16, 420, 370, 50]], code: 'Q2.1', cap: 'Given puts $55 a month beside Kai O.\'s $75 once, and nothing shows what the money touched.' }
+        { focus: [[16, 180, 200, 26], [16, 420, 370, 50]], code: 'Q2.1', cap: 'Problem: monthly and one-time giving sit mixed, and the work never shows.' }
       ],
       breaks: [],
       open: ['The long name in the edge case is a sample.']
@@ -58,8 +58,8 @@ window.LIB = {
       title: 'Offers as wall labels', line: 'The thing first, then its name, a line and the price. The 8% lives only in payment details.',
       date: 'Nov 30', kind: 'flow', src: 'flows/04.html',
       before: [
-        { focus: [[16, 162, 370, 34], [16, 220, 370, 202]], code: 'Q1.3', cap: 'The offers read as a price list in boxes. Studio window is there twice, and the 8% sits at the top.' },
-        { focus: [[20, 122, 362, 366], [306, 594, 80, 26], [16, 712, 240, 24]], code: 'OD1.1', cap: 'The offer page uses a generated photo, a green price and a public count.' }
+        { focus: [[16, 162, 370, 34], [16, 220, 370, 202]], code: 'Q1.3', cap: 'Problem: the offers read as a price list, with the 8% on top.' },
+        { focus: [[20, 122, 362, 366], [306, 594, 80, 26], [16, 712, 240, 24]], code: 'OD1.1', cap: 'Problem: a generated photo, a green price and a public count.' }
       ],
       breaks: ['The price on the offer page is off-white, not green: green marks one thing per screen, and the price isn\'t the live thing.'],
       open: ['Q1: How the 8% is charged: on the whole pledge, as Q2.2\'s figures do, or only above the floor. The window\'s $34.04 waits on it.',
@@ -70,7 +70,7 @@ window.LIB = {
       title: 'Backed since, in every thread', line: 'Under a backer\'s name in any thread, how long, never how much, if they choose.',
       date: 'Nov 30', kind: 'flow', src: 'flows/05.html',
       before: [
-        { focus: [[16, 205, 370, 236]], code: 'Q3.5', cap: 'Studio notes and threads say nothing about who has stood behind the work, or for how long.' }
+        { focus: [[16, 205, 370, 236]], code: 'Q3.5', cap: 'Problem: threads never show who has stood behind the work.' }
       ],
       breaks: [],
       open: ['Replies other than Priya\'s aren\'t in the file, so they\'re drawn as lines, not words.']
@@ -79,8 +79,8 @@ window.LIB = {
       title: 'Open to patrons first', line: 'An artist opens a new offer to patrons first, then to everyone on a day they set.',
       date: 'Nov 30', kind: 'flow', src: 'flows/06.html',
       before: [
-        { focus: [[20, 562, 362, 44]], code: 'O1.2', cap: 'Making an offer opens it to everyone at once. Patrons get no first look at what\'s new.' },
-        { focus: [[20, 122, 362, 244], [306, 384, 80, 26], [16, 490, 300, 22]], code: 'OD1.2', cap: 'The class page has two greens, the price and the date, and a generated photo.' }
+        { focus: [[20, 562, 362, 44]], code: 'O1.2', cap: 'Problem: patrons get no first look at a new offer.' },
+        { focus: [[20, 122, 362, 244], [306, 384, 80, 26], [16, 490, 300, 22]], code: 'OD1.2', cap: 'Problem: two greens and a generated photo.' }
       ],
       breaks: ['The viewer label sits over the phone, not in the screen: Mason\'s rule asks for one on every screen, and Noah asked that the screens not spell it out.'],
       open: ['Spots left wait on Q2.', 'If a backed class never starts [?].', 'The mark\'s icon waits on an icon library.', 'The day it opens to everyone (Dec 6) is a sample.']
@@ -89,7 +89,7 @@ window.LIB = {
       title: 'The moment you back someone', line: 'The square spins once, opens into the work\'s frame, and the work comes in. Nothing lands on it.',
       date: 'Nov 30', kind: 'flow', src: 'flows/07.html',
       before: [
-        { focus: [[20, 458, 362, 46]], code: 'Q1.7', cap: 'The moment you back someone is text on black, and Open wallet comes first.' }
+        { focus: [[20, 458, 362, 46]], code: 'Q1.7', cap: 'Problem: backing someone ends on plain text, and Open wallet leads.' }
       ],
       breaks: [],
       open: ['Q4: Whether the app can show this after paying on the web.']
@@ -98,8 +98,8 @@ window.LIB = {
       title: 'There and back, without the noise', line: 'Only what applies, a list that scrolls with the button fixed, and the web told apart.',
       date: 'Nov 30', kind: 'flow', src: 'flows/08.html',
       before: [
-        { focus: [[16, 370, 370, 24]], code: 'Q1.5', cap: 'The summary shows a greenchip fee of $0.00, a line about nothing.' },
-        { focus: [[20, 70, 362, 40]], code: 'Q1.6', cap: 'greenchip.art\'s checkout looks like one more screen of the app. Nothing says you\'ve left.' }
+        { focus: [[16, 370, 370, 24]], code: 'Q1.5', cap: 'Problem: a greenchip fee of $0.00, a line about nothing.' },
+        { focus: [[20, 70, 362, 40]], code: 'Q1.6', cap: 'Problem: the web checkout looks like part of the app.' }
       ],
       breaks: ['The browser bar and the rise from below are iOS\'s, not Mason\'s system: it\'s how a page opened from an app looks, so you know you\'ve left.'],
       open: ['Q4: Why every payment is on the web, and Apple\'s rules for the link out.', 'Whether Back to greenchip can open the app on the result [?].', 'The long list is a sample: someone backing many of Mason\'s offers.']
@@ -108,8 +108,8 @@ window.LIB = {
       title: 'Real endings, on one baseline', line: 'Six endings, each tailored, all in one order: the thing, what happened, what it means, the next thing.',
       date: 'Nov 30', kind: 'flow', src: 'flows/09.html',
       before: [
-        { focus: [[16, 292, 370, 170]], code: 'Z3.1', cap: '56 taps from 35 screens land on this one shared "Done.", whatever they did.' },
-        { focus: [[20, 130, 362, 66], [20, 250, 362, 150]], code: 'Q2.3', cap: 'Mason\'s own pause screen already shows the way: what happened, what it means, what\'s next.' }
+        { focus: [[16, 292, 370, 170]], code: 'Z3.1', cap: 'Problem: 56 taps from 35 screens all end on one "Done."' },
+        { focus: [[20, 130, 362, 66], [20, 250, 362, 150]], code: 'Q2.3', cap: 'Already right: what happened, what it means, what\'s next.' }
       ],
       breaks: [],
       open: ['The critique seat\'s date and place [?].']

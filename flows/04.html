@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>04 Offers as wall labels</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   #obody { bottom: 0; padding-bottom: 120px; }
   .wl .art { height: 210px; }
@@ -30,9 +30,9 @@
   <div class="layer under" id="offer"></div>
   <div class="layer" id="pledge"></div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 // Q1.3, Nov 27, in Mason's words and prices. Studio window once; Painting class last (Noah, Nov 29). Photos are CC0
@@ -79,25 +79,25 @@ GC.flow({
   steps: [
     { dur: 3800, then: 'Q1.3', view: 'supporter view',
       focus: '#o-sw',
-      cap: 'Each offer shows the thing first, then its name, a line and the price set small. A wall label, not a shop.',
+      cap: 'Solution: each offer reads like a wall label, the thing first.',
       run: async () => { $$('.wl').forEach((w, i) => { w.style.animation = `rise .55s var(--gc-ease) ${i * 80}ms both`; }); } },
     { dur: 4200, then: 'Q1.3', view: 'supporter view',
-      cap: 'Studio window appears once, not twice, and Painting class stays last. The 8% is gone from the top.',
+      cap: 'Solution: Studio window once, and no 8% on top.',
       run: async () => { await GC.sleep(300); await GC.scroll('#obody', $('#obody').scrollHeight, 3000); } },
     { dur: 2600, then: 'OD1.1', view: 'supporter view',
-      cap: 'Real photos stand in for the offers until Mason\'s own are in. Nothing generated.',
+      cap: 'Solution: real photos until Mason\'s own are in. Nothing generated.',
       run: async () => { await GC.scroll('#obody', $('#o-sh').offsetTop - 30, 1200); await GC.touch('#o-sh .art'); GC.push($('#offer'), $('#offers')); } },
     { dur: 3600, then: 'OD1.1', view: 'supporter view',
-      cap: 'The offer page carries no 8% and no count. The screen where you choose stays about the work.',
+      cap: 'Solution: no 8% and no count on the offer page.',
       run: async () => {} },
     { dur: 3000, then: 'Q1.5', view: 'supporter view',
-      cap: 'The fee lives in one place only: Payment details, one tap away.',
+      cap: 'Solution: the fee lives only in Payment details.',
       run: async () => { await GC.touch('#pledgeBtn'); GC.push($('#pledge'), $('#offer')); } },
     { dur: 4800, then: 'Q1.5', view: 'supporter view',
       focus: '#win .ledger .lead',
-      cap: 'A window, technical on purpose, figures aligned, that leads with what reaches the studio.',
+      cap: 'Solution: it leads with what reaches the studio.',
       run: async () => { await GC.touch('#det'); win.open(); } },
-    { dur: 2200, then: 'Q1.5', view: 'supporter view', cap: 'Pull it down and the pledge is as it was.',
+    { dur: 2200, then: 'Q1.5', view: 'supporter view', cap: 'Pull it down to go back.',
       run: async () => { await GC.touch([201, 470], { to: [201, 760], dur: 380 }); win.close(); } }
   ]
 });

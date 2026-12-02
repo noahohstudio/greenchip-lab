@@ -81,7 +81,9 @@ html.solo .screen { border-radius: 44px; box-shadow: 0 0 0 1px rgba(26, 26, 26, 
 /* Cards and fields */
 .card { border: 1px solid var(--gc-inactive); border-radius: var(--gc-r-field); padding: 14px 15px 15px; transition: border-color .25s var(--gc-ease); }
 .card.is-on { border-color: var(--gc-off-white); }
-.field { width: 100%; height: 41px; padding: 10px; border: 1px solid var(--gc-off-white); border-radius: var(--gc-r-field); font: var(--gc-l1); }
+/* One-line fields have round ends and a 16 pt inset, as Mason draws them on O1.2 and on greenchip.art's checkout (Q1.6);
+   a multi-line box stays square (Dec 1). His token sheet says 4 pt, but these are the screens he drew. */
+.field { width: 100%; height: 41px; padding: 10px 16px; border: 1px solid var(--gc-off-white); border-radius: var(--gc-r-pill); font: var(--gc-l1); }
 .field::placeholder { color: var(--gc-inactive); }
 
 /* Toggle */

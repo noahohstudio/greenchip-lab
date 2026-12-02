@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>06 Open to patrons first</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   .lay-body, .pane { position: absolute; left: 0; right: 0; top: 109px; bottom: 0; padding: 15px var(--gc-m) 0; overflow: hidden; }
   .lbl { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 16px; margin-bottom: 6px; }
-  .field { display: flex; align-items: center; padding: 0 14px; }  /* Mason's 4 pt field corner, like the One line box and 07 (Dec 1) */
+  .field { display: flex; align-items: center; padding: 0 16px; }  /* round ends from the kit, as on Mason's O1.2; the One line box below stays square, as his does */
   .field.box { border-radius: var(--gc-r-field); height: 64px; align-items: flex-start; padding-top: 10px; }
   .caret::after { content: ""; display: inline-block; width: 1px; height: 18px; margin-left: 1px; background: var(--gc-off-white); vertical-align: -3px; animation: blink 1s steps(1) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
@@ -34,9 +34,9 @@
     <div class="layer" id="done"></div>
   </div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 // O1.2, Mason's new offer, step 1 of 4, with one thing added: open to patrons first, then to everyone on a date.
@@ -73,7 +73,7 @@ $('.screen').insertAdjacentHTML('beforeend', GC.web('web', `<div class="t-l2">Ma
 GC.flow({
   steps: [
     { dur: 3600, then: 'O1.2', view: 'artist view',
-      cap: 'The artist makes a new offer, as in Mason\'s O1.2. Nothing on the screen says whose side it is; the screen shows it.',
+      cap: 'The artist makes a new offer, as in Mason\'s O1.2.',
       run: async () => {
         const n = $('#name'); $('#fname').classList.add('caret');
         for (const ch of 'Painting class') { n.textContent += ch; await GC.sleep(70); }
@@ -81,25 +81,25 @@ GC.flow({
       } },
     { dur: 3600, then: 'O1.2', view: 'artist view',
       focus: ['.opt', '#when'],
-      cap: 'Open to patrons first: they can back it before it opens, and nothing is charged until it starts.',
+      cap: 'Solution: open it to patrons first. Nothing is charged until it starts.',
       run: async () => { await GC.touch('#tog'); $('#tog').setAttribute('aria-checked', 'true'); GC.haptic(); await GC.sleep(250); $('#when').classList.add('is-open'); } },
     { dur: 2400, then: 'O1.2', view: 'artist view',
-      cap: 'Then everyone, on a day the artist sets, so new people can still find it.',
+      cap: 'Solution: then to everyone, on a day the artist sets.',
       run: async () => { await GC.touch('#next'); } },
     { dur: 3600, then: 'Q1.3', view: 'supporter view',
       focus: '#o-cl .pf',
-      cap: 'A patron sees it among Mason\'s offers, marked. The mark\'s icon waits on an icon library.',
+      cap: 'Solution: patrons see it marked among Mason\'s offers.',
       run: async () => { GC.push($('#offers'), $('#make')); await GC.sleep(700); await GC.touch('#o-cl .pf'); } },
     { dur: 3600, then: 'OD1.2', view: 'supporter view',
       focus: '#offer .pf',
-      cap: 'The offer says what patrons first means, in a line. Mason\'s two greens on OD1.2 become none.',
+      cap: 'Solution: one line explains patrons first. No green.',
       run: async () => { await GC.touch('#o-cl .art'); GC.push($('#offer'), $('#offers')); } },
     { dur: 3200, then: 'Q1.6', view: 'supporter view',
-      cap: 'Backing it opens greenchip.art, as every payment does. It rises over the app, so you know you\'ve left.',
+      cap: 'Solution: backing it opens greenchip.art, rising over the app.',
       run: async () => { await GC.touch('#back'); GC.toWeb($('#app'), $('#web')); } },
     { dur: 4400, then: 'Q1.7', view: 'supporter view',
       focus: '#done .end__what',
-      cap: 'Back in the app, the ending on the shared baseline: the class, what happened, when, then See Mason\'s work.',
+      cap: 'Solution: the ending says what happened and when, then See Mason\'s work.',
       run: async () => { await GC.touch('#pay'); await GC.sleep(200); GC.fromWeb($('#app'), $('#web')); $('#done').classList.add('is-on'); await GC.sleep(350); $('#done .end').classList.add('in'); } }
   ]
 });

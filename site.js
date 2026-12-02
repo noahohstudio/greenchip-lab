@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261201h';
+  const VER = '20261202a';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -245,9 +245,13 @@
     function apply(j, jumped) {
       const b = beats[j], prevB = beats[at];
       at = j;
+      // Captions are a problem and its solution, nothing more (Noah, Dec 1: "make them as simple as can be - mention
+      // Problem: then, Solution:"). The label is grey so the line itself leads.
+      const setCap = (t) => { const ct = $('#capText'), m = /^(Problem|Solution|Already right):\s*/.exec(t || ''); ct.textContent = '';
+        if (!m) { ct.textContent = t || ''; return; } const l = document.createElement('span'); l.className = 'lbl'; l.textContent = m[1] + ': '; ct.append(l, t.slice(m[0].length)); };
       const cap = $('#cap');
       cap.classList.add('swap');
-      setTimeout(() => { $('#tag').textContent = b.edge ? b.tag + ', ' + b.edge[0].toLowerCase() + b.edge.slice(1) : b.tag; $('#capText').textContent = b.cap; cap.classList.remove('swap'); }, 420);
+      setTimeout(() => { $('#tag').textContent = b.edge ? b.tag + ', ' + b.edge[0].toLowerCase() + b.edge.slice(1) : b.tag; setCap(b.cap); cap.classList.remove('swap'); }, 420);
       // the screen beside it: Mason's, a sketch, or nothing yet
       // Mason's screens are stills: one gives way to the next with a slow, subtle crossfade (Noah, Nov 30: "for masons
       // screens that dont have animation, just have a subtle crossfade"). Two images take turns.
@@ -416,6 +420,7 @@
       root.classList.toggle('rail-open', v);
       rail.setAttribute('aria-hidden', String(!v));
       $('#talk').setAttribute('aria-expanded', String(v));
+      $('#talk').setAttribute('aria-label', v ? 'Close comments' : 'Comments');
       if (v) { load(); setTimeout(() => (name.value ? text : name).focus({ preventScroll: true }), 500); }
       setTimeout(() => player && player.relayout && player.relayout(), 750);
     }

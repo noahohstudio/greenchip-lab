@@ -41,11 +41,19 @@ html:not(.locked) .gate { display: none; }
 .tg button { font: var(--gc-l2); color: var(--gc-inactive); transition: color .25s var(--gc-ease); }
 .tg button[aria-pressed="true"] { color: var(--gc-off-white); }
 .tg button[hidden] { display: none; }
-.talk { position: fixed; right: 14px; top: 9px; width: 34px; height: 34px; z-index: 52; display: grid; place-items: center; border-radius: 50%; transition: background .3s var(--gc-ease); }
+.talk { position: fixed; right: 14px; top: 9px; width: 34px; height: 34px; z-index: 62; display: grid; place-items: center; border-radius: 50%; transition: background .3s var(--gc-ease); }
 .talk:hover, .rail-open .talk { background: rgba(251, 251, 251, .08); }
 .talk svg { width: 20px; height: 20px; fill: none; stroke: var(--gc-off-white); stroke-width: 1.5; stroke-linejoin: round; }
 .talk i { position: absolute; right: 6px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--gc-off-white); opacity: 0; transition: opacity .3s; }
 .talk.has i { opacity: 1; }
+/* Open, the icon stays where it was, above the rail, and turns into a large X (Noah, Dec 1: "make sure the comment icon is
+   still visible or turns into a big X instead of just a close. It's easy to get lost."). */
+.talk svg { transition: opacity .3s var(--gc-ease), transform .4s var(--gc-ease); }
+.talk svg.x { position: absolute; width: 24px; height: 24px; stroke-width: 1.75; stroke-linecap: round; opacity: 0; transform: rotate(-90deg) scale(.5); }
+.rail-open .talk svg.b { opacity: 0; transform: rotate(90deg) scale(.5); }
+.rail-open .talk svg.x { opacity: 1; transform: none; }
+.rail-open .talk i { opacity: 0; }
+.rail-open .talk { width: 40px; height: 40px; top: 6px; right: 10px; }
 
 /* the library, inside the nav: the name and every date live here */
 .drop { position: fixed; left: 50%; top: 52px; width: min(480px, calc(100vw - 16px)); max-height: calc(100vh - 64px); overflow: auto; z-index: 49; transform: translate(-50%, -6px); opacity: 0; pointer-events: none;
@@ -72,6 +80,7 @@ main { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-dire
    place unless getting swiped"). */
 .cap { margin-top: 24px; height: 86px; overflow: hidden; width: min(560px, 100%); flex: none; text-align: center; font: var(--gc-l1); transition: opacity .5s var(--soft); }
 .cap.swap { opacity: 0; }
+.cap .lbl { color: var(--gc-inactive); }
 .cap .tag { display: block; font: var(--gc-l2); color: var(--gc-inactive); margin-bottom: 3px; }
 .who { height: 26px; margin-bottom: 14px; text-align: center; font: var(--gc-title); letter-spacing: -.01em; transition: opacity .7s var(--soft); }
 .who span { display: inline-block; transition: opacity .42s var(--soft), filter .42s var(--soft), transform .42s var(--soft); }
@@ -159,6 +168,7 @@ main { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-dire
 .rail .hd b { font: var(--gc-l2b); }
 .rail .hd span { font: var(--gc-l2); color: var(--gc-inactive); margin-left: 8px; }
 .rail .hd button { font: var(--gc-l2); color: var(--gc-inactive); }
+.rail .hd { padding-right: 60px; }  /* room for the X */
 .rail .list { flex: 1; overflow-y: auto; padding: 4px 18px 12px; scrollbar-width: none; }
 .rail .list::-webkit-scrollbar { display: none; }
 .rail .empty { font: var(--gc-l2); color: var(--gc-inactive); padding: 18px 0; }

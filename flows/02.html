@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>02 The month, in squares</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   .lead { margin-top: 8px; font: var(--gc-l1); }
   .kind { padding: 16px 0 14px; border-bottom: 1px solid var(--gc-divider); }
@@ -30,9 +30,9 @@
   <div class="under" id="artist"></div>
   <div class="layer" id="supporter"></div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 const cubes = (n, o = 0) => `<div class="cubes">${'<i></i>'.repeat(n)}${'<i class="o"></i>'.repeat(o)}</div>`;
@@ -63,36 +63,36 @@ const view = (el, v) => { GC.vtSet(el.querySelector('.vt'), v); el.querySelector
 GC.flow({
   steps: [
     { dur: 3600, then: 'R1.15', view: 'artist view',
-      cap: 'The month is told by its kinds, R1.15\'s own three, each with its money as grey squares.',
+      cap: 'Solution: the month as squares, one row per kind of money.',
       run: async () => { $$('#artist .kind').forEach((k, i) => { k.style.animation = `rise .5s var(--gc-ease) ${i * 70}ms both`; }); } },
     { dur: 3400, then: 'R1.15', view: 'artist view',
       focus: '#k-gc',
-      cap: 'greenchip\'s share is drawn too, outlined, so every dollar has a place. No axes, no percentages.',
+      cap: 'Solution: greenchip\'s share is outlined, so every dollar has a place.',
       run: async () => { await GC.touch('#k-gc .cubes'); } },
     { dur: 4000, then: 'R1.15', view: 'artist view',
       focus: '#k-pl',
-      cap: 'Tap a kind: its squares turn green, the one live thing, and its rows open in place, by date.',
+      cap: 'Solution: tap a kind and its squares turn green, its rows open.',
       run: async () => { await GC.touch('#k-pl .top'); $('#k-pl .cubes').classList.add('live'); $('#k-pl').classList.add('is-open'); } },
     { dur: 3600, then: 'R1.15', view: 'artist view',
       focus: '#artist .vt',
-      cap: 'Squares or a plain list: the toggle sits top right and remembers which one you left it on.',
+      cap: 'Solution: squares or a list, and it remembers which.',
       run: async () => {
         $('#k-pl .cubes').classList.remove('live'); $('#k-pl').classList.remove('is-open');
         await GC.sleep(250);
         await GC.touch('#artist .vt [data-v="list"]'); view($('#artist'), 'list');
       } },
-    { dur: 2400, then: 'R1.15', view: 'artist view', cap: 'And back to squares.',
+    { dur: 2400, then: 'R1.15', view: 'artist view', cap: 'Back to squares.',
       run: async () => { await GC.touch('#artist .vt [data-v="grid"]'); view($('#artist'), 'grid'); } },
     { dur: 3800, then: 'Q2.2', view: 'supporter view',
-      cap: 'The supporter\'s month is drawn the same way, by artist. Each share is Q2.2\'s: $23.00, $18.40, $10.00.',
+      cap: 'Solution: the supporter\'s month, drawn the same way, by artist.',
       run: async () => { GC.push($('#supporter'), $('#artist')); } },
     { dur: 4200, then: 'Q3.1', view: 'supporter view',
       focus: '#s-ma',
-      cap: 'Tap an artist: their squares turn green and their month opens, the charge and their note.',
+      cap: 'Solution: tap an artist for the charge and their note.',
       run: async () => { await GC.touch('#s-ma .top'); $('#s-ma .cubes').classList.add('live'); $('#s-ma').classList.add('is-open'); } },
     { dur: 3000, then: 'Q2.2', view: 'supporter view',
       focus: '#supporter .vt',
-      cap: 'The same toggle, remembered here too: a supporter who wants the figures alone keeps the list.',
+      cap: 'The list, remembered here too.',
       run: async () => { await GC.touch('#supporter .vt [data-v="list"]'); view($('#supporter'), 'list'); } }
   ]
 });

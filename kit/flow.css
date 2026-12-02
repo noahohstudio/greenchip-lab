@@ -1,6 +1,6 @@
 /* What the flows share on top of the screen kit. Every value is Mason's brand page (tokens.css) unless a comment
    says otherwise; where one departs, the reason is written beside it and in the piece's notes. */
-@import url("screen.css");
+@import url("screen.css?v=20261202a");
 
 /* No battery bar on any screen in the showcase (Noah, Dec 1: "honestly remove this weird white bar for every screen"). */
 .status__batt { display: none !important; }

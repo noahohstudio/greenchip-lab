@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>09 Real endings, on one baseline</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   .stage { position: absolute; inset: 0; background: var(--gc-off-black); opacity: 0; transition: opacity .35s var(--gc-ease); }
   .stage.is-on { opacity: 1; }
@@ -18,9 +18,9 @@
   <div class="stage" id="e1"></div><div class="stage" id="e2"></div><div class="stage" id="e3"></div>
   <div class="stage" id="e4"></div><div class="stage" id="e5"></div><div class="stage" id="e6"></div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 // Six endings, each in the words of the screen that leads to it (Q1.7, Q3.3, Q1.9, R1.12, R2.7, J2.5). Today four of
@@ -43,27 +43,27 @@ const show = async (n) => {
 GC.flow({
   steps: [
     { dur: 4600, then: 'Z3.1', view: 'supporter view',
-      cap: 'Mason\'s file ends 56 taps on one shared "Done." Now every ending takes one order. A pledge, first.',
+      cap: 'Solution: every ending in one order. A pledge first.',
       run: async () => { await show(1); } },
-    { dur: 2600, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__thing', cap: 'The thing, when there is one: here, the work.', run: async () => {} },
-    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__what', cap: 'What happened, in a few words.', run: async () => {} },
-    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__means', cap: 'What it means, and when.', run: async () => {} },
-    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__next .btn', cap: 'The next thing most people do, as the button.', run: async () => {} },
+    { dur: 2600, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__thing', cap: 'First the thing: here, the work.', run: async () => {} },
+    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__what', cap: 'Then what happened.', run: async () => {} },
+    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__means', cap: 'Then what it means, and when.', run: async () => {} },
+    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__next .btn', cap: 'Then the next thing, as the button.', run: async () => {} },
     { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__more', cap: 'Anything else, as text.', run: async () => {} },
     { dur: 4600, then: 'Q3.3', view: 'supporter view', focus: '#x2 .end__means',
-      cap: 'A seat claimed. Today it reuses the pledge\'s "You\'re a supporter." Now it names the seat, its price and its start.',
+      cap: 'Solution: a seat gets its own ending: the seat, its price, its start.',
       run: async () => { await show(2); } },
     { dur: 4400, then: 'Z3.1', view: 'supporter view', focus: '#x3 .end__rows',
-      cap: 'A pause. No thing, and the next step is a choice, so the choices are the rows.',
+      cap: 'Solution: a pause has no thing, so the choices are the rows.',
       run: async () => { await show(3); } },
     { dur: 4400, then: 'Z3.1', view: 'artist view', focus: '#x4 .end__means',
-      cap: 'A withdrawal. No thing, a date, and the way back to the money. Words from R1.12.',
+      cap: 'Solution: a withdrawal shows the date and the way back to the money.',
       run: async () => { await show(4); } },
     { dur: 4600, then: 'Z3.1', view: 'artist view', focus: '#x5 .end__means',
-      cap: 'A commission delivered. Who acts next, and when the money moves. Words from R2.7.',
+      cap: 'Solution: a delivered commission says who acts next, and when money moves.',
       run: async () => { await show(5); } },
     { dur: 4600, then: 'Z3.1', view: 'institution view', focus: '#x6 .end__means',
-      cap: 'A match started, for a gallery: what it does, the cap, the end date. Words from J2.5.',
+      cap: 'Solution: a match says what it does, the cap and the end date.',
       run: async () => { await show(6); } }
   ]
 });

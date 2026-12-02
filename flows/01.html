@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>01 One wallet, with the money you can read</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   .bal { margin-top: 20px; font: var(--gc-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
   #body { bottom: 200px; padding-bottom: 24px; }
@@ -37,9 +37,9 @@
   <div class="layer" id="held"></div>
   <div class="layer" id="buyer"></div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 // Mason's R1.10, Nov 25, in his words and figures; the library by date, newest first (his rule).
@@ -87,15 +87,15 @@ GC.flow({
   steps: [
     { dur: 3400, then: 'R1.10', view: 'artist view',
       focus: ['#bal', '#heldrow'],
-      cap: 'Received leads with what you have, then what\'s held, then every row, by month, newest first.',
+      cap: 'Solution: what you have first, then what\'s held, then every row by month.',
       run: async () => { $$('#body .row, #body .mh').forEach((r, i) => { r.style.animation = `rise .5s var(--gc-ease) ${i * 50}ms both`; }); } },
     { dur: 3000, then: 'R1.10', view: 'artist view',
       focus: '#hlist .hs',
-      cap: 'Held money says in words what it waits on: you, or only time.',
+      cap: 'Solution: held money says what it\'s waiting on.',
       run: async () => { await GC.touch('#heldrow'); GC.push($('#held'), $('#main')); } },
     { dur: 4200, then: 'R1.10', view: 'artist view', edge: 'Edge case: four sales held at once',
       focus: '#hlist .say.you',
-      cap: 'Still by date, as Mason\'s rule says. The words, not the order, say which ones need you.',
+      cap: 'Solution: the words, not the order, say which ones need you.',
       run: async () => {
         await GC.sleep(300);
         const list = $('#hlist');
@@ -106,7 +106,7 @@ GC.flow({
       run: async () => { await GC.touch([28, 86]); GC.pop($('#held'), $('#main')); } },
     { dur: 3800, then: 'R1.12', view: 'artist view',
       focus: '#pill',
-      cap: 'Withdraw is the hero now: one pill at the bottom. Hold it to send; let go early and nothing moves.',
+      cap: 'Solution: Withdraw is one pill you hold. Let go early and nothing moves.',
       run: async () => {
         const pill = $('#pill');
         pill.style.setProperty('--hold', '1600ms');
@@ -120,7 +120,7 @@ GC.flow({
       } },
     { dur: 3800, then: 'R1.12', view: 'artist view',
       focus: '.after',
-      cap: 'After: what moved, where and when, in R1.12\'s own words. The payout is the newest row.',
+      cap: 'Solution: the payout becomes the newest row, with where and when.',
       run: async () => {
         $('#balsub').outerHTML = `<div class="after rise">$1,284.50 is on its way to Chase ···4417. It arrives Dec 15.</div><div class="after-sub rise" style="animation-delay:.08s">Payouts go through Stripe. greenchip never holds your bank details.</div>`;
         $('#pillsub').textContent = 'Next payout Dec 15';
@@ -129,11 +129,11 @@ GC.flow({
       } },
     { dur: 3600, then: null, view: 'buyer view',
       focus: '#btrk',
-      cap: 'The other end, which the flows don\'t have yet: the buyer sees the same three stages.',
+      cap: 'Solution: the buyer sees the same three stages.',
       run: async () => { GC.push($('#buyer'), $('#main')); } },
     { dur: 3400, then: null, view: 'buyer view',
       focus: '#bsay',
-      cap: 'When it arrives, they say so, and Mason is paid 48 hours later. Who marks it is Mason\'s call.',
+      cap: 'Solution: say it arrived, and Mason is paid 48 hours later.',
       run: async () => {
         await GC.touch('#arrived');
         $('#btrk').innerHTML = GC.trk(3, ['Paid', 'On its way', 'Arrived']);

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>07 The moment you back someone</title>
-<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<link rel="stylesheet" href="../kit/flow.css?v=20261202a">
 <style>
   .lbl { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 16px; margin-bottom: 6px; }
   .web__top svg { width: 11px; height: 11px; stroke: var(--gc-off-white); fill: none; stroke-width: 1.5; opacity: .7; }
@@ -25,9 +25,9 @@
     <div class="stage" id="s2"></div>
   </div>
 </div>
-<script src="../kit/screen.js?v=20261201h"></script>
-<script src="../kit/parts.js?v=20261201h"></script>
-<script src="../kit/loop.js?v=20261201h"></script>
+<script src="../kit/screen.js?v=20261202a"></script>
+<script src="../kit/parts.js?v=20261202a"></script>
+<script src="../kit/loop.js?v=20261202a"></script>
 <script>
 const { $, $$ } = GC;
 // Q1.7's words; the moment is A (Noah, Nov 30: "love this, lets go with this").
@@ -39,10 +39,10 @@ $('.screen').insertAdjacentHTML('beforeend', GC.web('web', `<div class="hl">Pled
 GC.flow({
   steps: [
     { dur: 2800, then: 'Q1.6', view: 'supporter view',
-      cap: 'The pledge is paid on greenchip.art, as Mason\'s rule says. The page rises over the app.',
+      cap: 'Solution: you pay on greenchip.art, which rises over the app.',
       run: async () => { await GC.sleep(300); GC.toWeb($('#app'), $('#web')); } },
     { dur: 5200, then: 'Q1.7', view: 'supporter view',
-      cap: 'Back in the app: the square spins once, opens out into the work\'s frame, and the work comes in over it.',
+      cap: 'Solution: the square spins once and opens into the work\'s frame.',
       run: async () => {
         await GC.touch('#pay'); await GC.sleep(150);
         GC.fromWeb($('#app'), $('#web')); $('#before').classList.remove('is-on'); $('#s1').classList.add('is-on');
@@ -50,10 +50,10 @@ GC.flow({
       } },
     { dur: 3400, then: 'Q1.7', view: 'supporter view',
       focus: '#s1 .end__next',
-      cap: 'Nothing lands on the work. The words follow; See Mason\'s work leads, Open wallet is text, Back in the app is gone.',
+      cap: 'Solution: nothing lands on the work. See Mason\'s work leads.',
       run: async () => {} },
     { dur: 5000, then: 'Q1.7', view: 'supporter view',
-      cap: 'The same moment plugs into every purchase ending. Here it is for the shirt.',
+      cap: 'Solution: the same moment ends every purchase. Here, the shirt.',
       run: async () => { $('#s1').classList.remove('is-on'); $('#s2').classList.add('is-on'); await GC.sleep(300); $('#end2').classList.add('in'); } },
     { dur: 2000, then: 'Q1.7', view: 'supporter view', cap: 'See Mason\'s work, first.',
       run: async () => { await GC.touch('#end2 .btn'); } }
