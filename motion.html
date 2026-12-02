@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Motion</title>
+<link rel="stylesheet" href="kit/tokens.css">
+<style>
+/* The library of motion (Noah, Nov 30, on concept 10: "Maybe yeah, example, like an example screen, and then the
+   motion graph of it to the right, just showing it as it goes. Maybe once again, like slow motion. ... I think we can
+   add the values. Let's just make it presentable."). Every demo and its graph run on one clock, so the dot on the
+   curve is where the demo is. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--gc-off-black); color: var(--gc-off-white); font: var(--gc-l1); -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 120px; }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.top p { font: var(--gc-l2); color: var(--gc-inactive); max-width: 560px; margin-top: 6px; }
+.speed { display: flex; gap: 14px; font: var(--gc-l2); }
+.speed button { color: var(--gc-inactive); }
+.speed button[aria-pressed="true"] { color: var(--gc-off-white); text-decoration: underline; text-underline-offset: 4px; }
+.m { display: grid; grid-template-columns: 220px 1fr 260px; gap: 28px; align-items: center; padding: 26px 0; border-top: 1px solid var(--gc-divider); }
+.m:first-of-type { margin-top: 22px; }
+.demo { position: relative; width: 220px; height: 220px; border-radius: 4px; background: #222; overflow: hidden; }
+.m h2 { font: var(--gc-label); }
+.m .use { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 4px; }
+.vals { margin-top: 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font: var(--gc-l2); }
+.vals dt { color: var(--gc-inactive); }
+.vals dd { font-variant-numeric: tabular-nums; }
+.graph svg { width: 260px; height: 170px; display: block; overflow: visible; }
+.graph .ax { stroke: var(--gc-divider); stroke-width: 1; fill: none; }
+.graph .cv { stroke: var(--gc-off-white); stroke-width: 1.5; fill: none; }
+.graph .cv2 { stroke: var(--gc-inactive); stroke-width: 1; fill: none; stroke-dasharray: 3 3; }
+.graph .dot { fill: var(--gc-green); }
+.graph .ph { stroke: var(--gc-inactive); stroke-width: 1; }
+.graph text { fill: var(--gc-inactive); font: var(--gc-l3); }
+/* demo parts */
+.d-sq { position: absolute; width: 36px; height: 36px; background: var(--gc-off-white); border-radius: 2px; top: 92px; left: 24px; }
+.d-row { position: absolute; left: 20px; right: 20px; border-bottom: 1px solid var(--gc-divider); font: var(--gc-l2); padding: 9px 0; }
+.d-shelf { position: absolute; left: 20px; right: 20px; overflow: hidden; }
+.d-shelf i { display: block; height: 96px; margin-top: 6px; background: var(--gc-placeholder) center / cover; border-radius: 2px; }
+.d-pane { position: absolute; inset: 0; background: var(--gc-off-black); padding: 16px; font: var(--gc-l2); }
+.d-pane b { display: block; font: var(--gc-l2b); margin-bottom: 10px; }
+.d-pane span { display: block; height: 8px; background: rgba(251, 251, 251, .14); border-radius: 2px; margin-top: 8px; }
+.d-scrim { position: absolute; inset: 0; background: var(--gc-scrim); }
+.d-sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; background: var(--gc-off-black); border-radius: 14px 14px 0 0; box-shadow: 0 -1px 0 var(--gc-divider); padding: 18px 16px; font: var(--gc-l2); }
+.d-web { position: absolute; left: 0; right: 0; top: 18px; bottom: 0; background: var(--gc-off-black); border-radius: 10px 10px 0 0; box-shadow: 0 -1px 0 var(--gc-divider); font: var(--gc-l3); }
+.d-web div { height: 24px; border-bottom: 1px solid var(--gc-divider); display: grid; place-items: center; }
+.d-pill { position: absolute; left: 20px; right: 20px; top: 150px; height: 32px; border-radius: 16px; background: var(--gc-green); overflow: hidden; display: grid; place-items: center; color: var(--gc-off-black); font: var(--gc-l2); }
+.d-pill i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: rgba(26, 26, 26, .2); transform-origin: 0 50%; }
+.d-pill span { position: relative; }
+.d-num { position: absolute; left: 20px; top: 70px; font: var(--gc-title); font-variant-numeric: tabular-nums; }
+.d-tok { position: absolute; left: 110px; top: 110px; }
+.d-work { position: absolute; left: 30px; top: 30px; width: 160px; height: 160px; background: center / cover; }
+.d-list { position: absolute; left: 20px; right: 20px; top: 20px; bottom: 20px; overflow: hidden; }
+.d-list div { height: 34px; border-bottom: 1px solid var(--gc-divider); font: var(--gc-l2); padding-top: 8px; }
+.d-tog { position: absolute; left: 88px; top: 98px; width: 44px; height: 24px; border-radius: 12px; background: var(--gc-nav); }
+.d-tog i { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--gc-off-white); }
+.d-rise { position: absolute; left: 20px; right: 20px; height: 34px; border-bottom: 1px solid var(--gc-divider); font: var(--gc-l2); padding-top: 9px; }
+@media (max-width: 760px) {
+  .m { grid-template-columns: 1fr; gap: 16px; }
+  .demo { width: 100%; max-width: 320px; }
+  .graph svg { width: 100%; max-width: 320px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><div class="t-title" style="font:var(--gc-title)">The library of motion</div>
+      <p>Every move the flows use, with its curve and its values. The dot on each graph is where the example is right now. One curve and one duration carry everything until a feature gets its own.</p></div>
+    <div class="speed" id="speed"><button data-s="1" aria-pressed="true">1×</button><button data-s=".5">0.5×</button><button data-s=".25">0.25×</button></div>
+  </div>
+  <div id="list"></div>
+</div>
+<script>
+// cubic-bezier(x1, y1, x2, y2), solved for y at x
+const bez = (x1, y1, x2, y2) => {
+  const A = (a, b) => 1 - 3 * b + 3 * a, B = (a, b) => 3 * b - 6 * a, C = (a) => 3 * a;
+  const calc = (t, a, b) => ((A(a, b) * t + B(a, b)) * t + C(a)) * t;
+  const slope = (t, a, b) => 3 * A(a, b) * t * t + 2 * B(a, b) * t + C(a);
+  return (x) => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let t = x;
+    for (let i = 0; i < 8; i++) { const s = slope(t, x1, x2); if (Math.abs(s) < 1e-6) break; t -= (calc(t, x1, x2) - x) / s; }
+    t = Math.min(1, Math.max(0, t));
+    return calc(t, y1, y2);
+  };
+};
+const EASE = bez(.2, 0, 0, 1), SPRING = bez(.34, 1.36, .64, 1), SOFT = bez(.4, 0, .6, 1), QUART = (x) => 1 - Math.pow(1 - x, 4);
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const money = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+// Each motion: its demo, its curve(s), its values. dur and hold in ms; the loop is hold, the move, hold, back.
+const M = [
+  { key: 'curve', name: 'The one curve', use: 'Every transition in a shipped sketch, until a feature has its own (concept 10).',
+    ease: EASE, dur: 450, vals: [['Curve', 'cubic-bezier(.2, 0, 0, 1)'], ['Duration', '450 ms'], ['Token', '--gc-ease, --gc-dur']],
+    html: '<i class="d-sq"></i>', draw: (el, p) => { el.querySelector('.d-sq').style.transform = `translateX(${p * 124}px)`; } },
+  { key: 'row', name: 'A row opens in place', use: 'Shelves in Given (03), held sales (01), a kind in the month (02). Kept from v1.',
+    ease: EASE, dur: 450, vals: [['Curve', 'the one curve'], ['Duration', '450 ms'], ['Moves', 'height, 0 to its content'], ['Rows below', 'move down with it']],
+    html: '<div class="d-row" style="top:18px">Dana Mehta</div><div class="d-row" style="top:56px;border:0">Mason Webb</div><div class="d-shelf" style="top:90px"><i style="background-image:url(img/work-beams.jpg)"></i></div><div class="d-row" id="below" style="top:96px">Kai O.</div>',
+    draw: (el, p) => { el.querySelector('.d-shelf').style.height = p * 104 + 'px'; el.querySelector('#below').style.top = 96 + p * 104 + 'px'; } },
+  { key: 'push', name: 'A screen pushes in', use: 'Going deeper inside the app: Held, an offer, your pledge.',
+    ease: EASE, dur: 500, vals: [['Curve', 'the one curve'], ['Duration', '500 ms'], ['New screen', 'from 100% to 0'], ['Under it', 'to −28%, at 40%']],
+    html: '<div class="d-pane" id="u"><b>Wallet</b><span></span><span style="width:70%"></span><span></span></div><div class="d-pane" id="o" style="box-shadow:-1px 0 0 var(--gc-divider)"><b>Held</b><span></span><span style="width:60%"></span></div>',
+    draw: (el, p) => { el.querySelector('#o').style.transform = `translateX(${(1 - p) * 100}%)`; const u = el.querySelector('#u'); u.style.transform = `translateX(${-28 * p}%)`; u.style.opacity = 1 - .6 * p; } },
+  { key: 'sheet', name: 'A sheet rises', use: 'Payment details (04), pause a pledge, any choice that stays on the screen.',
+    ease: EASE, dur: 450, vals: [['Curve', 'the one curve'], ['Duration', '450 ms'], ['Scrim', '0 to 55% black, 350 ms'], ['Close', 'drag down 90 pt, or a flick']],
+    html: '<div class="d-pane"><b>Your pledge</b><span></span><span style="width:60%"></span></div><div class="d-scrim"></div><div class="d-sheet">Payment details</div>',
+    draw: (el, p) => { el.querySelector('.d-sheet').style.transform = `translateY(${(1 - p) * 105}%)`; el.querySelector('.d-scrim').style.opacity = p; } },
+  { key: 'web', name: 'The web rises over the app', use: 'Every payment on greenchip.art (06, 07, 08). It comes from below, never from the side, so it never reads as a screen of the app.',
+    ease: EASE, dur: 550, vals: [['Curve', 'the one curve'], ['Duration', '550 ms'], ['The app', 'to 92%, 14 pt down, 45%'], ['The page', 'from below, with the browser\'s bar']],
+    html: '<div class="d-pane" id="a" style="transform-origin:50% 100%"><b>Your pledge</b><span></span><span style="width:60%"></span></div><div class="d-web"><div>greenchip.art</div></div>',
+    draw: (el, p) => { const a = el.querySelector('#a'); a.style.transform = `scale(${1 - .08 * p}) translateY(${14 * p}px)`; a.style.opacity = 1 - .55 * p; a.style.borderRadius = 10 * p + 'px'; el.querySelector('.d-web').style.transform = `translateY(${(1 - p) * 102}%)`; } },
+  { key: 'moment', name: 'The moment you back someone', use: 'Every purchase ending (07, then 06, 08, 09). The square spins once, opens into the work\'s frame, and the work comes in over it.',
+    ease: EASE, dur: 1900, multi: [[0, 400, 'spin in'], [900, 1360, 'opens to the frame'], [1300, 1900, 'the work comes in']],
+    vals: [['Spin', '0 to 400 ms, −90° to 0, scale 0 to 1'], ['Hold', '400 to 900 ms, still, in the centre'], ['Frame', '900 to 1360 ms, 44 pt to the work'], ['Work', '1300 to 1900 ms, fades in']],
+    html: '<div class="d-work" style="background-image:url(img/work-beams.jpg)"></div><i class="d-tok"></i>',
+    draw: (el, p, t) => {
+      const tok = el.querySelector('.d-tok'), w = el.querySelector('.d-work');
+      const a = EASE(seg(t, 0, 400)), b = EASE(seg(t, 900, 1360)), c = EASE(seg(t, 1300, 1900));
+      const size = 22 + (160 - 22) * b, half = size / 2;
+      tok.style.cssText = `left:${110 - half}px;top:${110 - half}px;width:${size}px;height:${size}px;transform:scale(${a}) rotate(${-90 * (1 - a)}deg);box-shadow:inset 0 0 0 ${b < 1 ? Math.max(1.5, half * (1 - b)) : 1}px var(--gc-green);opacity:${1 - c}`;
+      w.style.opacity = c;
+    } },
+  { key: 'hold', name: 'Hold to withdraw', use: 'Withdraw (01). The pill fills under the thumb; the balance counts down. Let go early and nothing moves.',
+    ease: SOFT, ease2: QUART, dur: 1600, vals: [['Hold', '1.6 s, a slight curve: cubic-bezier(.4, 0, .6, 1)'], ['The balance', 'counts down, ease out (quart), 1.5 s'], ['Let go early', 'everything goes back'], ['Done', 'one vibration, no sound']],
+    html: '<div class="d-num">$1,284.50</div><div class="d-pill"><i></i><span>Hold to withdraw</span></div>',
+    draw: (el, p, t) => { el.querySelector('.d-pill i').style.transform = `scaleX(${p})`; el.querySelector('.d-num').textContent = money(1284.5 * (1 - QUART(clamp(t / 1500)))); } },
+  { key: 'fade', name: 'The scroll fade', use: 'Every list that scrolls (Noah, Nov 30, on 08: "a consistent fade amount"). It shows only where there is more.',
+    ease: EASE, dur: 1400, vals: [['Fade', '28 pt, top and bottom'], ['Top', 'only once scrolled'], ['Bottom', 'only while there\'s more'], ['Token', '--gc-fade']],
+    html: '<div class="d-list" id="fl"><div id="fi">' + ['Dana Mehta', 'Mason Webb, the floor', 'Mason Webb, First look', 'Painting class', 'Postcard', 'Print of the month', 'Shirt', 'Studio window', 'Entrance', 'Kai O.'].map((n) => `<div>${n}</div>`).join('') + '</div></div>',
+    draw: (el, p) => {
+      const y = p * 160, l = el.querySelector('#fl');
+      el.querySelector('#fi').style.transform = `translateY(${-y}px)`;
+      const top = y > 2 ? 28 : 0, bot = y < 158 ? 28 : 0;
+      l.style.webkitMaskImage = l.style.maskImage = `linear-gradient(to bottom, transparent 0, #000 ${top}px, #000 calc(100% - ${bot}px), transparent 100%)`;
+    } },
+  { key: 'rise', name: 'Things arrive', use: 'Rows and labels when a screen opens; the words on an ending.',
+    ease: EASE, dur: 500, stagger: 70, vals: [['Curve', 'the one curve'], ['Duration', '500 ms each'], ['Moves', '8 pt up, 0 to 100%'], ['Stagger', '50 to 90 ms']],
+    html: [0, 1, 2, 3].map((i) => `<div class="d-rise" style="top:${30 + i * 42}px">${['Speed, print 4/10', 'Priya K., critique seat', 'Jordan R., the floor', 'Entrance, production grant'][i]}</div>`).join(''),
+    draw: (el, p, t) => { el.querySelectorAll('.d-rise').forEach((r, i) => { const k = EASE(seg(t, i * 70, i * 70 + 500)); r.style.opacity = k; r.style.transform = `translateY(${8 * (1 - k)}px)`; }); } },
+  { key: 'toggle', name: 'A toggle', use: 'Patrons first (06), backing since (05). The knob springs; the track turns green, the one live thing.',
+    ease: SPRING, dur: 300, vals: [['Knob', 'cubic-bezier(.34, 1.36, .64, 1), 300 ms'], ['Track', 'grey to green, 250 ms'], ['On', 'one vibration']],
+    html: '<div class="d-tog"><i></i></div>',
+    draw: (el, p, t) => { el.querySelector('.d-tog i').style.transform = `translateX(${20 * p}px)`; const k = clamp(t / 250); el.querySelector('.d-tog').style.background = k > .5 ? 'var(--gc-green)' : 'var(--gc-nav)'; el.querySelector('.d-tog i').style.background = k > .5 ? 'var(--gc-off-black)' : 'var(--gc-off-white)'; } }
+];
+
+const W = 230, H = 140, X0 = 24, Y0 = 150;
+const path = (f) => { let d = ''; for (let i = 0; i <= 60; i++) { const x = i / 60; d += (i ? 'L' : 'M') + (X0 + x * W).toFixed(1) + ' ' + (Y0 - f(x) * H).toFixed(1); } return d; };
+document.getElementById('list').innerHTML = M.map((m) => `
+  <section class="m" id="m-${m.key}">
+    <div class="demo">${m.html}</div>
+    <div><h2>${m.name}</h2><div class="use">${m.use}</div><dl class="vals">${m.vals.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>
+    <div class="graph"><svg viewBox="0 0 260 170">
+      <path class="ax" d="M${X0} 10 V${Y0} H${X0 + W}"/>
+      ${m.ease2 ? `<path class="cv2" d="${path(m.ease2)}"/>` : ''}
+      ${m.multi ? m.multi.map(([a, b]) => `<path class="cv" d="${path((x) => EASE(seg(x * m.dur, a, b)))}" opacity=".9"/>`).join('') : `<path class="cv" d="${path(m.ease)}"/>`}
+      <line class="ph" x1="${X0}" x2="${X0}" y1="10" y2="${Y0}"/>
+      <circle class="dot" r="4" cx="${X0}" cy="${Y0}"/>
+      <text x="${X0}" y="166">0</text><text x="${X0 + W}" y="166" text-anchor="end">${m.dur} ms</text>
+      <text x="${X0 - 6}" y="14" text-anchor="end">1</text>
+    </svg></div>
+  </section>`).join('');
+
+// Inside the showcase the page already has its title above; keep only the speed.
+if (window.self !== window.top) document.querySelector('.top > div').style.visibility = 'hidden';
+let speed = 1;
+document.getElementById('speed').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  speed = Number(b.dataset.s);
+  document.querySelectorAll('#speed button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+});
+// One clock: each motion loops as hold 600, forward, hold 900, back, at the chosen speed.
+const state = M.map(() => ({ t: 0 }));
+let last = performance.now();
+const tick = (now) => {
+  const dt = Math.min(64, now - last) * speed; last = now;
+  M.forEach((m, i) => {
+    const s = state[i], cyc = 600 + m.dur + 900 + m.dur;
+    s.t = (s.t + dt) % cyc;
+    let t, fwd = true;
+    if (s.t < 600) t = 0; else if (s.t < 600 + m.dur) t = s.t - 600; else if (s.t < 1500 + m.dur) t = m.dur; else { t = m.dur - (s.t - 1500 - m.dur); fwd = false; }
+    const x = t / m.dur, p = m.ease(x);
+    const sec = document.getElementById('m-' + m.key);
+    m.draw(sec.querySelector('.demo'), p, t, fwd);
+    const gx = X0 + x * W, gy = Y0 - (m.multi ? EASE(seg(t, m.multi[1][0], m.multi[1][1])) : p) * H;
+    const dot = sec.querySelector('.dot'), ph = sec.querySelector('.ph');
+    dot.setAttribute('cx', gx); dot.setAttribute('cy', gy); ph.setAttribute('x1', gx); ph.setAttribute('x2', gx);
+  });
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>

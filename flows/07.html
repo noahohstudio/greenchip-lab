@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>07 The moment you back someone</title>
+<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<style>
+  .lbl { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 16px; margin-bottom: 6px; }
+  .web__top svg { width: 11px; height: 11px; stroke: var(--gc-off-white); fill: none; stroke-width: 1.5; opacity: .7; }
+  .stage { position: absolute; inset: 0; background: var(--gc-off-black); opacity: 0; transition: opacity .3s var(--gc-ease); }
+  .stage.is-on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div data-status></div>
+  <div class="app" id="app">
+    <div class="stage is-on" id="before">
+      <header class="head"><span class="head__back">&lt;</span><div class="head__title">Your pledge</div><span class="head__act"></span></header>
+      <div style="position:absolute;left:20px;right:20px;top:130px" class="t-l2">Step 3 of 3</div>
+    </div>
+    <div class="stage" id="s1"></div>
+    <div class="stage" id="s2"></div>
+  </div>
+</div>
+<script src="../kit/screen.js?v=20261201h"></script>
+<script src="../kit/parts.js?v=20261201h"></script>
+<script src="../kit/loop.js?v=20261201h"></script>
+<script>
+const { $, $$ } = GC;
+// Q1.7's words; the moment is A (Noah, Nov 30: "love this, lets go with this").
+$('#s1').innerHTML = GC.ending({ img: '../img/work-beams.jpg', what: 'You\'re a supporter.', means: '$10 today, then monthly. Mason and Dana get a note that you joined.', next: 'See Mason\'s work', more: 'Open wallet' });
+$('#s2').innerHTML = GC.ending({ id: 'end2', img: '../img/offer-shirt.jpg', what: 'The shirt is yours each quarter.', means: '$37 a month, from today. The first one is mailed the first week of the quarter.', next: 'See Mason\'s work', more: 'Open wallet' });
+// Q1.6, greenchip.art's checkout, in Mason's words.
+$('.screen').insertAdjacentHTML('beforeend', GC.web('web', `<div class="hl">Pledge, $10.00 a month</div><div class="t-l2" style="margin-top:6px">Mason Webb $5, Dana Mehta $5</div><div class="lbl" style="margin-top:22px">Card</div><div class="field">Stripe checkout</div><div class="lbl">Email for receipts</div><div class="field">priya@</div><button class="btn" id="pay" style="margin-top:24px">Pay $10.00</button>`));
+
+GC.flow({
+  steps: [
+    { dur: 2800, then: 'Q1.6', view: 'supporter view',
+      cap: 'The pledge is paid on greenchip.art, as Mason\'s rule says. The page rises over the app.',
+      run: async () => { await GC.sleep(300); GC.toWeb($('#app'), $('#web')); } },
+    { dur: 5200, then: 'Q1.7', view: 'supporter view',
+      cap: 'Back in the app: the square spins once, opens out into the work\'s frame, and the work comes in over it.',
+      run: async () => {
+        await GC.touch('#pay'); await GC.sleep(150);
+        GC.fromWeb($('#app'), $('#web')); $('#before').classList.remove('is-on'); $('#s1').classList.add('is-on');
+        await GC.sleep(300); $('#s1 .end').classList.add('in');
+      } },
+    { dur: 3400, then: 'Q1.7', view: 'supporter view',
+      focus: '#s1 .end__next',
+      cap: 'Nothing lands on the work. The words follow; See Mason\'s work leads, Open wallet is text, Back in the app is gone.',
+      run: async () => {} },
+    { dur: 5000, then: 'Q1.7', view: 'supporter view',
+      cap: 'The same moment plugs into every purchase ending. Here it is for the shirt.',
+      run: async () => { $('#s1').classList.remove('is-on'); $('#s2').classList.add('is-on'); await GC.sleep(300); $('#end2').classList.add('in'); } },
+    { dur: 2000, then: 'Q1.7', view: 'supporter view', cap: 'See Mason\'s work, first.',
+      run: async () => { await GC.touch('#end2 .btn'); } }
+  ]
+});
+</script>
+</body>
+</html>

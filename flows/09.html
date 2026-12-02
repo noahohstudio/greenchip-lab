@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>09 Real endings, on one baseline</title>
+<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<style>
+  .stage { position: absolute; inset: 0; background: var(--gc-off-black); opacity: 0; transition: opacity .35s var(--gc-ease); }
+  .stage.is-on { opacity: 1; }
+  .end__rows .row { min-height: 48px; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div data-status></div>
+  <div class="stage" id="e1"></div><div class="stage" id="e2"></div><div class="stage" id="e3"></div>
+  <div class="stage" id="e4"></div><div class="stage" id="e5"></div><div class="stage" id="e6"></div>
+</div>
+<script src="../kit/screen.js?v=20261201h"></script>
+<script src="../kit/parts.js?v=20261201h"></script>
+<script src="../kit/loop.js?v=20261201h"></script>
+<script>
+const { $, $$ } = GC;
+// Six endings, each in the words of the screen that leads to it (Q1.7, Q3.3, Q1.9, R1.12, R2.7, J2.5). Today four of
+// those taps land on Z3.1's shared "Done.", as do 56 taps from 35 screens in all, and a claimed seat ends on the
+// pledge's "You're a supporter." (read from Mason's Nov 27 file). The baseline is shown on the first ending itself,
+// part by part, with the player's dot beside the screen (Noah, Nov 30: no dotted lines, no numbers on the screens).
+$('#e1').innerHTML = GC.ending({ id: 'x1', img: '../img/work-beams.jpg', what: 'You\'re a supporter.', means: '$10 today, then monthly. Mason and Dana get a note that you joined.', next: 'See Mason\'s work', more: 'Open wallet' });
+$('#e2').innerHTML = GC.ending({ id: 'x2', img: '../img/work-drawing.jpg', what: 'The seat is yours.', means: 'A critique seat with Mason Webb, $25 a month, first charge today. Bring your own work; studio notes come before the feed.', next: 'Your seats', more: 'Back to the inbox' });
+$('#e3').innerHTML = GC.ending({ id: 'x3', top: 220, what: 'Mason is paused for a month.', means: 'No charge next month. Studio notes pause too.', rows: ['Resume now', 'Pause three months instead', 'Cancel instead'], more: '' });
+$('#e4').innerHTML = GC.ending({ id: 'x4', top: 220, what: '$1,284.50 is on its way.', means: 'To Chase ···4417. It arrives Dec 15, free. Payouts go through Stripe; greenchip never holds your bank details.', next: 'Back to the wallet', more: 'See payouts' });
+$('#e5').innerHTML = GC.ending({ id: 'x5', img: '../img/work-cast.jpg', what: 'Marked delivered.', means: 'A cast for the hallway, 24 in. Priya has 7 days to accept. Then the $400 in escrow releases on its own.', next: 'See the commission', more: 'Back to the inbox' });
+$('#e6').innerHTML = GC.ending({ id: 'x6', img: '../img/work-beams.jpg', what: 'The match is on.', means: 'Entrance doubles what new patrons give Mason Webb, up to $1,000, until Apr 30. They see "matched by Entrance" on their receipt.', next: 'See Mason\'s page', more: 'Back to the wallet' });
+
+const show = async (n) => {
+  $$('.stage').forEach((s) => s.classList.remove('is-on'));
+  $('#e' + n).classList.add('is-on');
+  await GC.sleep(320);
+  $('#x' + n).classList.add('in');
+};
+GC.flow({
+  steps: [
+    { dur: 4600, then: 'Z3.1', view: 'supporter view',
+      cap: 'Mason\'s file ends 56 taps on one shared "Done." Now every ending takes one order. A pledge, first.',
+      run: async () => { await show(1); } },
+    { dur: 2600, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__thing', cap: 'The thing, when there is one: here, the work.', run: async () => {} },
+    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__what', cap: 'What happened, in a few words.', run: async () => {} },
+    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__means', cap: 'What it means, and when.', run: async () => {} },
+    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__next .btn', cap: 'The next thing most people do, as the button.', run: async () => {} },
+    { dur: 2400, then: 'Z3.1', view: 'supporter view', focus: '#x1 .end__more', cap: 'Anything else, as text.', run: async () => {} },
+    { dur: 4600, then: 'Q3.3', view: 'supporter view', focus: '#x2 .end__means',
+      cap: 'A seat claimed. Today it reuses the pledge\'s "You\'re a supporter." Now it names the seat, its price and its start.',
+      run: async () => { await show(2); } },
+    { dur: 4400, then: 'Z3.1', view: 'supporter view', focus: '#x3 .end__rows',
+      cap: 'A pause. No thing, and the next step is a choice, so the choices are the rows.',
+      run: async () => { await show(3); } },
+    { dur: 4400, then: 'Z3.1', view: 'artist view', focus: '#x4 .end__means',
+      cap: 'A withdrawal. No thing, a date, and the way back to the money. Words from R1.12.',
+      run: async () => { await show(4); } },
+    { dur: 4600, then: 'Z3.1', view: 'artist view', focus: '#x5 .end__means',
+      cap: 'A commission delivered. Who acts next, and when the money moves. Words from R2.7.',
+      run: async () => { await show(5); } },
+    { dur: 4600, then: 'Z3.1', view: 'institution view', focus: '#x6 .end__means',
+      cap: 'A match started, for a gallery: what it does, the cap, the end date. Words from J2.5.',
+      run: async () => { await show(6); } }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Comments saved locally; they never go into the repo.
+.data/
+.DS_Store
+
+# Kept here, out of the published site (Dec 1):
+# - identity/art/ holds artworks shown on greenchip.art, the artists' work, not ours to publish.
+# - the logo page and the older Split splash are out of the library for now, and they are what use those artworks.
+identity/art/
+identity/03-identity/
+identity/01-splash/split.html
+identity/01-splash/splash.js
+identity/01-splash/splash.css

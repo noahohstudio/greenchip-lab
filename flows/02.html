@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>02 The month, in squares</title>
+<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<style>
+  .lead { margin-top: 8px; font: var(--gc-l1); }
+  .kind { padding: 16px 0 14px; border-bottom: 1px solid var(--gc-divider); }
+  .kind .top { display: flex; justify-content: space-between; align-items: baseline; }
+  .kind .top b { font: var(--gc-label); }
+  .kind .top span { font: var(--gc-l1); font-variant-numeric: tabular-nums; }
+  .kind .sub { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 2px; }
+  .sq { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--gc-dur) var(--gc-ease), opacity var(--gc-dur) var(--gc-ease); }
+  .sq > div { overflow: hidden; min-height: 0; }
+  .list .sq { grid-template-rows: 0fr; opacity: 0; }
+  .a .cubes { grid-template-columns: repeat(17, 1fr); }
+  .s .cubes { grid-template-columns: repeat(13, 1fr); gap: 4px; }
+  .note { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 12px; }
+  .lay-body { position: absolute; left: 0; right: 0; top: 109px; bottom: 0; padding: 15px var(--gc-m) 0; overflow: hidden; }
+  .open-body .row { min-height: 48px; }
+  .quote { font: var(--gc-l1); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div data-status></div>
+  <div class="under" id="artist"></div>
+  <div class="layer" id="supporter"></div>
+</div>
+<script src="../kit/screen.js?v=20261201h"></script>
+<script src="../kit/parts.js?v=20261201h"></script>
+<script src="../kit/loop.js?v=20261201h"></script>
+<script>
+const { $, $$ } = GC;
+const cubes = (n, o = 0) => `<div class="cubes">${'<i></i>'.repeat(n)}${'<i class="o"></i>'.repeat(o)}</div>`;
+const kind = (id, name, amt, n, o, sub = '', open = '') =>
+  `<div class="kind" id="${id}"><div class="top"><b>${name}</b><span>${amt}</span></div>${sub ? `<div class="sub">${sub}</div>` : ''}<div class="sq"><div>${cubes(n, o)}</div></div>${open ? `<div class="open-body"><div>${open}</div></div>` : ''}</div>`;
+
+// The artist's September: R1.15's own figures. One square is about $20 (Pledges 61, Gifts 11, Sales 13, greenchip 7).
+$('#artist').innerHTML = GC.head('September', '&lt;', GC.vt('month', 'grid', 'list', 'grid')) + `<div class="body a" id="abody">`
+  // No "Your September": the header already says it (Noah, Dec 1). The key figure leads instead.
+  + `<div class="disp">$1,558.00</div><div class="lead mute">is yours, $1,700.00 came in</div>`
+  + kind('k-pl', 'Pledges', '$1,224.00', 61, 0, '', GC.row('Priya K.', 'critique seat, Sep 12, after 8%', '+$23.00') + GC.row('Jordan R.', 'the floor, Sep 12, whole', '+$10.00') + `<div class="note" style="margin:10px 0 4px">12 more in September, by date</div>`)
+  + kind('k-gi', 'Gifts', '$221.00', 11, 0)
+  + kind('k-sa', 'Sales', '$255.00', 13, 0)
+  + kind('k-gc', 'greenchip', '$142.00', 0, 7, 'outlined: its share')
+  + `<div class="note" id="scale">One square is about $20.</div>`
+  + `<div class="t-l1" style="margin-top:22px">Download PDF</div></div>`;
+
+// The supporter's November: Q2.2's own figures, by artist, alphabetical. One square is $1; outlined is greenchip's 8%.
+$('#supporter').innerHTML = GC.head('November', '&lt;', GC.vt('month', 'grid', 'list', 'grid')) + `<div class="lay-body s" id="sbody">`
+  + `<div class="disp">$55.00</div><div class="lead mute">went to three practices</div>`
+  + kind('s-da', 'Dana Mehta', '$10.00', 10, 0, 'the floor, whole')
+  + kind('s-en', 'Entrance', '$20.00', 18, 2, '$18.40 reached the gallery')
+  + kind('s-ma', 'Mason Webb', '$25.00', 23, 2, '$23.00 reached the studio', GC.row('Nov 12', 'monthly, Visa ending 4417, paid', '$25.00') + `<div class="quote">"New cast out of the mold this week."</div><div class="note" style="margin-top:4px">Mason, studio note</div>`)
+  + `<div class="note" id="sscale">One square is $1. Outlined: greenchip's 8%, $3.60 in all.</div></div>`;
+
+const view = (el, v) => { GC.vtSet(el.querySelector('.vt'), v); el.querySelector('.a, .s').classList.toggle('list', v === 'list'); };
+
+GC.flow({
+  steps: [
+    { dur: 3600, then: 'R1.15', view: 'artist view',
+      cap: 'The month is told by its kinds, R1.15\'s own three, each with its money as grey squares.',
+      run: async () => { $$('#artist .kind').forEach((k, i) => { k.style.animation = `rise .5s var(--gc-ease) ${i * 70}ms both`; }); } },
+    { dur: 3400, then: 'R1.15', view: 'artist view',
+      focus: '#k-gc',
+      cap: 'greenchip\'s share is drawn too, outlined, so every dollar has a place. No axes, no percentages.',
+      run: async () => { await GC.touch('#k-gc .cubes'); } },
+    { dur: 4000, then: 'R1.15', view: 'artist view',
+      focus: '#k-pl',
+      cap: 'Tap a kind: its squares turn green, the one live thing, and its rows open in place, by date.',
+      run: async () => { await GC.touch('#k-pl .top'); $('#k-pl .cubes').classList.add('live'); $('#k-pl').classList.add('is-open'); } },
+    { dur: 3600, then: 'R1.15', view: 'artist view',
+      focus: '#artist .vt',
+      cap: 'Squares or a plain list: the toggle sits top right and remembers which one you left it on.',
+      run: async () => {
+        $('#k-pl .cubes').classList.remove('live'); $('#k-pl').classList.remove('is-open');
+        await GC.sleep(250);
+        await GC.touch('#artist .vt [data-v="list"]'); view($('#artist'), 'list');
+      } },
+    { dur: 2400, then: 'R1.15', view: 'artist view', cap: 'And back to squares.',
+      run: async () => { await GC.touch('#artist .vt [data-v="grid"]'); view($('#artist'), 'grid'); } },
+    { dur: 3800, then: 'Q2.2', view: 'supporter view',
+      cap: 'The supporter\'s month is drawn the same way, by artist. Each share is Q2.2\'s: $23.00, $18.40, $10.00.',
+      run: async () => { GC.push($('#supporter'), $('#artist')); } },
+    { dur: 4200, then: 'Q3.1', view: 'supporter view',
+      focus: '#s-ma',
+      cap: 'Tap an artist: their squares turn green and their month opens, the charge and their note.',
+      run: async () => { await GC.touch('#s-ma .top'); $('#s-ma .cubes').classList.add('live'); $('#s-ma').classList.add('is-open'); } },
+    { dur: 3000, then: 'Q2.2', view: 'supporter view',
+      focus: '#supporter .vt',
+      cap: 'The same toggle, remembered here too: a supporter who wants the figures alone keeps the list.',
+      run: async () => { await GC.touch('#supporter .vt [data-v="list"]'); view($('#supporter'), 'list'); } }
+  ]
+});
+</script>
+</body>
+</html>

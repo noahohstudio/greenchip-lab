@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" class="locked">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#000000">
+<title>greenchip lab</title>
+<link rel="stylesheet" href="site.css?v=20261201h">
+</head>
+<body>
+<div class="gate" id="gate">
+  <form id="gateForm" autocomplete="off">
+    <div class="word">greenchip lab</div>
+    <p>Concepts for Mason. Ask Noah for the password.</p>
+    <input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password">
+    <button type="submit">Enter</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+
+<div class="site">
+  <!-- The one line at the top, centred: what you're on (it opens the library), and the two views. -->
+  <div class="bar">
+    <div class="mid">
+      <button class="where" id="where" aria-haspopup="true" aria-expanded="false"><span id="whereText"></span><svg viewBox="0 0 10 10"><path d="M2 3.5 5 6.5 8 3.5"/></svg></button>
+      <span class="tg" id="tgs"></span>
+    </div>
+  </div>
+  <!-- Comments: the icon opens a rail from the right (a shelf from the bottom on a phone). -->
+  <button class="talk" id="talk" aria-label="Comments" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5V16.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/></svg><i></i></button>
+  <aside class="rail" id="rail" aria-label="Comments" aria-hidden="true">
+    <div class="hd"><div><b>Comments</b><span id="railFor"></span></div><button id="railClose">Close</button></div>
+    <div class="list" id="cmList"></div>
+    <form id="cmForm" autocomplete="off">
+      <input id="cmName" placeholder="Your name" aria-label="Your name" maxlength="80">
+      <textarea id="cmText" placeholder="Leave a comment" aria-label="Comment" maxlength="4000"></textarea>
+      <div class="row"><span id="cmWhere"></span><button class="post" id="cmPost" type="submit" disabled>Post</button></div>
+      <div class="note" id="cmNote"></div>
+    </form>
+  </aside>
+  <div class="railscrim" id="railScrim"></div>
+  <div class="drop" id="drop"></div>
+  <div class="scrim" id="scrim"></div>
+  <main id="main"></main>
+  <div class="time" id="time" hidden><div class="track"><i id="fill"></i></div></div>
+</div>
+<script src="library.js?v=20261201h"></script>
+<script src="site.js?v=20261201h"></script>
+</body>
+</html>

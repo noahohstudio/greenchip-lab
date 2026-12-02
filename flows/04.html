@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>04 Offers as wall labels</title>
+<link rel="stylesheet" href="../kit/flow.css?v=20261201h">
+<style>
+  #obody { bottom: 0; padding-bottom: 120px; }
+  .wl .art { height: 210px; }
+  .lay-body { position: absolute; left: 0; right: 0; top: 109px; bottom: 0; padding: 15px var(--gc-m) 0; overflow: hidden; }
+  .sizes { display: flex; gap: 8px; margin-top: 8px; }
+  .sizes span { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--gc-off-white); display: grid; place-items: center; font: var(--gc-l2); }
+  .sizes span.on { background: var(--gc-off-white); color: var(--gc-off-black); }
+  .totals .row { min-height: 40px; }
+  .details { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 48px; border-bottom: 1px solid var(--gc-divider); font: var(--gc-l1); }
+  .details::after { content: "›"; color: var(--gc-inactive); font-size: 18px; }
+  .ledger { margin-top: 14px; font-variant-numeric: tabular-nums; }
+  .ledger div { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--gc-divider); font: var(--gc-l1); }
+  .ledger div span:first-child { color: var(--gc-inactive); }
+  .ledger .lead { font: var(--gc-headline); letter-spacing: -.01em; padding: 4px 0 14px; }
+  .ledger .lead span:first-child { color: var(--gc-off-white); }
+</style>
+</head>
+<body>
+<div class="screen">
+  <div data-status></div>
+  <div class="under" id="offers"></div>
+  <div class="layer under" id="offer"></div>
+  <div class="layer" id="pledge"></div>
+</div>
+<script src="../kit/screen.js?v=20261201h"></script>
+<script src="../kit/parts.js?v=20261201h"></script>
+<script src="../kit/loop.js?v=20261201h"></script>
+<script>
+const { $, $$ } = GC;
+// Q1.3, Nov 27, in Mason's words and prices. Studio window once; Painting class last (Noah, Nov 29). Photos are CC0
+// stand-ins (Noah, Nov 30: "AI just does not look good").
+const wl = (id, img, name, line, price) => `<div class="wl" id="${id}">${GC.img('../img/' + img, 210)}<div class="t-label">${name}</div><div class="t-l2">${line}</div><div class="price num">${price}</div></div>`;
+$('#offers').innerHTML = GC.head('Mason Webb', '&lt;', '···') + `<div class="body fadey" id="obody">`
+  + `<div class="hl">Support Mason's practice</div><div class="t-l2" style="margin-top:4px">Monthly, straight to the studio, cancel any time.</div>`
+  + wl('o-sw', 'offer-studio-window.jpg', 'Studio window', 'One photo a week from the studio, unedited, with a line.', '$5 a month')
+  + wl('o-pc', 'offer-postcard.jpg', 'Postcard', 'This month\'s work, printed and signed, in your mailbox.', '$12 a month')
+  + wl('o-sh', 'offer-shirt.jpg', 'Shirt', 'A new work on a heavyweight tee every quarter. Three a year.', '$37 a month')
+  + wl('o-pr', 'offer-print.jpg', 'Print of the month', 'Small signed print, edition of 25. 9 left.', '$45 a month')
+  + wl('o-sv', 'work-wheel.jpg', 'Studio visit', 'An hour with the work in person. Two people, tea.', '$90 a quarter')
+  + wl('o-fl', 'work-drawing.jpg', 'First look', 'New work before anyone, and first refusal to buy.', '$150 a month')
+  + wl('o-cl', 'offer-class.jpg', 'Painting class', 'One Saturday a month in Red Hook. Materials in. 6 of 8 spots.', '$75 a month, $125 for two')
+  + `<div class="t-l2" style="margin-top:28px">One-time gifts do not count toward a pledge.</div>`
+  + `<div style="display:flex;gap:24px;margin-top:12px" class="t-l1"><span>Gift an offer to someone</span><span>See Mason's work</span></div></div>`;
+
+// OD1.1, in Mason's words, without the 8% and without the count.
+$('#offer').innerHTML = GC.head('Shirt', '&lt;', '···') + `<div class="lay-body">`
+  + GC.img('../img/offer-shirt.jpg', 300, 'style="height:300px;margin-top:16px"')
+  + `<div style="display:flex;justify-content:space-between;margin-top:16px"><span class="hl">Shirt</span><span class="t-l1 num">$37 / mo</span></div>`
+  + `<div class="t-l1" style="margin-top:8px">A heavyweight black tee with a new work printed small on the chest, every quarter. Three a year. Printed in Brooklyn, mailed the first week of the quarter.</div>`
+  + `<div class="t-l2" style="margin-top:16px">Size</div><div class="sizes"><span class="on">S</span><span>M</span><span>L</span><span>XL</span></div>`
+  + `<div class="t-l2" style="margin-top:12px">Ships to the address on your account. Cancel any time; you keep the shirts.</div>`
+  + `<button class="btn" id="pledgeBtn" style="margin-top:20px">Pledge $37 a month</button></div>`;
+
+// Q1.5's step, for the shirt: no fee row; the 8% lives in Payment details.
+$('#pledge').innerHTML = GC.head('Your pledge', '&lt;', '···') + `<div class="lay-body">`
+  + `<div class="t-l2">Step 3 of 3</div><div class="hl" style="margin-top:4px">What you give each month.</div>`
+  + GC.row('Mason Webb', 'Shirt, size S', '$37.00 /mo', 'style="margin-top:10px"')
+  + `<div class="totals">${GC.row('Each month', '', '<span style="color:var(--gc-off-white)">$37.00</span>')}</div>`
+  + `<div class="details" id="det">Payment details</div>`
+  + `<button class="btn" style="margin-top:28px">Continue on the web, $37 today</button>`
+  + `<div class="t-l2" style="margin-top:12px;text-align:center">You finish on greenchip.art. No card details are entered in the app.</div></div>`;
+$('.screen').insertAdjacentHTML('beforeend', `<div class="sheet" id="win"><div class="sheet__handle"></div>`
+  + `<div class="t-l2" style="margin-top:6px">How your pledge moves</div>`
+  + `<div class="ledger"><div class="lead"><span>To Mason's studio</span><span>$34.04*</span></div><div><span>Your pledge</span><span>$37.00</span></div><div><span>greenchip, 8%</span><span>$2.96*</span></div><div><span>Card processing</span><span>[?]</span></div><div><span>Paid on</span><span>greenchip.art</span></div></div>`
+  + `<div class="t-l2" style="margin-top:14px">* If the 8% comes off the whole pledge, as Q2.2's figures do ($25 → $23.00). Mason to confirm.</div>`
+  + `<div class="t-l2" style="margin-top:8px">The same window is in Settings › Payments.</div></div>`);
+
+let win;
+GC.flow({
+  setup: () => { win = GC.sheet($('#win')); },
+  steps: [
+    { dur: 3800, then: 'Q1.3', view: 'supporter view',
+      focus: '#o-sw',
+      cap: 'Each offer shows the thing first, then its name, a line and the price set small. A wall label, not a shop.',
+      run: async () => { $$('.wl').forEach((w, i) => { w.style.animation = `rise .55s var(--gc-ease) ${i * 80}ms both`; }); } },
+    { dur: 4200, then: 'Q1.3', view: 'supporter view',
+      cap: 'Studio window appears once, not twice, and Painting class stays last. The 8% is gone from the top.',
+      run: async () => { await GC.sleep(300); await GC.scroll('#obody', $('#obody').scrollHeight, 3000); } },
+    { dur: 2600, then: 'OD1.1', view: 'supporter view',
+      cap: 'Real photos stand in for the offers until Mason\'s own are in. Nothing generated.',
+      run: async () => { await GC.scroll('#obody', $('#o-sh').offsetTop - 30, 1200); await GC.touch('#o-sh .art'); GC.push($('#offer'), $('#offers')); } },
+    { dur: 3600, then: 'OD1.1', view: 'supporter view',
+      cap: 'The offer page carries no 8% and no count. The screen where you choose stays about the work.',
+      run: async () => {} },
+    { dur: 3000, then: 'Q1.5', view: 'supporter view',
+      cap: 'The fee lives in one place only: Payment details, one tap away.',
+      run: async () => { await GC.touch('#pledgeBtn'); GC.push($('#pledge'), $('#offer')); } },
+    { dur: 4800, then: 'Q1.5', view: 'supporter view',
+      focus: '#win .ledger .lead',
+      cap: 'A window, technical on purpose, figures aligned, that leads with what reaches the studio.',
+      run: async () => { await GC.touch('#det'); win.open(); } },
+    { dur: 2200, then: 'Q1.5', view: 'supporter view', cap: 'Pull it down and the pledge is as it was.',
+      run: async () => { await GC.touch([201, 470], { to: [201, 760], dur: 380 }); win.close(); } }
+  ]
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+/* The screen kit: one phone screen, 402 x 874, built at the Figma's spec.
+   Every iteration in the library links this file and ../screen.js. */
+@import url("tokens.css");
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+html, body { height: 100%; }
+body { background: var(--gc-off-black); color: var(--gc-off-white); font: var(--gc-l1); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button, input, textarea, select { font: inherit; color: inherit; background: none; border: 0; border-radius: 0; outline: 0; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+img { display: block; max-width: 100%; }
+::selection { background: var(--gc-green); color: var(--gc-off-black); }
+:focus-visible { outline: 1px solid var(--gc-off-white); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* Opened on its own (not inside the library), the screen sits centered on off-white. */
+html.solo { background: #FBFBFB; }
+html.solo body { display: grid; place-items: center; min-height: 100%; background: #FBFBFB; overflow: auto; }
+html.solo .screen { border-radius: 44px; box-shadow: 0 0 0 1px rgba(26, 26, 26, .12); margin: 24px; }
+
+/* ---- The frame ---- */
+.screen { position: relative; width: var(--gc-w); height: var(--gc-h); overflow: hidden; background: var(--gc-off-black); isolation: isolate; user-select: none; -webkit-user-select: none; touch-action: none; }
+.screen.nudge { animation: nudge .12s linear; }
+@keyframes nudge { 25% { transform: translateX(1px); } 75% { transform: translateX(-1px); } }
+
+/* Status clock: Bold 18 at x 35 */
+.status { position: absolute; inset: 0 0 auto 0; height: 54px; z-index: 30; pointer-events: none; }
+.status__clock { position: absolute; left: 35px; top: 19px; font: var(--gc-title); letter-spacing: -.01em; }
+.status__batt { position: absolute; left: 316px; top: 22px; width: 49px; height: 14px; background: var(--gc-off-white); border-radius: 1px; }
+
+/* Header row at y 73 to 98, hairline under it */
+.head { position: absolute; left: var(--gc-m); right: var(--gc-m); top: 73px; height: 36px; display: grid; grid-template-columns: 80px 1fr 80px; align-items: start; z-index: 20; }
+.head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--gc-divider); }
+.head__back { justify-self: start; font: var(--gc-l1); padding: 2px 8px 6px 0; }
+.head__title { justify-self: center; font: var(--gc-l1); white-space: nowrap; transition: opacity .25s var(--gc-ease); }
+.head__act { justify-self: end; font: var(--gc-l1); white-space: nowrap; padding: 2px 0 6px 8px; }
+
+/* The scrolling body under the header */
+.body { position: absolute; left: 0; right: 0; top: 109px; bottom: 0; overflow-y: auto; overflow-x: hidden; padding: 0 var(--gc-m) 140px; scrollbar-width: none; touch-action: pan-y; }
+.body::-webkit-scrollbar { display: none; }
+
+/* Type */
+.t-title { font: var(--gc-title); }
+.t-label { font: var(--gc-label); }
+.t-l1 { font: var(--gc-l1); }
+.t-l2 { font: var(--gc-l2); color: var(--gc-inactive); }
+.t-l3 { font: var(--gc-l3); color: var(--gc-inactive); }
+.t-big { font: 700 18px/1.3 var(--gc-font); }
+.mute { color: var(--gc-inactive); }
+
+/* Pills: Received / Given, and the chip row */
+.seg { display: inline-flex; gap: 8px; position: relative; }
+.seg button { height: 28px; min-width: 103px; padding: 0 22px; border-radius: var(--gc-r-pill); border: 1px solid var(--gc-off-white); font: var(--gc-l2); color: var(--gc-off-white); transition: background .3s var(--gc-ease), color .3s var(--gc-ease), border-color .3s var(--gc-ease); }
+.seg button[aria-pressed="true"] { background: var(--gc-placeholder); border-color: var(--gc-placeholder); color: var(--gc-off-black); }
+
+.chips { display: flex; gap: 6px; flex-wrap: nowrap; }
+.chip { height: 26px; padding: 0 9px; border-radius: var(--gc-r-pill); border: 1px solid var(--gc-off-white); font: var(--gc-l2); white-space: nowrap; transition: background .25s var(--gc-ease), color .25s var(--gc-ease); }
+.chip[aria-pressed="true"] { background: var(--gc-off-white); color: var(--gc-off-black); }
+.chip--info { border-color: var(--gc-divider); color: var(--gc-inactive); cursor: default; }
+
+.pill { display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: var(--gc-r-pill); border: 1px solid var(--gc-off-white); font: var(--gc-l2); }
+.pill--solid { background: var(--gc-off-white); color: var(--gc-off-black); }
+.pill--live { background: var(--gc-green); border-color: var(--gc-green); color: var(--gc-off-black); }
+
+/* Buttons: the primary is placeholder grey; green only when it is the one thing */
+.btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 42px; padding: 10px 20px; border-radius: var(--gc-r-pill); background: var(--gc-placeholder); color: var(--gc-off-black); font: var(--gc-l1); transition: transform .2s var(--gc-ease), opacity .2s; }
+.btn:active { transform: scale(.98); }
+.btn--green { background: var(--gc-green); }
+.btn--line { background: none; color: var(--gc-off-white); border: 1px solid var(--gc-off-white); }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+.link { font: var(--gc-l1); color: var(--gc-off-white); }
+
+/* Rows: hairline dividers on the 362 column */
+.row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 9px 0; border-bottom: 1px solid var(--gc-divider); text-align: left; width: 100%; }
+.row__name { font: var(--gc-l1); }
+.row__sub { font: var(--gc-l2); color: var(--gc-inactive); margin-top: 2px; }
+.row__amt { font: var(--gc-l2); color: var(--gc-inactive); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Cards and fields */
+.card { border: 1px solid var(--gc-inactive); border-radius: var(--gc-r-field); padding: 14px 15px 15px; transition: border-color .25s var(--gc-ease); }
+.card.is-on { border-color: var(--gc-off-white); }
+.field { width: 100%; height: 41px; padding: 10px; border: 1px solid var(--gc-off-white); border-radius: var(--gc-r-field); font: var(--gc-l1); }
+.field::placeholder { color: var(--gc-inactive); }
+
+/* Toggle */
+.toggle { position: relative; width: 44px; height: 24px; border-radius: 12px; background: var(--gc-nav); transition: background .25s var(--gc-ease); flex: none; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--gc-off-white); transition: transform .3s var(--gc-spring), background .25s; }
+.toggle[aria-checked="true"] { background: var(--gc-green); }
+.toggle[aria-checked="true"]::after { transform: translateX(20px); background: var(--gc-off-black); }
+
+/* Floating nav: 300 x 59 at x 51, y 765 */
+.nav { position: absolute; left: 51px; top: 765px; width: 300px; height: 59px; border-radius: var(--gc-r-nav); background: var(--gc-nav); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); display: flex; align-items: center; justify-content: space-between; padding: 0 30px; z-index: 25; }
+.nav svg { width: 24px; height: 24px; stroke: var(--gc-off-white); stroke-width: 1.5; fill: none; opacity: .5; }
+.nav svg.on { opacity: 1; }
+.nav .avatar { width: 20px; height: 20px; border-radius: 2px; background: var(--gc-placeholder); opacity: .8; }
+
+/* Sheets: 20 top radius, 40 x 2 handle, scrim at 55% */
+.scrim { position: absolute; inset: 0; background: var(--gc-scrim); opacity: 0; pointer-events: none; transition: opacity .35s var(--gc-ease); z-index: 40; }
+.scrim.is-on { opacity: 1; pointer-events: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--gc-off-black); border-radius: var(--gc-r-pill) var(--gc-r-pill) 0 0; padding: 22px var(--gc-m) 40px; transform: translateY(105%); transition: transform .45s var(--gc-ease); z-index: 41; box-shadow: 0 -1px 0 var(--gc-divider); touch-action: none; }
+.sheet.is-on { transform: translateY(0); }
+.sheet__handle { position: absolute; left: 50%; top: 8px; width: 40px; height: 2px; margin-left: -20px; background: var(--gc-inactive); border-radius: 1px; }
+
+/* Pushed screens slide over from the right */
+.layer { position: absolute; inset: 0; background: var(--gc-off-black); transform: translateX(100%); transition: transform .5s var(--gc-ease); z-index: 22; }
+.layer.is-on { transform: translateX(0); }
+.under { transition: transform .5s var(--gc-ease), opacity .5s var(--gc-ease); }
+.under.is-back { transform: translateX(-28%); opacity: .4; }
+
+/* Images */
+.art { background: var(--gc-placeholder) center / cover no-repeat; }
+
+/* Staggered entrances */
+.rise { animation: rise .5s var(--gc-ease) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+.fade { animation: fade .4s var(--gc-ease) both; }
+@keyframes fade { from { opacity: 0; } }
+
+/* The hint the library shows on a screen: what to try. Off in the library, on alone. */
+.try { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); font: var(--gc-l3); color: var(--gc-inactive); white-space: nowrap; z-index: 50; pointer-events: none; }
+
+/* Stilled for the flows board (?s= or ?still): nothing moves, every animation lands at its end. */
+html.still *, html.still *::before, html.still *::after { transition: none !important; animation-duration: 0s !important; animation-delay: 0s !important; }
+
+/* No battery bar on any screen in the showcase (Noah, Dec 1: "honestly remove this weird white bar for every screen"). */
+.status__batt { display: none !important; }
