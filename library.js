@@ -10,6 +10,9 @@ window.LIB = {
   title: 'greenchip lab',
   // Where comments live once hosted: the Google Sheet's web app address (lab/hosting/comments-sheet.gs), ending in /exec.
   // Empty here means the local server's api/comments (Noah, Dec 1, chose GitHub Pages + Google Sheet).
+  // Mason's screens taller than the phone with nothing new below the fold: they stay at the top, no scroll (Noah, Dec 1:
+  // "some pages that currently scroll up don't need it"). OD1.1 and Q1.3 still scroll: their button and their list run on.
+  still: { 'R1.10': true, 'Q2.1': true, 'Q3.1': true, 'Q3.5': true, 'O1.2': true, 'O1.8': true },
   commentsApi: 'https://script.google.com/macros/s/AKfycbxRR41Nba_80ZUZLQdtpoiSQLo3OqdhstVCCzaSvualmTkkT1gBn3CXBRlDpO97K_p6/exec',  // deployed Dec 1 from Noah's Google account
   lede: 'Concepts for Mason: wallet, patronage, and the identity and motion they share. Each flow plays as a loop: your screens as they are, then the new flow beside the screen it answers.',
   // Each of Mason's screens' height in points (all are 402 wide). Taller than 874 scrolls in the phone; shorter sits at

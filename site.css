@@ -65,6 +65,12 @@ html:not(.locked) .gate { display: none; }
 .drop a { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: baseline; padding: 8px 18px; font: var(--gc-l2); }
 .drop a .n, .drop a .d { color: var(--gc-inactive); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .drop a:hover, .drop a.on { background: rgba(251, 251, 251, .06); }
+/* New comments: a small green dot in the library, in the left margin of the piece, and after the top line's arrow (Dec 1). */
+.drop a { position: relative; }
+.drop a.new::before, .where.new::after { content: ""; position: absolute; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--gc-green); }
+.drop a.new::before { left: 7px; }
+.where { position: relative; }
+.where.new::after { right: -13px; }
 .scrim { position: fixed; inset: 0; z-index: 48; background: rgba(0, 0, 0, .4); opacity: 0; pointer-events: none; transition: opacity .3s var(--gc-ease); }
 .menu-open .scrim { opacity: 1; pointer-events: auto; }
 
@@ -143,6 +149,12 @@ main { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-dire
 .pinlayer .pin { position: absolute; left: 51px; top: 765px; width: 300px; height: 59px; border-radius: 6px; transition: opacity 1.1s var(--soft); }
 .pinlayer .pin:not([src]) { visibility: hidden; }
 .phone img.ti.rolling { transition: opacity 1.1s var(--soft), object-position 2.6s cubic-bezier(.45, 0, .25, 1); }
+/* As a tall screen of Mason's scrolls up past the top of the phone, it fades out under the island on the one 28 pt fade,
+   below a band as tall as the status bar (Noah, Dec 1: "whenever a page scrolls up past the top of the phone in the
+   mockups, is it possible to have a slight fade"). It shows only once the screen has scrolled. */
+.phone .topfade { position: absolute; left: 0; right: 0; top: 0; height: calc((54px + 28px) * var(--k)); z-index: 2; pointer-events: none;
+  background: linear-gradient(to bottom, var(--gc-off-black) 0, var(--gc-off-black) calc(54px * var(--k)), rgba(0, 0, 0, 0) 100%); opacity: 0; transition: opacity 1.2s var(--soft); }
+.phone .topfade.on { opacity: 1; }
 .col.slide .dot { transition: opacity .35s var(--gc-ease), transform .35s var(--gc-ease), top 2.6s cubic-bezier(.45, 0, .25, 1); }
 .phone .blank { display: grid; place-items: center; text-align: center; padding: 40px; font: var(--gc-l1); color: var(--gc-inactive); }
 

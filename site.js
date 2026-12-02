@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261202b';
+  const VER = '20261202c';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -53,6 +53,7 @@
     scrollTo(0, 0);
     piece(key);
     comments.load();
+    fresh.paint(); fresh.check();
   }
   addEventListener('hashchange', route);
 
@@ -169,7 +170,7 @@
   function Player(key, p) {
     let steps = null, beats = [], total = 0, t = 0, last = 0, at = -1, raf = 0, audio = null, voiceOn = false, dragging = false;
     const colThen = $('#colThen'), colNow = $('#colNow');
-    colThen.innerHTML = whoHTML('Mason\'s', true) + device(`<img alt="" class="ti" id="thenImgA"><img alt="" class="ti" id="thenImgB" style="opacity:0"><div class="pinlayer"><img alt="" class="pin" id="thenPin" style="opacity:0"></div><iframe id="thenIter" title="sketch" style="opacity:0"></iframe><div class="blank" id="thenBlank" style="opacity:0">New. Mason's file has nothing here yet.</div>`, fit(2));
+    colThen.innerHTML = whoHTML('Mason\'s', true) + device(`<img alt="" class="ti" id="thenImgA"><img alt="" class="ti" id="thenImgB" style="opacity:0"><div class="pinlayer"><img alt="" class="pin" id="thenPin" style="opacity:0"></div><i class="topfade" id="thenFade"></i><iframe id="thenIter" title="sketch" style="opacity:0"></iframe><div class="blank" id="thenBlank" style="opacity:0">New. Mason's file has nothing here yet.</div>`, fit(2));
     // Both names always show on the comparison (Noah, Nov 30: "Where is my name on the comparative screens? Always have
     // on comparative screens"). They start hidden: Mason's fades in first, on its own, then Noah's.
     colNow.innerHTML = whoHTML('Noah\'s', true) + device(`<iframe id="flow" src="${p.src}?v=${VER}" title="${p.title}"></iframe>`, fit(2));
@@ -194,6 +195,9 @@
     // nothing is cut off; the dots ride up with it. Positions are in his own points.
     const HGT = L.heights || {};
     const isTall = (code) => (HGT[code] || 874) > 874;
+    // A tall screen scrolls only when something new sits below the fold; the rest stay at the top (Noah, Dec 1: "some
+    // pages that currently scroll up don't need it - nothing new is introduced"). The list is LIB.still.
+    const rolls = (code) => isTall(code) && !(L.still || {})[code];
     function setFocus(side, rects, delay = 0) {
       clearTimeout(pending[side]);
       const go = () => { focus[side] = rects && rects.length ? rects : null; placeDots(); };
@@ -205,6 +209,7 @@
       if (!im) return;
       const off = HGT[code] - 874;
       im.classList.add('rolling'); im.style.objectPosition = '50% 100%';
+      $('#thenFade').classList.add('on');
       colThen.classList.add('slide'); setTimeout(() => colThen.classList.remove('slide'), 2800);
       if (rects) setFocus('then', rects.map(([x, y, w, h]) => [x, y - off, w, h]));
     }
@@ -230,7 +235,7 @@
     function build() {
       // A second of the screens as they are, whole, before anything is pointed at (Noah, Nov 30).
       const B = [{ kind: 'intro', cap: '', tag: '', dur: 2600 }];
-      (p.before || []).forEach((b) => B.push({ kind: 'before', code: b.code, focus: b.focus || null, cap: b.cap, tag: 'Mason\'s file', dur: Math.max(4600, 1800 + words(b.cap) * 240) + (isTall(b.code) ? 3000 : 0) }));
+      (p.before || []).forEach((b) => B.push({ kind: 'before', code: b.code, focus: b.focus || null, cap: b.cap, tag: 'Mason\'s file', dur: Math.max(4600, 1800 + words(b.cap) * 240) + (rolls(b.code) ? 3000 : 0) }));
       // No sketches: Mason's screens, then the final, nothing else (Noah, Dec 1: "just show the final, nothing else").
       steps.forEach((s, i) => B.push({ kind: 'now', i, code: s.then, cap: s.cap, edge: s.edge, view: s.view, tag: s.view ? s.view[0].toUpperCase() + s.view.slice(1) : 'Noah\'s', dur: Math.max(s.dur, 1400 + words(s.cap) * 230) + (i === 0 ? LAND : 0) }));
       let acc = 0; B.forEach((b) => { b.t0 = acc; acc += b.dur; });
@@ -259,6 +264,7 @@
       imgs.forEach((x) => { if (!x._guard) { x._guard = true; x.addEventListener('error', () => x.classList.add('broken')); x.addEventListener('load', () => x.classList.remove('broken')); } });
       const img = { style: { set opacity(v) { if (!v) imgs.forEach((x) => { x.style.opacity = 0; }); else { const on = imgs.find((x) => x.classList.contains('on')) || imgs[0]; on.style.opacity = 1; } } } };
       const showImg = (src, code) => {
+        $('#thenFade').classList.remove('on');
         const on = imgs.find((x) => x.classList.contains('on'));
         if (on && on.dataset.src === src) { on.style.opacity = 1; on.classList.remove('rolling'); on.style.objectPosition = '50% 0%'; if ((L.navs || {})[code]) $('#thenPin').style.opacity = 1; return; }
         const next = on === imgs[0] ? imgs[1] : imgs[0];
@@ -297,7 +303,7 @@
       if (b.kind === 'intro') { setFocus('then', null); setFocus('now', null); }
       if (b.kind === 'before') {
         setFocus('then', b.focus || null, 600); setFocus('now', [], 300);
-        if (isTall(b.code)) rollTimer = setTimeout(() => roll(b.code, b.focus), 2300);
+        if (rolls(b.code)) rollTimer = setTimeout(() => roll(b.code, b.focus), 2300);
       }
       if (b.kind === 'iter') { setFocus('then', iterRects[iter.src.split('iter/')[1].replace(/^/, '')] || null, 500); setFocus('now', [], 300); }
       if (b.kind === 'now') {
@@ -421,7 +427,7 @@
       rail.setAttribute('aria-hidden', String(!v));
       $('#talk').setAttribute('aria-expanded', String(v));
       $('#talk').setAttribute('aria-label', v ? 'Close comments' : 'Comments');
-      if (v) { load(); setTimeout(() => (name.value ? text : name).focus({ preventScroll: true }), 500); }
+      if (v) { const k = current; load().then(() => { if (open && current === k) fresh.markSeen(k, items); }); setTimeout(() => (name.value ? text : name).focus({ preventScroll: true }), 500); }
       setTimeout(() => player && player.relayout && player.relayout(), 750);
     }
     $('#talk').onclick = () => setOpen(!open);
@@ -444,7 +450,7 @@
         const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
         if (!r.ok) throw 0;
         const saved = await r.json(); if (!saved || !saved.id) throw 0;
-        items.push(saved); render(); text.value = ''; note.textContent = '';
+        items.push(saved); render(); text.value = ''; note.textContent = ''; fresh.markSeen(current, items);
       } catch (_) { note.textContent = 'That didn\'t save. Comments can\'t be saved from this copy yet.'; ready(); }
     });
     return {
@@ -456,5 +462,38 @@
 
   // Read-only, for checking the timing from the console.
   window.SHOWCASE = { player: () => player };
+  // ---- new comments: a green dot beside a piece in the library, and beside the top line, while it has comments you
+  // haven't opened (Noah, Dec 1: "add an indicator on my end when a comment is added to a flow in nav - maybe just a
+  // dot"). Opening that piece's comments clears it. What you've seen is kept in this browser only.
+  const fresh = (() => {
+    const API = L.commentsApi || 'api/comments';
+    let latest = {};
+    const seen = () => { try { return JSON.parse(store.get('gc-seen') || '{}'); } catch (_) { return {}; } };
+    const isNew = (k) => !!latest[k] && latest[k] > (seen()[k] || '');
+    function paint() {
+      document.querySelectorAll('#drop a[href^="#/p/"]').forEach((a) => a.classList.toggle('new', isNew(a.getAttribute('href').slice(4))));
+      $('#where').classList.toggle('new', Object.keys(latest).some(isNew));
+    }
+    async function check() {
+      if (root.classList.contains('locked') || document.hidden) return;
+      try {
+        const r = await fetch(API, { cache: 'no-store' }); if (!r.ok) return;
+        const all = await r.json(); if (!Array.isArray(all)) return;
+        const next = {};
+        all.forEach((c) => { if (c.piece && L.pieces[c.piece] && (!next[c.piece] || c.date > next[c.piece])) next[c.piece] = c.date; });
+        latest = next; paint();
+      } catch (_) {}
+    }
+    function markSeen(k, list) {
+      const newest = (list || []).reduce((m, c) => (c.date > m ? c.date : m), latest[k] || '');
+      if (!newest) return;
+      const s = seen(); if (!s[k] || newest > s[k]) { s[k] = newest; store.set('gc-seen', JSON.stringify(s)); }
+      paint();
+    }
+    setInterval(check, 90000);
+    addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+    return { check, paint, markSeen };
+  })();
+
   route();
 })();
