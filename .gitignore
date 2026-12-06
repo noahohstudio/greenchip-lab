@@ -10,3 +10,19 @@ identity/03-identity/
 identity/01-splash/split.html
 identity/01-splash/splash.js
 identity/01-splash/splash.css
+
+# From Dec 6 the shared site holds New worlds v2 alone (Noah, Dec 6, in chat: "on the sharing website for mason, the new
+# worlds v2 should replace everything prior, nothing from prior should still be there"). Everything before it stays
+# here on Noah's machine, off the published site; the full library is at the git tag full-library-dec6.
+before/
+flows/
+identity/
+motion.html
+kit/flow.css
+kit/loop.js
+kit/parts.js
+kit/screen.css
+kit/screen.js
+img/offer-shirt.jpg
+img/offer-studio-window.jpg
+img/offer-postcard.jpg
