@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>D6 Pins, for patrons</title>
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+<style>
+  /* D6 Pins, for patrons: Mason's own view of Beams. The work is clean at rest; one quiet line under it says
+     how many pins it has and who sees them. Tap Pins and they show, small, on the work; tap one and its note opens under
+     the work, not on it, a voice line with its words or a written one; tap Pins again and the work is clean. Then he
+     checks who sees them: only me, patrons or everyone. No tour. Noah, Dec 5: "patrons can actually receive to put pins
+     on the work and start like speaking towards certain areas" ... "I also want it to be very toggleable" ... "viewable
+     only to the artist or to other patrons, something like that." 12 s loop. */
+  :root { --T: 12s; }
+  
+  .work { position: absolute; left: 20px; top: 124px; width: 362px; background: #2a2a2a url(../img/work-beams.jpg) center / cover no-repeat; }
+  /* a note in the room: name in 13 bold, its words as bars, a hairline over it */
+  .nt { position: relative; border-top: 1px solid var(--line); padding: 12px 0 14px; }
+  .nm { font: 700 13px/18px var(--font); white-space: nowrap; }
+  .nt .bar { margin-top: 8px; }
+  .nt .nm + .bar { margin-top: 10px; }
+  /* a voice note: play, a thin line of sound, its length; its words sit under it */
+  .vo { position: relative; height: 24px; margin-top: 10px; }
+  .vo + .bar { margin-top: 12px !important; }
+  .vo .pg { position: absolute; left: 0; top: 6px; width: 12px; height: 12px; fill: var(--wh); }
+  .vo .wv { position: absolute; left: 22px; top: 0; height: 24px; }
+  .w { position: absolute; left: 0; top: 0; height: 24px; display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+  .w i { flex: none; width: 2px; border-radius: 1px; background: currentColor; }
+  .wv .base { color: rgba(251, 251, 251, .3); }
+  .wv .prog { color: var(--wh); clip-path: inset(0 100% 0 0); }
+  .vo .du { position: absolute; right: 0; top: 3px; font: 400 13px/18px var(--font); color: var(--mute); font-variant-numeric: tabular-nums; }
+  .rv { clip-path: inset(0 100% 0 0); }
+  /* the finger, with a faint dark edge so it reads on the white work too */
+  .touch { background: rgba(160, 160, 160, .25); box-shadow: 0 0 0 1.5px rgba(251, 251, 251, .6), 0 0 0 2.5px rgba(0, 0, 0, .3); }
+
+  .work { height: 261px; }
+  /* a pin: small and quiet, white with a fine black edge so it reads on the work; the one open is green */
+  .pin { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; opacity: 0; animation: pinv var(--T) var(--ease) infinite; }
+  .pin i { position: absolute; inset: 0; border-radius: 2px; background: var(--wh); box-shadow: 0 0 0 1px #000; }
+  .pin:nth-child(2) { animation-delay: .05s; } .pin:nth-child(3) { animation-delay: .1s; } .pin:nth-child(4) { animation-delay: .15s; }
+  .p1 i { animation: p1 var(--T) var(--ease) infinite; } .p2 i { animation: p2 var(--T) var(--ease) infinite; }
+  @keyframes pinv { 0%, 9.333% { opacity: 0; transform: scale(.4) } 12.083%, 63.333% { opacity: 1; transform: none } 65.417%, 100% { opacity: 0; transform: scale(.4) } }
+  @keyframes p1 { 0%, 18.333% { background: var(--wh); transform: none } 19.333% { background: var(--gr); transform: scale(1.4) } 20.833%, 51.667% { background: var(--gr); transform: scale(1.2) } 52.917%, 100% { background: var(--wh); transform: none } }
+  @keyframes p2 { 0%, 51.667% { background: var(--wh); transform: none } 52.667% { background: var(--gr); transform: scale(1.4) } 54.167%, 63.333% { background: var(--gr); transform: scale(1.2) } 64.583%, 100% { background: var(--wh); transform: none } }
+  /* the line under the work, and the Pins toggle */
+  .pb { position: absolute; right: 20px; top: 406px; animation: pb var(--T) var(--ease) infinite; }
+  @keyframes pb { 0%, 8.333% { background: transparent; color: var(--wh) } 9.333%, 63.333% { background: var(--wh); color: var(--bk) } 64.333%, 100% { background: transparent; color: var(--wh) } }
+  /* the room under it, which steps aside while a pin's note is open */
+  .room { position: absolute; left: 20px; right: 20px; top: 456px; animation: room var(--T) var(--ease) infinite; }
+  .room .t2 + .nt, .pn .t2 + .nt { margin-top: 8px; }
+  @keyframes room { 0%, 18.333% { opacity: 1 } 20%, 64.583% { opacity: 0 } 67.5%, 100% { opacity: 1 } }
+  .pn { position: absolute; left: 20px; right: 20px; top: 456px; opacity: 0; }
+  .pnA { animation: pnA var(--T) var(--ease) infinite; } .pnB { animation: pnB var(--T) var(--ease) infinite; }
+  @keyframes pnA { 0%, 18.75% { opacity: 0; transform: translateY(8px) } 21.667%, 51.667% { opacity: 1; transform: none } 52.917%, 100% { opacity: 0; transform: none } }
+  @keyframes pnB { 0%, 52.5% { opacity: 0; transform: translateY(8px) } 55.417%, 63.333% { opacity: 1; transform: none } 65%, 100% { opacity: 0; transform: none } }
+  .pnA .wv { width: 274px; }
+  .pnA .prog { animation: prog var(--T) linear infinite; }
+  @keyframes prog { 0%, 22.917% { clip-path: inset(0 100% 0 0) } 47.5%, 100% { clip-path: inset(0 0 0 0) } }
+  .pnA .pl { animation: pl var(--T) infinite; } .pnA .pa { opacity: 0; animation: pa var(--T) infinite; }
+  @keyframes pl { 0%, 22.5% { opacity: 1 } 23.333%, 47.5% { opacity: 0 } 48.333%, 100% { opacity: 1 } }
+  @keyframes pa { 0%, 22.5% { opacity: 0 } 23.333%, 47.5% { opacity: 1 } 48.333%, 100% { opacity: 0 } }
+  .r1 { animation: r1 var(--T) linear infinite; } .r2 { animation: r2 var(--T) linear infinite; } .r3 { animation: r3 var(--T) linear infinite; }
+  @keyframes r1 { 0%, 24.167% { clip-path: inset(0 100% 0 0) } 32.5%, 100% { clip-path: inset(0 0 0 0) } }
+  @keyframes r2 { 0%, 32.5% { clip-path: inset(0 100% 0 0) } 40.417%, 100% { clip-path: inset(0 0 0 0) } }
+  @keyframes r3 { 0%, 40.417% { clip-path: inset(0 100% 0 0) } 45.833%, 100% { clip-path: inset(0 0 0 0) } }
+  /* who sees pins: the artist's choice, in a sheet from the line */
+  .scrim { opacity: 0; animation: scrim var(--T) var(--ease) infinite; }
+  .sheet { height: 290px; transform: translateY(100%); animation: sheet var(--T) var(--ease) infinite; }
+  @keyframes scrim { 0%, 73.75% { opacity: 0 } 77.083%, 90.417% { opacity: 1 } 93.333%, 100% { opacity: 0 } }
+  @keyframes sheet { 0%, 73.75% { transform: translateY(100%) } 77.917%, 90.417% { transform: none } 93.75%, 100% { transform: translateY(100%) } }
+  .sheet .hd { position: absolute; left: 181px; top: 8px; width: 40px; height: 2px; border-radius: 1px; background: var(--mute); }
+  .sheet .st { position: absolute; left: 0; right: 0; top: 22px; text-align: center; }
+  .op { position: absolute; left: 20px; right: 20px; height: 56px; border-top: 1px solid var(--line); }
+  .op:last-of-type { border-bottom: 1px solid var(--line); }
+  .op span { position: absolute; left: 0; top: 17px; font: 400 16px/1.3 var(--font); }
+  .op i { position: absolute; right: 0; top: 18px; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--wh); }
+  .op i.on { background: var(--wh); }
+  .touch { z-index: 9; animation: fing var(--T) var(--ease) infinite; }
+  @keyframes fing { 0% { left: 359px; top: 418px; opacity: 0; transform: scale(0.6) } 6.25% { left: 359px; top: 418px; opacity: 0; transform: scale(0.6) } 7.917% { left: 359px; top: 418px; opacity: 1; transform: scale(1) } 8.333% { left: 359px; top: 418px; opacity: 1; transform: scale(0.86) } 9.333% { left: 359px; top: 418px; opacity: 1; transform: scale(1) } 11.25% { left: 359px; top: 418px; opacity: 0; transform: scale(1.12) } 16.25% { left: 105px; top: 264px; opacity: 0; transform: scale(0.6) } 17.917% { left: 105px; top: 264px; opacity: 1; transform: scale(1) } 18.333% { left: 105px; top: 264px; opacity: 1; transform: scale(0.86) } 19.333% { left: 105px; top: 264px; opacity: 1; transform: scale(1) } 21.25% { left: 105px; top: 264px; opacity: 0; transform: scale(1.12) } 49.583% { left: 261px; top: 267px; opacity: 0; transform: scale(0.6) } 51.25% { left: 261px; top: 267px; opacity: 1; transform: scale(1) } 51.667% { left: 261px; top: 267px; opacity: 1; transform: scale(0.86) } 52.667% { left: 261px; top: 267px; opacity: 1; transform: scale(1) } 54.583% { left: 261px; top: 267px; opacity: 0; transform: scale(1.12) } 61.25% { left: 359px; top: 418px; opacity: 0; transform: scale(0.6) } 62.917% { left: 359px; top: 418px; opacity: 1; transform: scale(1) } 63.333% { left: 359px; top: 418px; opacity: 1; transform: scale(0.86) } 64.333% { left: 359px; top: 418px; opacity: 1; transform: scale(1) } 66.25% { left: 359px; top: 418px; opacity: 0; transform: scale(1.12) } 71.25% { left: 96px; top: 429px; opacity: 0; transform: scale(0.6) } 72.917% { left: 96px; top: 429px; opacity: 1; transform: scale(1) } 73.333% { left: 96px; top: 429px; opacity: 1; transform: scale(0.86) } 74.333% { left: 96px; top: 429px; opacity: 1; transform: scale(1) } 76.25% { left: 96px; top: 429px; opacity: 0; transform: scale(1.12) } 87.917% { left: 201px; top: 330px; opacity: 0; transform: scale(0.6) } 89.583% { left: 201px; top: 330px; opacity: 1; transform: scale(1) } 90% { left: 201px; top: 330px; opacity: 1; transform: scale(0.86) } 91% { left: 201px; top: 330px; opacity: 1; transform: scale(1) } 92.917% { left: 201px; top: 330px; opacity: 0; transform: scale(1.12) } 100% { left: 201px; top: 330px; opacity: 0; transform: scale(1.12) } }
+</style></head>
+<body><div class="screen">
+  <div class="clock">19:19</div>
+  <div class="head"><span class="back">&lt;</span>Beams</div>
+  <div class="work">
+    <span class="pin p1" style="left:85px; top:140px"><i></i></span>
+    <span class="pin p2" style="left:241px; top:143px"><i></i></span>
+    <span class="pin" style="left:300px; top:52px"><i></i></span>
+    <span class="pin" style="left:152px; top:212px"><i></i></span>
+  </div>
+  <div class="ab t1" style="left:20px; top:398px">Mason Webb</div>
+  <div class="ab t2 mute" style="left:20px; top:420px">4 pins, seen by patrons</div>
+  <div class="pl2 pb">Pins</div>
+
+  <div class="room">
+    <div class="t2 mute">Critique</div>
+    <div class="nt"><div class="nm">Dana Mehta</div><div class="bar" style="width:88%"></div><div class="bar" style="width:54%"></div></div>
+    <div class="nt"><div class="nm">Kai O.</div><div class="bar" style="width:72%"></div></div>
+    <div class="nt"><div class="nm">Jordan R.</div><div class="bar" style="width:93%"></div><div class="bar" style="width:41%"></div></div>
+  </div>
+
+  <div class="pn pnA">
+    <div class="t2 mute">Pin</div>
+    <div class="nt"><div class="nm">Priya K.</div>
+      <div class="vo"><svg class="pg pl" viewBox="0 0 12 12"><path d="M2 1 L11 6 L2 11 Z"/></svg><svg class="pg pa" viewBox="0 0 12 12"><rect x="2" y="1" width="3" height="10" rx=".6"/><rect x="7" y="1" width="3" height="10" rx=".6"/></svg><div class="wv"><div class="w base"><i style="height:6px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:4px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:17px"></i><i style="height:10px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:17px"></i><i style="height:11px"></i><i style="height:3px"></i><i style="height:7px"></i><i style="height:6px"></i><i style="height:3px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:10px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:4px"></i><i style="height:10px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:6px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:8px"></i><i style="height:12px"></i><i style="height:11px"></i><i style="height:4px"></i><i style="height:11px"></i><i style="height:17px"></i><i style="height:15px"></i><i style="height:8px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:7px"></i><i style="height:3px"></i><i style="height:3px"></i><i style="height:8px"></i><i style="height:13px"></i><i style="height:14px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:19px"></i><i style="height:11px"></i><i style="height:4px"></i><i style="height:10px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:3px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:5px"></i><i style="height:12px"></i><i style="height:14px"></i><i style="height:10px"></i><i style="height:4px"></i><i style="height:7px"></i><i style="height:7px"></i></div><div class="w prog"><i style="height:6px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:4px"></i><i style="height:9px"></i><i style="height:16px"></i><i style="height:17px"></i><i style="height:10px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:17px"></i><i style="height:11px"></i><i style="height:3px"></i><i style="height:7px"></i><i style="height:6px"></i><i style="height:3px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:10px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:4px"></i><i style="height:10px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:4px"></i><i style="height:5px"></i><i style="height:6px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:4px"></i><i style="height:8px"></i><i style="height:12px"></i><i style="height:11px"></i><i style="height:4px"></i><i style="height:11px"></i><i style="height:17px"></i><i style="height:15px"></i><i style="height:8px"></i><i style="height:6px"></i><i style="height:9px"></i><i style="height:7px"></i><i style="height:3px"></i><i style="height:3px"></i><i style="height:8px"></i><i style="height:13px"></i><i style="height:14px"></i><i style="height:7px"></i><i style="height:10px"></i><i style="height:18px"></i><i style="height:19px"></i><i style="height:11px"></i><i style="height:4px"></i><i style="height:10px"></i><i style="height:9px"></i><i style="height:5px"></i><i style="height:3px"></i><i style="height:5px"></i><i style="height:9px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:5px"></i><i style="height:12px"></i><i style="height:14px"></i><i style="height:10px"></i><i style="height:4px"></i><i style="height:7px"></i><i style="height:7px"></i></div></div><span class="du">0:14</span></div>
+      <div class="bar rv r1" style="width:100%"></div><div class="bar rv r2" style="width:91%"></div><div class="bar rv r3" style="width:47%"></div>
+    </div>
+  </div>
+  <div class="pn pnB">
+    <div class="t2 mute">Pin</div>
+    <div class="nt"><div class="nm">Jordan R.</div><div class="bar" style="width:96%"></div><div class="bar" style="width:83%"></div><div class="bar" style="width:38%"></div></div>
+  </div>
+
+  <div class="fade"></div><div class="dot"></div>
+  <div class="scrim"></div>
+  <div class="sheet"><i class="hd"></i>
+    <div class="t1 st">Who sees pins</div>
+    <div class="op" style="top:62px"><span>Only me</span><i></i></div>
+    <div class="op" style="top:118px"><span>Patrons</span><i class="on"></i></div>
+    <div class="op" style="top:174px"><span>Everyone</span><i></i></div>
+  </div>
+  <div class="touch"></div>
+</div></body></html>

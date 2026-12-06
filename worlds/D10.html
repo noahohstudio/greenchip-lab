@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>D10 Across versions</title>
+<link rel="stylesheet" href="kit.css"><script src="kit.js"></script>
+<style>
+  /* D10 Across versions: the work changes, and the room keeps up. Above the room, v1, v2 and v3; slide along
+     them and the work shows that version (the same photo: in v1 and v2 only what was worked by then, the rest the bare
+     ground). Each version keeps its notes: the one you're on comes forward, the rest step back, and a note from v1 the
+     artist acted on says "Answered in v2", the one green thing. You see your note make a difference. 12 s loop. */
+  :root { --T: 12s; }
+  
+  .work { position: absolute; left: 20px; top: 124px; width: 362px; background: #2a2a2a url(../img/work-beams.jpg) center / cover no-repeat; }
+  /* a note in the room: name in 13 bold, its words as bars, a hairline over it */
+  .nt { position: relative; border-top: 1px solid var(--line); padding: 12px 0 14px; }
+  .nm { font: 700 13px/18px var(--font); white-space: nowrap; }
+  .nt .bar { margin-top: 8px; }
+  .nt .nm + .bar { margin-top: 10px; }
+  /* a voice note: play, a thin line of sound, its length; its words sit under it */
+  .vo { position: relative; height: 24px; margin-top: 10px; }
+  .vo + .bar { margin-top: 12px !important; }
+  .vo .pg { position: absolute; left: 0; top: 6px; width: 12px; height: 12px; fill: var(--wh); }
+  .vo .wv { position: absolute; left: 22px; top: 0; height: 24px; }
+  .w { position: absolute; left: 0; top: 0; height: 24px; display: flex; align-items: center; gap: 2px; white-space: nowrap; }
+  .w i { flex: none; width: 2px; border-radius: 1px; background: currentColor; }
+  .wv .base { color: rgba(251, 251, 251, .3); }
+  .wv .prog { color: var(--wh); clip-path: inset(0 100% 0 0); }
+  .vo .du { position: absolute; right: 0; top: 3px; font: 400 13px/18px var(--font); color: var(--mute); font-variant-numeric: tabular-nums; }
+  .rv { clip-path: inset(0 100% 0 0); }
+  /* the finger, with a faint dark edge so it reads on the white work too */
+  .touch { background: rgba(160, 160, 160, .25); box-shadow: 0 0 0 1.5px rgba(251, 251, 251, .6), 0 0 0 2.5px rgba(0, 0, 0, .3); }
+
+  .work { height: 261px; background: #e1e1e1; overflow: hidden; }
+  .work .lw { position: absolute; inset: 0; filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, .4)); }
+  .work .lay { position: absolute; inset: 0; background: url(../img/work-beams.jpg) center / cover no-repeat; clip-path: polygon(0 0, 100% 0%, 100% 14.55%, 100% 25.84%, 100% 42.64%, 100% 57.36%, 100% 70.04%, 100% 86.35%, 100% 97.06%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 99.68% 100%, 84.09% 100%, 71.84% 100%, 54.37% 100%, 41.26% 100%, 30.06% 100%, 13.87% 100%, 0% 100%); animation: ver var(--T) var(--ease) infinite; }
+  @keyframes ver { 0%, 10.833% { clip-path: polygon(0 0, 100% 0%, 100% 14.55%, 100% 25.84%, 100% 42.64%, 100% 57.36%, 100% 70.04%, 100% 86.35%, 100% 97.06%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 99.68% 100%, 84.09% 100%, 71.84% 100%, 54.37% 100%, 41.26% 100%, 30.06% 100%, 13.87% 100%, 0% 100%) } 17.083%, 38.75% { clip-path: polygon(0 0, 70% 0%, 67.27% 4.82%, 61.3% 6.39%, 60.82% 13.46%, 58.26% 18.45%, 53.68% 21.41%, 52.71% 27.99%, 46.15% 28.97%, 42.91% 33.27%, 43.24% 41.15%, 37.83% 43.28%, 35.86% 48.86%, 32.23% 52.78%, 25.87% 53.96%, 26.5% 62.13%, 23.32% 66.5%, 18.63% 69.36%, 17.3% 75.57%, 10.73% 76.55%, 8.53% 81.9%, 8.24% 89.15%, 2.96% 91.42%, 0% 96%) } 45%, 67.083% { clip-path: polygon(0 0, 100% 0%, 100% 6.46%, 100% 9.66%, 100% 18.37%, 100% 24.99%, 100% 29.59%, 100% 37.81%, 100% 40.43%, 95.09% 46.36%, 91.7% 55.88%, 82.56% 59.65%, 76.86% 66.86%, 69.5% 72.41%, 59.42% 75.24%, 56.32% 85.04%, 49.41% 91.05%, 41% 95.54%, 35.93% 100%, 25.64% 100%, 19.72% 100%, 15.69% 100%, 6.69% 100%, 0% 100%) } 73.333%, 100% { clip-path: polygon(0 0, 100% 0%, 100% 14.55%, 100% 25.84%, 100% 42.64%, 100% 57.36%, 100% 70.04%, 100% 86.35%, 100% 97.06%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 99.68% 100%, 84.09% 100%, 71.84% 100%, 54.37% 100%, 41.26% 100%, 30.06% 100%, 13.87% 100%, 0% 100%) } }
+  /* the versions: pills you slide along */
+  .vs { position: absolute; left: 20px; top: 426px; width: 172px; height: 28px; }
+  .vs .hi { position: absolute; top: 0; left: 120px; width: 52px; height: 28px; border-radius: 20px; background: var(--ph); animation: hi var(--T) var(--ease) infinite; }
+  @keyframes hi { 0%, 10.417% { left: 120px } 15.833%, 38.333% { left: 0 } 43.333%, 66.667% { left: 60px } 71.667%, 100% { left: 120px } }
+  .vs .v { position: absolute; top: 0; width: 52px; height: 28px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--wh); display: grid; place-items: center; font: 400 13px/1 var(--font); }
+  .v1 { left: 0; animation: c1 var(--T) var(--ease) infinite; } .v2 { left: 60px; animation: c2 var(--T) var(--ease) infinite; } .v3 { left: 120px; animation: c3 var(--T) var(--ease) infinite; }
+  @keyframes c1 { 0%, 13.75% { color: var(--wh) } 15%, 39.167% { color: var(--bk) } 40.417%, 100% { color: var(--wh) } }
+  @keyframes c2 { 0%, 40.417% { color: var(--wh) } 41.667%, 67.5% { color: var(--bk) } 68.75%, 100% { color: var(--wh) } }
+  @keyframes c3 { 0%, 11.25% { color: var(--bk) } 12.5%, 69.583% { color: var(--wh) } 70.833%, 100% { color: var(--bk) } }
+  /* the room: every version's notes, newest first; the version you're on comes forward */
+  .room { position: absolute; left: 0; right: 0; top: 470px; bottom: 86px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(transparent, #000 20px); mask-image: linear-gradient(transparent, #000 20px); }
+  .list { position: absolute; left: 20px; right: 20px; top: 0; animation: scr var(--T) var(--ease) infinite; }
+  @keyframes scr { 0%, 10.833% { transform: none } 17.083%, 38.75% { transform: translateY(-221px) } 45%, 67.083% { transform: translateY(-142px) } 73.333%, 100% { transform: none } }
+  .nt .vt { position: absolute; right: 0; top: 12px; font: 400 13px/18px var(--font); color: var(--mute); }
+  .ans { margin-top: 8px; color: var(--gr); }
+  .g3 { animation: g3 var(--T) var(--ease) infinite; } .g2 { opacity: .3; animation: g2 var(--T) var(--ease) infinite; } .g1 { opacity: .3; animation: g1 var(--T) var(--ease) infinite; }
+  @keyframes g3 { 0%, 10.833% { opacity: 1 } 15.833%, 67.083% { opacity: .3 } 72.083%, 100% { opacity: 1 } }
+  @keyframes g1 { 0%, 10.833% { opacity: .3 } 15.833%, 38.75% { opacity: 1 } 43.75%, 100% { opacity: .3 } }
+  @keyframes g2 { 0%, 38.75% { opacity: .3 } 43.75%, 67.083% { opacity: 1 } 72.083%, 100% { opacity: .3 } }
+  .touch { z-index: 9; animation: fing var(--T) var(--ease) infinite; }
+  @keyframes fing { 0% { left: 166px; top: 440px; opacity: 0; transform: scale(0.6) } 8.333% { left: 166px; top: 440px; opacity: 0; transform: scale(0.6) } 10% { left: 166px; top: 440px; opacity: 1; transform: scale(1) } 10.417% { left: 166px; top: 440px; opacity: 1; transform: scale(0.86) } 15.833% { left: 46px; top: 440px; opacity: 1; transform: scale(0.86) } 16.667% { left: 46px; top: 440px; opacity: 1; transform: scale(1) } 18.75% { left: 46px; top: 440px; opacity: 0; transform: scale(1.12) } 36.25% { left: 46px; top: 440px; opacity: 0; transform: scale(0.6) } 37.917% { left: 46px; top: 440px; opacity: 1; transform: scale(1) } 38.333% { left: 46px; top: 440px; opacity: 1; transform: scale(0.86) } 43.333% { left: 106px; top: 440px; opacity: 1; transform: scale(0.86) } 44.167% { left: 106px; top: 440px; opacity: 1; transform: scale(1) } 46.25% { left: 106px; top: 440px; opacity: 0; transform: scale(1.12) } 64.583% { left: 106px; top: 440px; opacity: 0; transform: scale(0.6) } 66.25% { left: 106px; top: 440px; opacity: 1; transform: scale(1) } 66.667% { left: 106px; top: 440px; opacity: 1; transform: scale(0.86) } 71.667% { left: 166px; top: 440px; opacity: 1; transform: scale(0.86) } 72.5% { left: 166px; top: 440px; opacity: 1; transform: scale(1) } 74.583% { left: 166px; top: 440px; opacity: 0; transform: scale(1.12) } 100% { left: 166px; top: 440px; opacity: 0; transform: scale(1.12) } }
+</style></head>
+<body><div class="screen">
+  <div class="clock">19:19</div>
+  <div class="head"><span class="back">&lt;</span>Beams</div>
+  <div class="work"><div class="lw"><div class="lay"></div></div></div>
+  <div class="ab t2 mute" style="left:20px; top:400px">Mason Webb</div>
+  <div class="vs"><i class="hi"></i><span class="v v1">v1</span><span class="v v2">v2</span><span class="v v3">v3</span></div>
+  <div class="room"><div class="list">
+    <div class="nt g3"><div class="nm">Dana Mehta</div><span class="vt">v3</span><div class="bar" style="width:86%"></div><div class="bar" style="width:52%"></div></div>
+    <div class="nt g3"><div class="nm">Kai O.</div><span class="vt">v3</span><div class="bar" style="width:68%"></div></div>
+    <div class="nt g2"><div class="nm">Jordan R.</div><span class="vt">v2</span><div class="bar" style="width:91%"></div><div class="bar" style="width:47%"></div></div>
+    <div class="nt g1"><div class="nm">Priya K.</div><span class="vt">v1</span><div class="bar" style="width:94%"></div><div class="bar" style="width:60%"></div><div class="t2 ans">Answered in v2</div></div>
+    <div class="nt g1"><div class="nm">Dana Mehta</div><span class="vt">v1</span><div class="bar" style="width:78%"></div><div class="bar" style="width:35%"></div></div>
+  </div></div>
+  <div class="fade"></div><div class="dot"></div>
+  <div class="touch"></div>
+</div></body></html>

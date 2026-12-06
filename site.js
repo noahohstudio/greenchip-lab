@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261202c';
+  const VER = '20261205a';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -162,9 +162,117 @@
       player = { stop() { stopped = true; clearTimeout(timer); removeEventListener('resize', rs); }, now: () => null };
       return;
     }
+    if (p.kind === 'set') { player = SetPlayer(key, p); return; }
     $('#main').innerHTML = `<div class="stage" id="stage"><div class="col then" id="colThen"></div><div class="col now" id="colNow"></div></div>
       <div class="cap" id="cap"><span class="tag" id="tag"></span><span id="capText"></span></div>`;
     player = Player(key, p);
+  }
+
+  // ---- a set: New worlds (Dec 5). Its directions play one after another, each loop once, on one phone, or on one
+  // phone per case side by side (some, none yet, many). A soft fade between them, the caption under them. The timeline
+  // drags, space pauses and the arrows skip 5 s, as in the flows. A live set (the dot) takes touches and runs on its own.
+  function SetPlayer(key, p) {
+    const n = p.cols.length, live = !!p.live;
+    let t0 = 0;
+    const beats = p.beats.map((b) => { const x = { ...b, t0 }; t0 += b.dur; return x; });
+    const total = live ? 0 : t0;
+    $('#main').innerHTML = `<div class="stage set" id="stage">${p.cols.map((c) => `<div class="col">${device('', fit(n))}${n > 1 ? `<div class="pcap">${esc(c)}</div>` : ''}</div>`).join('')}</div>`
+      + (n > 1 ? `<div class="picks" id="picks">${p.cols.map((c, i) => `<button data-i="${i}" class="${i ? '' : 'on'}">${esc(c)}</button>`).join('')}</div>` : '')
+      + `<div class="cap" id="cap"><span class="tag" id="tag"></span><span id="capText"></span></div>`;
+    $('#time').hidden = !total;
+    const cols = [...document.querySelectorAll('#stage .col')];
+    const phones = cols.map((c) => c.querySelector('.phone'));
+    // On a phone the cases are a swipe, and their names sit under it as words you can tap (the dot's phones take the
+    // touch themselves, so a swipe over them wouldn't reach the row).
+    const picks = $('#picks');
+    const mark = (i) => picks && picks.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === i));
+    const sw = swiper($('#stage'), cols, mark);
+    if (picks) picks.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { sw.set(+b.dataset.i); mark(+b.dataset.i); } });
+    const rs = () => { const v = fit(n); document.querySelectorAll('#stage .device').forEach((d) => d.style.setProperty('--k', v)); sw.lay(); };
+    addEventListener('resize', rs); requestAnimationFrame(rs);
+
+    let t = 0, last = performance.now(), at = -1, raf = 0, paused = false, dragging = false, z = 1, capT = 0;
+    const anims = (f) => { try { return f._ok ? f.contentDocument.getAnimations() : []; } catch (_) { return []; } };
+    // Keep a direction's loop in step with the clock: it starts when its turn does.
+    const sync = (f) => anims(f).forEach((a) => { if (at === f._j) { a.currentTime = live ? a.currentTime : Math.max(0, t - beats[at].t0); if (paused) a.pause(); else a.play(); } else a.pause(); });
+    // One frame per direction per phone, made when first needed and kept; only the one showing runs.
+    const frames = phones.map(() => []);
+    const frame = (i, j) => {
+      if (frames[i][j]) return frames[i][j];
+      const f = document.createElement('iframe');
+      f.title = beats[j].name + (p.cols[i] ? ', ' + p.cols[i] : '');
+      f.style.opacity = 0; f._j = j; f._ok = false;
+      if (live) f.style.pointerEvents = 'auto';
+      f.addEventListener('load', () => { f._ok = true; sync(f); });
+      const s = beats[j].srcs[i];
+      f.src = s + (s.includes('?') ? '&' : '?') + 'r=' + VER;
+      phones[i].appendChild(f);
+      return (frames[i][j] = f);
+    };
+    function show(j, instant) {
+      const first = at < 0;
+      at = j;
+      const b = beats[j];
+      phones.forEach((ph, i) => {
+        const f = frame(i, j);
+        f.style.transition = instant || first ? 'none' : '';
+        f.style.zIndex = ++z; f.style.opacity = 1;
+        sync(f);
+        if (instant || first) requestAnimationFrame(() => requestAnimationFrame(() => { f.style.transition = ''; }));
+        // The one before stays under it while it fades in, then stops.
+        frames[i].forEach((g, k) => { if (g && k !== j) { clearTimeout(g._h); g._h = setTimeout(() => { if (at !== k) { g.style.opacity = 0; sync(g); } }, instant ? 0 : 700); } });
+        // The next one loads while this one plays.
+        if (beats.length > 1) frame(i, (j + 1) % beats.length);
+      });
+      const cap = $('#cap'), put = () => { $('#tag').textContent = b.name; $('#capText').textContent = b.cap; cap.classList.remove('swap'); };
+      clearTimeout(capT);
+      if (first || instant) put(); else { cap.classList.add('swap'); capT = setTimeout(put, 380); }
+      comments.where(b.t0, b.name);
+    }
+    const idx = (ms) => Math.max(0, beats.findIndex((b) => ms >= b.t0 && ms < b.t0 + b.dur));
+    function tick(now) {
+      const dt = Math.min(100, now - last); last = now;
+      if (!dragging && !paused) { t += dt; if (t >= total) t = 0; }
+      const j = idx(t);
+      if (j !== at) show(j, false);
+      $('#fill').style.width = (t / total * 100) + '%';
+      raf = requestAnimationFrame(tick);
+    }
+    function seek(ms) {
+      if (!total) return;
+      t = Math.max(0, Math.min(total - 1, ms));
+      const j = idx(t);
+      if (j !== at) show(j, true); else phones.forEach((ph, i) => sync(frames[i][j]));
+      $('#fill').style.width = (t / total * 100) + '%';
+    }
+    show(0, true);
+    if (!total) return { now: () => ({ t: 0, tag: beats[0].name }), beats: () => [], seek() {}, relayout() {}, stop() { removeEventListener('resize', rs); } };
+
+    // ---- the timeline, space and the arrows, as in the flows
+    const bar = $('#time');
+    const pos = (e) => { const r = bar.getBoundingClientRect(); return (e.clientX - r.left) / r.width * total; };
+    const down = (e) => { dragging = true; bar.classList.add('drag'); try { bar.setPointerCapture(e.pointerId); } catch (_) {} seek(pos(e)); };
+    const move = (e) => { if (dragging) seek(pos(e)); };
+    const up = () => { if (!dragging) return; dragging = false; bar.classList.remove('drag'); last = performance.now(); };
+    bar.addEventListener('pointerdown', down); bar.addEventListener('pointermove', move); bar.addEventListener('pointerup', up); bar.addEventListener('pointercancel', up);
+    const pausedNote = document.createElement('div'); pausedNote.className = 'paused'; pausedNote.textContent = 'Paused'; document.body.appendChild(pausedNote);
+    const setPaused = (v) => { paused = v; pausedNote.classList.toggle('on', v); last = performance.now(); phones.forEach((ph, i) => frames[i].forEach((f) => f && sync(f))); };
+    const keys = (e) => {
+      if (e.target && e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); setPaused(!paused); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); seek((t + 5000) % total); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); seek(Math.max(0, t - 5000)); }
+    };
+    addEventListener('keydown', keys);
+    raf = requestAnimationFrame(tick);
+    return {
+      now: () => ({ t, tag: beats[at] ? beats[at].name : '' }),
+      beats: () => beats.map((b) => ({ kind: 'now', t0: b.t0, dur: b.dur, code: null })),
+      seek: (ms) => seek(ms),
+      relayout() {},
+      stop() { cancelAnimationFrame(raf); clearTimeout(capT); pausedNote.remove(); removeEventListener('keydown', keys); removeEventListener('resize', rs);
+        bar.removeEventListener('pointerdown', down); bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); bar.removeEventListener('pointercancel', up); }
+    };
   }
 
   function Player(key, p) {

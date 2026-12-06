@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>P10 Your patrons</title>
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  /* P10 Your patrons: the artist's side, in the same family as P6 to P9. How many back you, the month, who's new, and
+     each offer with its people.
+     some (12 s): fourteen patrons, four offers. Tap Critique seat and its three patrons open under it; swipe Priya K.
+     all the way and she's thanked; tap Critique seat to close.
+     none (9 s): no patrons yet. Tap Set your first offer; the kinds of offer come up in a sheet; pull it away.
+     many (10 s): three hundred: the newest first, then by offer, with search. Type Pri and Priya K. is the one row
+     left; clear it and the page comes back. */
+  .st { position: absolute; inset: 0; display: none; }
+  html[data-s="some"] .st.some, html[data-s="none"] .st.none, html[data-s="many"] .st.many { display: block; }
+  .some { --T: 12s; } .none { --T: 9s; } .many { --T: 10s; }
+  .clock { z-index: 25; }
+  .touch { z-index: 30; opacity: 0; }
+  .lbl { position: absolute; left: 20px; right: 20px; height: 27px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; font: 400 16px/1.3 var(--font); }
+  .lbl .mute { font-size: 13px; line-height: 21px; }
+
+  /* an offer: its name, its price, how many hold it; it opens in place onto its patrons */
+  .g { position: absolute; left: 20px; right: 20px; }
+  .gh { position: relative; height: 56px; border-bottom: 1px solid var(--line); background: var(--bk); }
+  .gh .nm { position: absolute; left: 0; top: 9px; font: 400 16px/1.3 var(--font); white-space: nowrap; }
+  .gh .sb { position: absolute; left: 0; top: 31px; font: 400 13px/1.4 var(--font); color: var(--mute); white-space: nowrap; }
+  .gh .ct { position: absolute; right: 0; top: 9px; font: 400 16px/1.3 var(--font); font-variant-numeric: tabular-nums; }
+  .gc { position: absolute; left: 0; right: 0; top: 56px; opacity: 0; clip-path: inset(0 0 100% 0); }
+  .ir { position: absolute; left: 0; right: 0; height: 56px; border-bottom: 1px solid var(--line); overflow: hidden; }
+  .ir .rc { position: absolute; inset: 0 0 1px; background: var(--bk); }
+  .ir .nm { position: absolute; left: 0; top: 9px; font: 400 16px/1.3 var(--font); white-space: nowrap; }
+  .ir .sb { position: absolute; left: 0; top: 31px; font: 400 13px/1.4 var(--font); color: var(--mute); white-space: nowrap; }
+  .ir .am { position: absolute; right: 0; top: 10px; font: 400 13px/1.4 var(--font); white-space: nowrap; }
+  .ir .bar { position: absolute; }
+  /* the swipe's one action, in the screen's one green; it comes in from the right, so the name stays in view */
+  .thank { position: absolute; left: 0; top: 0; bottom: 1px; width: 362px; z-index: 1; background: var(--gr); color: var(--bk); font: 400 13px/55px var(--font); padding-left: 16px; transform: translateX(362px); }
+
+  /* ---- some */
+  .some .gS .gh { animation: h1 var(--T) var(--ease) infinite; }
+  @keyframes h1 { 0%, 11% { height: 56px } 19%, 69% { height: 36px } 77%, 100% { height: 56px } }
+  .some .sS { animation: s1 var(--T) var(--ease) infinite; }
+  @keyframes s1 { 0%, 11% { opacity: 1 } 15%, 71% { opacity: 0 } 77%, 100% { opacity: 1 } }
+  .some .cS { animation: o1 var(--T) var(--ease) infinite; }
+  @keyframes o1 { 0%, 11% { opacity: 0; clip-path: inset(0 0 100% 0); transform: none } 19%, 69% { opacity: 1; clip-path: inset(0 0 0% 0); transform: translateY(-20px) } 77%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: none } }
+  .some .below { animation: m1 var(--T) var(--ease) infinite; }
+  @keyframes m1 { 0%, 11% { transform: none } 19%, 69% { transform: translateY(148px) } 77%, 100% { transform: none } }
+  .some .pr .thank { animation: w1 var(--T) var(--ease) infinite; }
+  @keyframes w1 { 0%, 28% { transform: translateX(362px) } 36% { transform: translateX(212px) } 41%, 100% { transform: translateX(362px) } }
+  .some .thx { opacity: 0; animation: t1 var(--T) var(--ease) infinite; }
+  @keyframes t1 { 0%, 40% { opacity: 0 } 43%, 100% { opacity: 1 } }
+  .some .touch { animation: f10s var(--T) var(--ease) infinite; }
+  @keyframes f10s {
+    0%, 6% { left: 200px; top: 432px; opacity: 0; transform: scale(.6) }
+    8% { left: 200px; top: 432px; opacity: 1; transform: none }
+    9.5% { transform: scale(.84) }
+    11% { left: 200px; top: 432px; opacity: 1; transform: none }
+    13% { left: 200px; top: 432px; opacity: 0; transform: none }
+    24% { left: 372px; top: 468px; opacity: 0; transform: scale(.6) }
+    26.5% { left: 372px; top: 468px; opacity: 1; transform: none }
+    28% { left: 372px; top: 468px; opacity: 1; transform: scale(.9) }
+    36% { left: 222px; top: 468px; opacity: 1; transform: scale(.9) }
+    37.5% { left: 222px; top: 468px; opacity: 1; transform: none }
+    39.5% { left: 222px; top: 468px; opacity: 0; transform: none }
+    64% { left: 200px; top: 422px; opacity: 0; transform: scale(.6) }
+    66% { left: 200px; top: 422px; opacity: 1; transform: none }
+    67.5% { transform: scale(.84) }
+    69% { left: 200px; top: 422px; opacity: 1; transform: none }
+    71%, 100% { left: 200px; top: 422px; opacity: 0; transform: none }
+  }
+
+  /* ---- none: the first offer starts from a sheet of the kinds there are */
+  .none .scrim { z-index: 20; opacity: 0; animation: scr var(--T) var(--ease) infinite; }
+  .none .sheet { z-index: 21; height: 330px; transform: translateY(110%); animation: sh var(--T) var(--ease) infinite; }
+  @keyframes scr { 0%, 16% { opacity: 0 } 26%, 64% { opacity: 1 } 72% { opacity: .55 } 79%, 100% { opacity: 0 } }
+  @keyframes sh { 0%, 16% { transform: translateY(110%) } 26%, 64% { transform: translateY(0) } 72% { transform: translateY(170px) } 79%, 100% { transform: translateY(110%) } }
+  .sheet .hd { position: absolute; left: 50%; top: 8px; width: 40px; height: 2px; margin-left: -20px; border-radius: 1px; background: var(--mute); }
+  .sheet .tt { position: absolute; left: 0; right: 0; top: 22px; text-align: center; font: 400 16px/1.3 var(--font); }
+  .sheet .rw.first { border-top: 1px solid var(--line); }
+  /* a thin dark edge on the finger, so it still shows on the green button */
+  .none .touch { box-shadow: 0 0 0 1.5px rgba(251, 251, 251, .55), 0 0 0 3px rgba(0, 0, 0, .22); animation: f10n var(--T) var(--ease) infinite; }
+  @keyframes f10n {
+    0%, 12% { left: 201px; top: 327px; opacity: 0; transform: scale(.6) }
+    14% { left: 201px; top: 327px; opacity: 1; transform: none }
+    15.5% { transform: scale(.84) }
+    17% { left: 201px; top: 327px; opacity: 1; transform: none }
+    19% { left: 201px; top: 327px; opacity: 0; transform: none }
+    58% { left: 201px; top: 560px; opacity: 0; transform: scale(.6) }
+    61% { left: 201px; top: 560px; opacity: 1; transform: none }
+    64% { left: 201px; top: 560px; opacity: 1; transform: scale(.9) }
+    72% { left: 201px; top: 730px; opacity: 1; transform: scale(.9) }
+    74% { left: 201px; top: 740px; opacity: 0; transform: none }
+    100% { left: 201px; top: 740px; opacity: 0; transform: none }
+  }
+
+  /* ---- many: search */
+  .fld { position: absolute; left: 20px; right: 20px; height: 41px; border-radius: 20px; border: 1px solid var(--wh); }
+  .fld .pq, .fld .q { position: absolute; left: 16px; top: 0; font: 400 16px/39px var(--font); white-space: nowrap; }
+  .fld .pq { color: var(--mute); }
+  .fld .q { opacity: 0; }
+  .fld .q::after { content: ""; display: inline-block; width: 1.5px; height: 19px; margin-left: 1px; vertical-align: -4px; background: var(--wh); }
+  .fld .x { position: absolute; right: 12px; top: 11px; width: 17px; height: 17px; border-radius: 50%; background: var(--mute); opacity: 0; }
+  .fld .x::before, .fld .x::after { content: ""; position: absolute; left: 4px; top: 8px; width: 9px; height: 1.5px; background: var(--bk); transform: rotate(45deg); }
+  .fld .x::after { transform: rotate(-45deg); }
+  .many .pq { animation: k0 var(--T) linear infinite; }
+  @keyframes k0 { 0%, 12.49% { opacity: 1 } 12.5%, 68.99% { opacity: 0 } 69%, 100% { opacity: 1 } }
+  .many .q0 { animation: k1 var(--T) linear infinite; }
+  @keyframes k1 { 0%, 12.49% { opacity: 0 } 12.5%, 16.99% { opacity: 1 } 17%, 100% { opacity: 0 } }
+  .many .q1 { animation: k2 var(--T) linear infinite; }
+  @keyframes k2 { 0%, 16.99% { opacity: 0 } 17%, 20.99% { opacity: 1 } 21%, 100% { opacity: 0 } }
+  .many .q2 { animation: k3 var(--T) linear infinite; }
+  @keyframes k3 { 0%, 20.99% { opacity: 0 } 21%, 24.99% { opacity: 1 } 25%, 100% { opacity: 0 } }
+  .many .q3 { animation: k4 var(--T) linear infinite; }
+  @keyframes k4 { 0%, 24.99% { opacity: 0 } 25%, 68.99% { opacity: 1 } 69%, 100% { opacity: 0 } }
+  .many .x { animation: k5 var(--T) var(--ease) infinite; }
+  @keyframes k5 { 0%, 17% { opacity: 0 } 19%, 68% { opacity: 1 } 70%, 100% { opacity: 0 } }
+  .many .offers { animation: v1 var(--T) var(--ease) infinite; }
+  @keyframes v1 { 0%, 26% { opacity: 1 } 30%, 70% { opacity: 0 } 76%, 100% { opacity: 1 } }
+  .many .found { opacity: 0; animation: v2 var(--T) var(--ease) infinite; }
+  @keyframes v2 { 0%, 28% { opacity: 0; transform: translateY(6px) } 33%, 68% { opacity: 1; transform: none } 72%, 100% { opacity: 0; transform: none } }
+  .many .touch { animation: f10m var(--T) var(--ease) infinite; }
+  @keyframes f10m {
+    0%, 7% { left: 200px; top: 232px; opacity: 0; transform: scale(.6) }
+    9% { left: 200px; top: 232px; opacity: 1; transform: none }
+    10.5% { transform: scale(.84) }
+    12% { left: 200px; top: 232px; opacity: 1; transform: none }
+    14% { left: 200px; top: 232px; opacity: 0; transform: none }
+    63% { left: 361px; top: 232px; opacity: 0; transform: scale(.6) }
+    65% { left: 361px; top: 232px; opacity: 1; transform: none }
+    66.5% { transform: scale(.84) }
+    68% { left: 361px; top: 232px; opacity: 1; transform: none }
+    70%, 100% { left: 361px; top: 232px; opacity: 0; transform: none }
+  }
+</style></head>
+<body><div class="screen">
+  <div class="clock">19:19</div>
+
+  <!-- some -->
+  <div class="st some">
+    <div class="head">Patrons</div>
+    <div class="ab fig" style="left:20px; top:124px">14</div>
+    <div class="ab t2 mute" style="left:20px; top:170px">patrons, $385 a month</div>
+    <div class="lbl" style="top:212px"><span>New</span><span class="mute">2</span></div>
+    <div class="rw" style="top:239px"><span class="nm">Priya K.</span><span class="sb">critique seat, since Nov</span><span class="am w">$25</span></div>
+    <div class="rw" style="top:295px"><span class="nm">Jordan R.</span><span class="sb">the floor, since Nov</span><span class="am w">$10</span></div>
+    <div class="lbl" style="top:377px"><span>Offers</span><span class="mute">4</span></div>
+    <div class="g gS" style="top:404px">
+      <div class="gc cS" style="height:168px">
+        <div class="ir pr" style="top:0"><div class="thank">Thank</div><div class="rc"><span class="nm">Priya K.</span><span class="sb">since Nov</span><span class="am mute thx">Thanked</span></div></div>
+        <div class="ir" style="top:56px"><div class="rc"><i class="bar" style="left:0; top:15px; width:96px"></i><span class="sb">since Sep</span></div></div>
+        <div class="ir" style="top:112px"><div class="rc"><i class="bar" style="left:0; top:15px; width:74px"></i><span class="sb">since Aug</span></div></div>
+      </div>
+      <div class="gh"><span class="nm">Critique seat</span><span class="sb sS">$25 a month</span><span class="ct">3</span></div>
+    </div>
+    <div class="below">
+      <div class="g" style="top:460px"><div class="gh"><span class="nm">The floor</span><span class="sb">$10 a month</span><span class="ct">5</span></div></div>
+      <div class="g" style="top:516px"><div class="gh"><span class="nm">Shirt</span><span class="sb">$37 a month</span><span class="ct">5</span></div></div>
+      <div class="g" style="top:572px"><div class="gh"><span class="nm">Painting class</span><span class="sb">$75 a month, from Sat, Dec 13</span><span class="ct">1</span></div></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+  <!-- none -->
+  <div class="st none">
+    <div class="head">Patrons</div>
+    <div class="ab fig" style="left:20px; top:124px">0</div>
+    <div class="ab t2 mute" style="left:20px; top:170px">patrons</div>
+    <div class="lbl" style="top:212px"><span>Offers</span></div>
+    <i class="ab bar" style="left:20px; top:258px; width:280px"></i>
+    <i class="ab bar" style="left:20px; top:274px; width:180px"></i>
+    <div class="btn g" style="top:306px">Set your first offer</div>
+    <div class="scrim"></div>
+    <div class="sheet">
+      <i class="hd"></i>
+      <div class="tt">Your first offer</div>
+      <div class="rw first" style="top:60px"><span class="nm">Critique seat</span><span class="am w">$25 a month</span></div>
+      <div class="rw" style="top:116px"><span class="nm">The floor</span><span class="am w">$10 a month</span></div>
+      <div class="rw" style="top:172px"><span class="nm">Shirt</span><span class="am w">$37 a month</span></div>
+      <div class="rw" style="top:228px"><span class="nm">Painting class</span><span class="sb">from Sat, Dec 13</span><span class="am w">$75 a month</span></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+  <!-- many -->
+  <div class="st many">
+    <div class="head">Patrons</div>
+    <div class="ab fig" style="left:20px; top:124px">300</div>
+    <div class="ab t2 mute" style="left:20px; top:170px">patrons, $5,507 a month</div>
+    <div class="fld" style="top:212px">
+      <span class="pq">Search</span>
+      <span class="q q0"></span><span class="q q1">P</span><span class="q q2">Pr</span><span class="q q3">Pri</span>
+      <i class="x"></i>
+    </div>
+    <div class="offers">
+      <div class="lbl" style="top:277px"><span>New</span><span class="mute">12</span></div>
+      <div class="rw" style="top:304px"><span class="nm">Priya K.</span><span class="sb">critique seat, since Nov</span><span class="am w">$25</span></div>
+      <div class="rw" style="top:360px"><span class="nm">Jordan R.</span><span class="sb">the floor, since Nov</span><span class="am w">$10</span></div>
+      <div class="lbl" style="top:442px"><span>Offers</span><span class="mute">4</span></div>
+      <div class="g" style="top:469px"><div class="gh"><span class="nm">Critique seat</span><span class="sb">$25 a month</span><span class="ct">42</span></div></div>
+      <div class="g" style="top:525px"><div class="gh"><span class="nm">The floor</span><span class="sb">$10 a month</span><span class="ct">211</span></div></div>
+      <div class="g" style="top:581px"><div class="gh"><span class="nm">Shirt</span><span class="sb">$37 a month</span><span class="ct">31</span></div></div>
+      <div class="g" style="top:637px"><div class="gh"><span class="nm">Painting class</span><span class="sb">$75 a month, from Sat, Dec 13</span><span class="ct">16</span></div></div>
+    </div>
+    <div class="found">
+      <div class="lbl" style="top:277px"><span>Patrons</span><span class="mute">1</span></div>
+      <div class="rw" style="top:304px"><span class="nm">Priya K.</span><span class="sb">critique seat, since Nov</span><span class="am w">$25</span></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+  <div class="fade"></div>
+  <div class="dot"></div>
+</div></body></html>

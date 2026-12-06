@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>P7 Since you looked</title>
+<link rel="stylesheet" href="kit.css">
+<script src="kit.js"></script>
+<style>
+  /* P7 Since you looked: the same people, ordered by what's new. Artists who posted since you last looked lead, their
+     new work in a row; everyone else is a list below. No money on this page.
+     some (10 s): two have posted. Swipe the row of new work to Mason Webb's Speed, tap his name, his page comes in;
+     back.
+     none (9 s): no one yet. The row is empty frames that say what lands there; pull it and it gives a little, then
+     settles.
+     many (12 s): six new, twenty-nine up to date, and a third group, quiet for a while, folded at the foot. Scroll
+     down, open it, tap Kai O. to visit; back. */
+  .st { position: absolute; inset: 0; display: none; }
+  html[data-s="some"] .st.some, html[data-s="none"] .st.none, html[data-s="many"] .st.many { display: block; }
+  .some { --T: 10s; } .none { --T: 9s; } .many { --T: 12s; }
+  .clock { z-index: 25; }
+  .touch { z-index: 30; opacity: 0; }
+  .lbl { position: absolute; left: 20px; right: 20px; height: 27px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; font: 400 16px/1.3 var(--font); }
+  .lbl .mute { font-size: 13px; line-height: 21px; }
+
+  /* the row of new work: works as they were posted, the name and the title under each */
+  .cards { position: absolute; left: 20px; top: 166px; width: 1600px; height: 350px; }
+  .cards .wk { top: 0; width: 240px; height: 300px; }
+  .cards .cn { position: absolute; top: 310px; font: 400 16px/1.3 var(--font); white-space: nowrap; }
+  .cards .cs { position: absolute; top: 332px; font: 400 13px/1.4 var(--font); color: var(--mute); white-space: nowrap; }
+  .cards .bar { position: absolute; }
+  .rw .bar { position: absolute; }
+  /* a page pushed over this one, as in the showcase */
+  .under { position: absolute; inset: 0; }
+  .layer { position: absolute; inset: 0; background: var(--bk); transform: translateX(100%); }
+
+  /* ---- some: swipe, tap the name, visit, back */
+  .some .cards { animation: c7s var(--T) var(--ease) infinite; }
+  @keyframes c7s { 0%, 12% { transform: none } 26%, 60% { transform: translateX(-250px) } 60.1%, 100% { transform: none } }
+  .some .under { animation: u7s var(--T) var(--ease) infinite; }
+  @keyframes u7s { 0%, 37% { transform: none; opacity: 1 } 45%, 78% { transform: translateX(-28%); opacity: .4 } 86%, 100% { transform: none; opacity: 1 } }
+  .some .layer { animation: l7s var(--T) var(--ease) infinite; }
+  @keyframes l7s { 0%, 37% { transform: translateX(100%) } 45%, 78% { transform: translateX(0) } 86%, 100% { transform: translateX(100%) } }
+  .some .touch { animation: f7s var(--T) var(--ease) infinite; }
+  @keyframes f7s {
+    0%, 9% { left: 300px; top: 316px; opacity: 0; transform: scale(.6) }
+    11% { left: 300px; top: 316px; opacity: 1; transform: none }
+    12% { left: 300px; top: 316px; opacity: 1; transform: scale(.9) }
+    26% { left: 50px; top: 316px; opacity: 1; transform: scale(.9) }
+    28% { left: 50px; top: 316px; opacity: 1; transform: none }
+    30% { left: 50px; top: 316px; opacity: 0; transform: none }
+    32% { left: 62px; top: 487px; opacity: 0; transform: scale(.6) }
+    34% { left: 62px; top: 487px; opacity: 1; transform: none }
+    35.5% { transform: scale(.84) }
+    37% { left: 62px; top: 487px; opacity: 1; transform: none }
+    39% { left: 62px; top: 487px; opacity: 0; transform: none }
+    72% { left: 26px; top: 92px; opacity: 0; transform: scale(.6) }
+    74% { left: 26px; top: 92px; opacity: 1; transform: none }
+    75.5% { transform: scale(.84) }
+    77% { left: 26px; top: 92px; opacity: 1; transform: none }
+    79%, 100% { left: 26px; top: 92px; opacity: 0; transform: none }
+  }
+
+  /* ---- none: empty frames; a pull gives a little and settles */
+  .fr { position: absolute; top: 0; width: 240px; height: 300px; box-shadow: inset 0 0 0 1px var(--line); display: grid; place-items: center; }
+  .none .cards { animation: c7n var(--T) var(--ease) infinite; }
+  @keyframes c7n { 0%, 16% { transform: none } 30% { transform: translateX(-44px) } 37% { transform: translateX(2px) } 41%, 100% { transform: none } }
+  .none .touch { animation: f7n var(--T) var(--ease) infinite; }
+  @keyframes f7n {
+    0%, 12% { left: 300px; top: 316px; opacity: 0; transform: scale(.6) }
+    14% { left: 300px; top: 316px; opacity: 1; transform: none }
+    16% { left: 300px; top: 316px; opacity: 1; transform: scale(.9) }
+    30% { left: 180px; top: 316px; opacity: 1; transform: scale(.9) }
+    32% { left: 180px; top: 316px; opacity: 1; transform: none }
+    34%, 100% { left: 180px; top: 316px; opacity: 0; transform: none }
+  }
+
+  /* ---- many: scroll to the quiet group, open it, visit Kai O., back */
+  .scr { position: absolute; left: 0; right: 0; top: 110px; bottom: 0; overflow: hidden; }
+  .pg { position: absolute; left: 0; right: 0; top: -110px; height: 1200px; }
+  .tf { position: absolute; left: 0; right: 0; top: 0; height: 28px; background: linear-gradient(#000, rgba(0, 0, 0, 0)); opacity: 0; }
+  .strip { position: absolute; left: 20px; display: flex; gap: 8px; }
+  .strip i { width: 40px; height: 40px; border-radius: 2px; background: #2a2a2a center / cover no-repeat; }
+  .many .pg { animation: p7m var(--T) var(--ease) infinite; }
+  @keyframes p7m { 0%, 11% { transform: none } 22%, 65% { transform: translateY(-330px) } 65.1%, 100% { transform: none } }
+  .many .tf { animation: t7m var(--T) var(--ease) infinite; }
+  @keyframes t7m { 0%, 11% { opacity: 0 } 15%, 65% { opacity: 1 } 65.1%, 100% { opacity: 0 } }
+  .many .strip { animation: s7m var(--T) var(--ease) infinite; }
+  @keyframes s7m { 0%, 30% { opacity: 1 } 34%, 65% { opacity: 0 } 65.1%, 100% { opacity: 1 } }
+  .many .qr { opacity: 0; animation: q7m var(--T) var(--ease) infinite; }
+  @keyframes q7m { 0%, 31% { opacity: 0; transform: translateY(-6px) } 37%, 65% { opacity: 1; transform: none } 65.1%, 100% { opacity: 0; transform: translateY(-6px) } }
+  .many .under { animation: u7m var(--T) var(--ease) infinite; }
+  @keyframes u7m { 0%, 44% { transform: none; opacity: 1 } 52%, 81% { transform: translateX(-28%); opacity: .4 } 89%, 100% { transform: none; opacity: 1 } }
+  .many .layer { animation: l7m var(--T) var(--ease) infinite; }
+  @keyframes l7m { 0%, 44% { transform: translateX(100%) } 52%, 81% { transform: translateX(0) } 89%, 100% { transform: translateX(100%) } }
+  .many .touch { animation: f7m var(--T) var(--ease) infinite; }
+  @keyframes f7m {
+    0%, 8% { left: 200px; top: 660px; opacity: 0; transform: scale(.6) }
+    10% { left: 200px; top: 660px; opacity: 1; transform: none }
+    11% { left: 200px; top: 660px; opacity: 1; transform: scale(.9) }
+    22% { left: 200px; top: 330px; opacity: 1; transform: scale(.9) }
+    23.5% { left: 200px; top: 330px; opacity: 1; transform: none }
+    25.5% { left: 200px; top: 330px; opacity: 0; transform: none }
+    27% { left: 110px; top: 564px; opacity: 0; transform: scale(.6) }
+    29% { left: 110px; top: 564px; opacity: 1; transform: none }
+    30.5% { transform: scale(.84) }
+    32% { left: 110px; top: 564px; opacity: 1; transform: none }
+    34% { left: 110px; top: 564px; opacity: 0; transform: none }
+    40% { left: 120px; top: 561px; opacity: 0; transform: scale(.6) }
+    42% { left: 120px; top: 561px; opacity: 1; transform: none }
+    43.5% { transform: scale(.84) }
+    45% { left: 120px; top: 561px; opacity: 1; transform: none }
+    47% { left: 120px; top: 561px; opacity: 0; transform: none }
+    76% { left: 26px; top: 92px; opacity: 0; transform: scale(.6) }
+    78% { left: 26px; top: 92px; opacity: 1; transform: none }
+    79.5% { transform: scale(.84) }
+    81% { left: 26px; top: 92px; opacity: 1; transform: none }
+    83%, 100% { left: 26px; top: 92px; opacity: 0; transform: none }
+  }
+</style></head>
+<body><div class="screen">
+  <div class="clock">19:19</div>
+
+  <!-- some -->
+  <div class="st some">
+    <div class="under">
+      <div class="head">Backing</div>
+      <div class="lbl" style="top:124px"><span>Since you looked</span><span class="mute">2 artists</span></div>
+      <div class="cards">
+        <div class="wk" style="left:0; background-image:url(../img/work-dana.jpg)"></div>
+        <span class="cn" style="left:0">Dana Mehta</span><i class="bar" style="left:0; top:338px; width:104px"></i>
+        <div class="wk" style="left:250px; background-image:url(../img/work-speed.jpg)"></div>
+        <span class="cn" style="left:250px">Mason Webb</span><span class="cs" style="left:250px">Speed</span>
+        <div class="wk" style="left:500px; background-image:url(../img/work-beams.jpg)"></div>
+        <span class="cn" style="left:500px">Mason Webb</span><span class="cs" style="left:500px">Beams</span>
+      </div>
+      <div class="lbl" style="top:536px"><span>Up to date</span><span class="mute">2</span></div>
+      <div class="rw th" style="top:563px"><i class="tn" style="background-image:url(../img/work-kai.jpg)"></i><span class="nm">Kai O.</span><i class="bar" style="left:56px; top:37px; width:92px"></i></div>
+      <div class="rw th" style="top:619px"><i class="tn" style="background-image:url(../img/work-wheel.jpg)"></i><i class="bar" style="left:56px; top:15px; width:104px"></i><i class="bar" style="left:56px; top:37px; width:70px"></i></div>
+    </div>
+    <div class="layer">
+      <div class="head"><span class="back">&lt;</span>Mason Webb</div>
+      <div class="wk" style="left:20px; top:124px; width:362px; height:300px; background-image:url(../img/work-speed.jpg)"></div>
+      <div class="ab t1" style="left:20px; top:436px">Speed</div>
+      <i class="ab bar" style="left:20px; top:466px; width:262px"></i>
+      <i class="ab bar" style="left:20px; top:482px; width:168px"></i>
+      <div class="wk" style="left:20px; top:516px; width:176px; height:176px; background-image:url(../img/work-beams.jpg)"></div>
+      <div class="wk" style="left:206px; top:516px; width:176px; height:176px; background-image:url(../img/work-beams.jpg); background-size:260%; background-position:80% 30%"></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+  <!-- none -->
+  <div class="st none">
+    <div class="head">Backing</div>
+    <div class="lbl" style="top:124px"><span>Since you looked</span></div>
+    <div class="cards">
+      <div class="fr" style="left:0"><span class="t2 mute">New work lands here</span></div>
+      <i class="bar" style="left:0; top:316px; width:104px; opacity:.5"></i><i class="bar" style="left:0; top:338px; width:64px; opacity:.5"></i>
+      <div class="fr" style="left:250px"></div>
+      <i class="bar" style="left:250px; top:316px; width:90px; opacity:.5"></i><i class="bar" style="left:250px; top:338px; width:58px; opacity:.5"></i>
+      <div class="fr" style="left:500px"></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+  <!-- many -->
+  <div class="st many">
+    <div class="under">
+      <div class="scr"><div class="pg">
+        <div class="lbl" style="top:124px"><span>Since you looked</span><span class="mute">6 artists</span></div>
+        <div class="cards">
+          <div class="wk" style="left:0; background-image:url(../img/work-dana.jpg)"></div>
+          <span class="cn" style="left:0">Dana Mehta</span><i class="bar" style="left:0; top:338px; width:104px"></i>
+          <div class="wk" style="left:250px; background-image:url(../img/work-speed.jpg)"></div>
+          <span class="cn" style="left:250px">Mason Webb</span><span class="cs" style="left:250px">Speed</span>
+        </div>
+        <div class="lbl" style="top:536px"><span>Up to date</span><span class="mute">29</span></div>
+        <div class="rw th" style="top:563px"><i class="tn" style="background-image:url(../img/work-cast.jpg)"></i><i class="bar" style="left:56px; top:15px; width:98px"></i><i class="bar" style="left:56px; top:37px; width:66px"></i></div>
+        <div class="rw th" style="top:619px"><i class="tn" style="background-image:url(../img/work-drawing.jpg)"></i><i class="bar" style="left:56px; top:15px; width:120px"></i><i class="bar" style="left:56px; top:37px; width:80px"></i></div>
+        <div class="rw th" style="top:675px"><i class="tn" style="background-image:url(../img/work-entrance.jpg)"></i><i class="bar" style="left:56px; top:15px; width:86px"></i><i class="bar" style="left:56px; top:37px; width:72px"></i></div>
+        <div class="rw th" style="top:731px"><i class="tn" style="background-image:url(../img/work-wheel.jpg)"></i><i class="bar" style="left:56px; top:15px; width:110px"></i><i class="bar" style="left:56px; top:37px; width:60px"></i></div>
+        <div class="ab t2 mute" style="left:20px; top:800px">All 29</div>
+        <div class="lbl" style="top:836px"><span>Quiet for a while</span><span class="mute">7</span></div>
+        <div class="strip" style="top:874px">
+          <i style="background-image:url(../img/work-kai.jpg)"></i>
+          <i style="background-image:url(../img/work-entrance.jpg); background-size:260%; background-position:20% 70%"></i>
+          <i style="background-image:url(../img/work-drawing.jpg); background-size:240%; background-position:30% 40%"></i>
+          <i style="background-image:url(../img/work-wheel.jpg); background-size:260%; background-position:70% 60%"></i>
+          <i style="background-image:url(../img/work-cast.jpg); background-size:300%; background-position:60% 30%"></i>
+          <i style="background-image:url(../img/work-entrance.jpg); background-size:300%; background-position:85% 20%"></i>
+          <i style="background-image:url(../img/work-drawing.jpg); background-size:300%; background-position:90% 80%"></i>
+        </div>
+        <div class="rw th qr" style="top:863px"><i class="tn" style="background-image:url(../img/work-kai.jpg)"></i><span class="nm">Kai O.</span><i class="bar" style="left:56px; top:37px; width:84px"></i></div>
+        <div class="rw th qr" style="top:919px"><i class="tn" style="background-image:url(../img/work-entrance.jpg); background-size:260%; background-position:20% 70%"></i><i class="bar" style="left:56px; top:15px; width:112px"></i><i class="bar" style="left:56px; top:37px; width:76px"></i></div>
+        <div class="rw th qr" style="top:975px"><i class="tn" style="background-image:url(../img/work-drawing.jpg); background-size:240%; background-position:30% 40%"></i><i class="bar" style="left:56px; top:15px; width:94px"></i><i class="bar" style="left:56px; top:37px; width:62px"></i></div>
+        <div class="ab t2 mute qr" style="left:20px; top:1043px">All 7</div>
+      </div><div class="tf"></div></div>
+      <div class="head">Backing</div>
+    </div>
+    <div class="layer">
+      <div class="head"><span class="back">&lt;</span>Kai O.</div>
+      <div class="wk" style="left:20px; top:124px; width:362px; height:300px; background-image:url(../img/work-kai.jpg)"></div>
+      <i class="ab bar w" style="left:20px; top:442px; width:120px"></i>
+      <i class="ab bar" style="left:20px; top:466px; width:250px"></i>
+      <i class="ab bar" style="left:20px; top:482px; width:150px"></i>
+      <div class="wk" style="left:20px; top:516px; width:176px; height:176px; background-image:url(../img/work-kai.jpg); background-size:240%; background-position:10% 80%"></div>
+      <div class="wk" style="left:206px; top:516px; width:176px; height:176px; background-image:url(../img/work-kai.jpg); background-size:240%; background-position:90% 20%"></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+  <div class="fade"></div>
+  <div class="dot"></div>
+</div></body></html>

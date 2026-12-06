@@ -108,6 +108,15 @@ main { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-dire
 .stage.swipe .col { position: absolute; left: 50%; top: 0; }
 .stage.swipe .col.quiet .who { opacity: 1; }
 .pcap { height: 18px; margin-top: 16px; font: var(--gc-l2); color: var(--gc-inactive); text-align: center; }
+/* A set (New worlds, Dec 5): the cases' names sit under each phone; on a phone they become a row of words you can tap,
+   the one showing in white, as the swipe can't reach past a phone that takes touches (the dot). */
+.picks { display: none; }
+@media (max-width: 599px) {
+  .stage.set.swipe .pcap { display: none; }
+  .picks { display: flex; justify-content: center; gap: 18px; margin-top: 14px; flex: none; }
+  .picks button { font: var(--gc-l2); color: var(--gc-inactive); transition: color .3s var(--gc-ease); }
+  .picks button.on { color: var(--gc-off-white); }
+}
 .frame-page { width: 100vw; height: calc(100vh - 52px); border: 0; margin: -12px -16px -44px; display: block; }
 
 /* ---- the device: iPhone 17 Pro in Deep Blue, drawn around the screen at its exact 402 x 874 points, never over it

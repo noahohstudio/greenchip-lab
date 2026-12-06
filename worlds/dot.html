@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=402, initial-scale=1, user-scalable=no">
+<title>The dot</title>
+<link rel="stylesheet" href="kit.css">
+<style>
+  /* The dot (N6 to N8): the way around, live. One small white dot at the foot of every place. Tap it for the Wall, the
+     home. Hold it and the screen blurs at once, with no ring to wait for, and every place shows (Noah, Dec 5: "I think
+     you just can hold the chip, and then it immediately becomes kind of like an overlay of a blurry screen, and then you
+     see all the options."). Slide toward a place and let go to go there.
+       ?v=ring    N6 The ring: the places on an arc 150 px above the thumb; the one you point toward turns green.
+       ?v=column  N7 The column: the places as a column of large words over the dot; the one at your height lifts.
+       ?v=flick   N8 The flick: the ring's layout, and a quick flick toward a place goes straight there; hold still for
+                  the ring.
+       &demo=1    after 3 s with no touch, a ghost finger shows the gesture, driving the same handlers a real finger
+                  does; any touch stops it at once.
+     Pointer events, so a mouse and a finger both work; coordinates are taken in the screen's own 402 x 874 pixels, so
+     it still lines up when the page is scaled on a board. Green is only ever the place being chosen. */
+  .screen { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .clock { z-index: 6; }
+
+  /* the four places; one is on at a time */
+  .pg { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .pg.on { opacity: 1; }
+  .art { left: 20px; width: 362px; height: 240px; }
+  .tile { width: 177px; height: 177px; }
+  .rule { position: absolute; left: 20px; right: 20px; height: 1px; background: var(--line); }
+  .rw .bar { position: absolute; }
+  .rw.note { height: 74px; }
+  .head .ttl { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+  .head .ttl.on { opacity: 1; }
+
+  /* the blur: the screen behind goes soft and dark the moment you hold */
+  .veil { position: absolute; inset: 0; z-index: 5; pointer-events: none; background: rgba(0, 0, 0, 0);
+    -webkit-backdrop-filter: blur(0px); backdrop-filter: blur(0px);
+    transition: background .26s var(--ease), -webkit-backdrop-filter .26s var(--ease), backdrop-filter .26s var(--ease); }
+  .open .veil { background: rgba(0, 0, 0, .55); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); transition-duration: .16s; }
+
+  .menu { position: absolute; inset: 0; z-index: 7; pointer-events: none; }
+  .opt { position: absolute; opacity: 0; transition: opacity .14s linear, transform .22s var(--ease); }
+  .hr { display: none; color: var(--mute); white-space: nowrap; }
+  .opt.here .hr { display: block; }
+
+  /* ring and flick: small circles on an arc, each with its name over it */
+  .ring .opt { width: 0; height: 0; transform: translate(var(--dx), var(--dy)) scale(.4); }
+  .ring .c { position: absolute; left: -13px; top: -13px; width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--wh);
+    transition: background-color .16s var(--ease), box-shadow .16s var(--ease), transform .2s var(--ease); }
+  .ring .nm { position: absolute; left: 0; bottom: 22px; transform: translateX(-50%); white-space: nowrap; font: 400 13px/1.4 var(--font); }
+  .ring .hr { position: absolute; left: 0; top: 19px; transform: translateX(-50%); font: 400 10px/1.5 var(--font); }
+  .open .menu.ring.has .opt:not(.sel) { opacity: .35; }
+  .ring .opt.sel .c { background: var(--gr); box-shadow: inset 0 0 0 1.5px var(--gr); transform: scale(1.2); }
+
+  /* column: the places as large words over the dot */
+  .column .opt { left: 0; right: 0; height: 36px; margin-top: -18px; text-align: center; font: 400 26px/36px var(--font); letter-spacing: -.01em; transform: translateY(8px); }
+  .column .w { display: inline-block; position: relative; color: var(--wh); transition: color .16s var(--ease), transform .2s var(--ease); }
+  .column.has .w { color: rgba(251, 251, 251, .4); }
+  .column .opt.sel .w { color: var(--wh); transform: scale(1.1); }
+  .column .w::before { content: ""; position: absolute; left: -20px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--gr); opacity: 0; transform: scale(.4); transition: opacity .14s, transform .2s var(--ease); }
+  .column .opt.sel .w::before { opacity: 1; transform: none; }
+  .column .hr { position: absolute; left: 100%; bottom: 7px; margin-left: 10px; font: 400 13px/1.4 var(--font); letter-spacing: 0; }
+
+  /* open: everything in place, staggered out of the dot; closing: fade where they stand */
+  .open .menu .opt { opacity: 1; transform: none; transition-delay: calc(var(--i) * 18ms); }
+  .open .menu.has .opt { transition-delay: 0s; }
+  .closing .menu .opt { transform: none; transition-delay: 0s; }
+
+  /* the dot, and a finger-sized place to press it */
+  .fade { z-index: 4; }
+  .dot { z-index: 8; transform: translate(var(--nx, 0px), var(--ny, 0px)) scale(var(--ds, 1)); transition: transform .18s var(--ease); }
+  .press .dot { --ds: .8; }
+  .hit { position: absolute; left: 165px; top: 782px; width: 72px; height: 72px; z-index: 9; border-radius: 50%; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; }
+  .touch { z-index: 10; opacity: 0; transform: scale(.7); transition: opacity .2s var(--ease), transform .2s var(--ease); }
+  .touch.on { opacity: 1; transform: none; }
+  .touch.on.pr { transform: scale(.86); }
+
+  @media (prefers-reduced-motion: reduce) { .opt, .veil, .dot { transition-duration: .01s !important; } }
+</style></head>
+<body><div class="screen">
+  <div class="clock">19:19</div>
+
+  <section class="pg on" data-p="wall">
+    <div class="wk ab art" style="top:124px; background-image:url(../img/work-beams.jpg)"></div>
+    <div class="ab t2" style="left:20px; top:374px">Mason Webb</div>
+    <div class="ab bar" style="left:20px; top:398px; width:210px"></div>
+    <div class="wk ab art" style="top:430px; background-image:url(../img/work-dana.jpg)"></div>
+    <div class="ab t2" style="left:20px; top:680px">Dana Mehta</div>
+    <div class="ab bar" style="left:20px; top:704px; width:170px"></div>
+    <div class="wk ab art" style="top:736px; background-image:url(../img/work-kai.jpg)"></div>
+  </section>
+
+  <section class="pg" data-p="room">
+    <div class="wk ab art" style="top:124px; background-image:url(../img/work-speed.jpg)"></div>
+    <div class="ab t2" style="left:20px; top:374px">Mason Webb</div>
+    <div class="ab bar" style="left:20px; top:398px; width:150px"></div>
+    <div class="rule" style="top:422px"></div>
+    <div class="rw note" style="top:422px"><span class="nm">Priya K.</span><i class="bar" style="left:0; top:38px; width:300px"></i><i class="bar" style="left:0; top:54px; width:210px"></i></div>
+    <div class="rw note" style="top:496px"><span class="nm">Jordan R.</span><i class="bar" style="left:0; top:38px; width:260px"></i><i class="bar" style="left:0; top:54px; width:120px"></i></div>
+    <div class="rw note" style="top:570px"><span class="nm">Dana Mehta</span><i class="bar" style="left:0; top:38px; width:280px"></i><i class="bar" style="left:0; top:54px; width:180px"></i></div>
+    <div class="rw note" style="top:644px"><span class="nm">Kai O.</span><i class="bar" style="left:0; top:38px; width:240px"></i><i class="bar" style="left:0; top:54px; width:150px"></i></div>
+  </section>
+
+  <section class="pg" data-p="studio">
+    <div class="ab hl" style="left:20px; top:124px">Mason Webb</div>
+    <div class="ab bar" style="left:20px; top:166px; width:180px"></div>
+    <div class="wk tile" style="left:20px; top:194px; background-image:url(../img/work-beams.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:194px; background-image:url(../img/work-speed.jpg)"></div>
+    <div class="wk tile" style="left:20px; top:379px; background-image:url(../img/work-cast.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:379px; background-image:url(../img/work-wheel.jpg)"></div>
+    <div class="wk tile" style="left:20px; top:564px; background-image:url(../img/work-entrance.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:564px; background-image:url(../img/work-drawing.jpg)"></div>
+    <div class="wk tile" style="left:20px; top:749px; background-image:url(../img/work-dana.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:749px; background-image:url(../img/work-kai.jpg)"></div>
+  </section>
+
+  <section class="pg" data-p="wallet">
+    <div class="ab fig" style="left:20px; top:124px">$1,284.50</div>
+    <div class="ab t2 mute" style="left:20px; top:172px">available, 14 patrons</div>
+    <div class="ab t2 mute" style="left:20px; top:236px">Pledges</div>
+    <div class="rw" style="top:262px"><span class="nm">Priya K.</span><i class="bar" style="left:0; top:36px; width:120px"></i><i class="bar w" style="right:0; top:15px; width:56px"></i></div>
+    <div class="rw" style="top:318px"><span class="nm">Jordan R.</span><i class="bar" style="left:0; top:36px; width:96px"></i><i class="bar w" style="right:0; top:15px; width:48px"></i></div>
+    <div class="rw" style="top:374px"><span class="nm">Dana Mehta</span><i class="bar" style="left:0; top:36px; width:132px"></i><i class="bar w" style="right:0; top:15px; width:56px"></i></div>
+    <div class="rw" style="top:430px"><span class="nm">Kai O.</span><i class="bar" style="left:0; top:36px; width:84px"></i><i class="bar w" style="right:0; top:15px; width:40px"></i></div>
+  </section>
+
+  <div class="head">
+    <span class="ttl on" data-p="wall">Wall</span><span class="ttl" data-p="room">Dialog room</span><span class="ttl" data-p="studio">Studio</span><span class="ttl" data-p="wallet">Wallet</span>
+  </div>
+  <div class="fade"></div>
+  <div class="veil"></div>
+  <div class="menu" aria-hidden="true"></div>
+  <div class="dot"></div>
+  <div class="hit" role="button" aria-label="Places: tap for the wall, hold to see every place"></div>
+  <div class="touch"></div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const V = ['ring', 'column', 'flick'].includes(q.get('v')) ? q.get('v') : 'ring';
+  const DEMO = q.get('demo') === '1';
+  const EASE = 'cubic-bezier(.2, 0, 0, 1)';
+  const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const screen = document.querySelector('.screen');
+  const menu = document.querySelector('.menu');
+  const dot = document.querySelector('.dot');
+  const hit = document.querySelector('.hit');
+  const ghost = document.querySelector('.touch');
+  screen.dataset.v = V;
+
+  // The places, in reading order. The ring lays them left to right on an arc; the column top to bottom.
+  const PLACES = [{ k: 'wall', n: 'Wall' }, { k: 'room', n: 'Dialog room' }, { k: 'studio', n: 'Studio' }, { k: 'wallet', n: 'Wallet' }];
+  const CX = 201, CY = 818;                       // the dot's centre
+  const R = 150, ANG = [157.5, 112.5, 67.5, 22.5]; // the arc: 150 px out, 45 degrees apart, above the thumb
+  const ROWS = [564, 624, 684, 744];               // the column: each word's centre line
+  const HOLD = 120;      // ms to tell a hold from a tap
+  const TAP_MS = 220, TAP_PX = 10;
+  const FLICK_MS = 220, FLICK_PX = 40;
+  const DEAD = 32;       // ring: the still zone round the dot, in px
+  const DEAD_COL = 26;   // column: how far up before a word is chosen
+
+  const pages = {}, titles = {}, opts = {};
+  document.querySelectorAll('.pg').forEach((el) => { pages[el.dataset.p] = el; });
+  document.querySelectorAll('.head .ttl').forEach((el) => { titles[el.dataset.p] = el; });
+
+  // Build the overlay for this variant.
+  const layout = V === 'column' ? 'column' : 'ring';
+  menu.classList.add(layout);
+  PLACES.forEach((p, i) => {
+    const o = document.createElement('div');
+    o.className = 'opt';
+    if (layout === 'ring') {
+      const a = ANG[i] * Math.PI / 180;
+      const x = CX + R * Math.cos(a), y = CY - R * Math.sin(a);
+      o.style.left = x + 'px'; o.style.top = y + 'px';
+      o.style.setProperty('--dx', ((CX - x) * .55).toFixed(1) + 'px');
+      o.style.setProperty('--dy', ((CY - y) * .55).toFixed(1) + 'px');
+      o.style.setProperty('--i', i);
+      o.innerHTML = `<i class="c"></i><span class="nm">${p.n}</span><span class="hr">here</span>`;
+    } else {
+      o.style.top = ROWS[i] + 'px';
+      o.style.setProperty('--i', PLACES.length - 1 - i);
+      o.innerHTML = `<span class="w">${p.n}<span class="hr">here</span></span>`;
+    }
+    menu.appendChild(o);
+    opts[p.k] = o;
+  });
+
+  let here = 'wall';
+  let g = null;          // the gesture in hand: { real, x0, y0, t0, x, y, shown, sel, timers }
+  let pid = null;        // the real pointer we're following
+  let closeT = 0;
+
+  const now = () => performance.now();
+  const clearTimers = (s) => { s.timers.forEach(clearTimeout); s.timers.length = 0; };
+
+  function markHere() { PLACES.forEach((p) => opts[p.k].classList.toggle('here', p.k === here)); }
+
+  function choose(k) {
+    if (!g || k === g.sel) return;
+    g.sel = k;
+    menu.classList.toggle('has', !!k);
+    PLACES.forEach((p) => opts[p.k].classList.toggle('sel', p.k === k));
+    if (k && g.real && navigator.userActivation?.hasBeenActive !== false) { try { navigator.vibrate?.(8); } catch (e) {} }
+  }
+
+  function clearChoice() {
+    menu.classList.remove('has');
+    PLACES.forEach((p) => opts[p.k].classList.remove('sel'));
+  }
+
+  function show() {
+    if (!g || g.shown) return;
+    g.shown = true;
+    clearTimeout(closeT);
+    screen.classList.remove('closing');
+    clearChoice();
+    markHere();
+    screen.classList.add('open');
+    track();
+  }
+
+  function closeOverlay() {
+    if (!screen.classList.contains('open')) return;
+    screen.classList.remove('open');
+    screen.classList.add('closing');
+    clearTimeout(closeT);
+    closeT = setTimeout(() => { screen.classList.remove('closing'); clearChoice(); }, 280);
+  }
+
+  // Which place the finger points to.
+  function byAngle(dx, dy) {
+    const a = Math.atan2(-dy, dx) * 180 / Math.PI;
+    let best = -1, bd = 1e9;
+    ANG.forEach((t, i) => { const d = Math.abs(((a - t + 540) % 360) - 180); if (d < bd) { bd = d; best = i; } });
+    return bd <= 50 ? PLACES[best].k : null;
+  }
+  function pick() {
+    const dx = g.x - g.x0, dy = g.y - g.y0;
+    if (layout === 'ring') return Math.hypot(dx, dy) < DEAD ? null : byAngle(dx, dy);
+    if (g.y0 - g.y < DEAD_COL) return null;
+    let best = 0;
+    ROWS.forEach((r, i) => { if (Math.abs(g.y - r) < Math.abs(g.y - ROWS[best])) best = i; });
+    return PLACES[best].k;
+  }
+  function track() { if (g && g.shown) choose(pick()); }
+
+  // The dot leans a few px toward the finger, so it feels held.
+  function lean(dx, dy, max) {
+    const d = Math.hypot(dx, dy), m = d ? Math.min(max, d * .08) / d : 0;
+    dot.style.setProperty('--nx', (dx * m).toFixed(2) + 'px');
+    dot.style.setProperty('--ny', (dy * m).toFixed(2) + 'px');
+  }
+
+  // Going to a place: the old one fades, the new one comes in softly, the title changes.
+  function go(k) {
+    if (!pages[k] || k === here) return;
+    const prev = pages[here], next = pages[k], pt = titles[here], nt = titles[k];
+    [prev, next, pt, nt].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+    prev.classList.remove('on'); pt.classList.remove('on');
+    next.classList.add('on'); nt.classList.add('on');
+    prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear' });
+    pt.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'linear' });
+    next.animate([{ opacity: 0, transform: STILL ? 'none' : 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 300, delay: 60, easing: EASE, fill: 'backwards' });
+    nt.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay: 100, easing: EASE, fill: 'backwards' });
+    here = k;
+  }
+
+  // The gesture, shared by a real pointer and the demo's ghost finger. Coordinates are screen pixels.
+  function down(x, y, real) {
+    if (g) cancel();
+    g = { real, x0: x, y0: y, t0: now(), x, y, shown: false, sel: null, timers: [] };
+    screen.classList.add('press');
+    const me = g;
+    g.timers.push(setTimeout(() => {
+      if (g !== me || g.shown) return;
+      // The flick waits out its window if the finger is already moving; holding still shows the ring now.
+      if (V === 'flick' && Math.hypot(g.x - g.x0, g.y - g.y0) >= 6) {
+        g.timers.push(setTimeout(() => { if (g === me) show(); }, FLICK_MS - HOLD));
+      } else show();
+    }, HOLD));
+  }
+
+  function move(x, y) {
+    if (!g) return;
+    g.x = x; g.y = y;
+    const dx = x - g.x0, dy = y - g.y0;
+    lean(dx, dy, 6);
+    // A clear slide before the hold time is a hold too, except in the flick, which waits for its window.
+    if (!g.shown && V !== 'flick' && Math.hypot(dx, dy) > 8) show();
+    track();
+  }
+
+  function up(x, y) {
+    if (!g) return;
+    move(x, y);
+    const s = g, dt = now() - s.t0, dx = s.x - s.x0, dy = s.y - s.y0, d = Math.hypot(dx, dy);
+    clearTimers(s);
+    g = null;
+    screen.classList.remove('press');
+    if (dt <= TAP_MS && d < TAP_PX) {            // a tap: home
+      closeOverlay(); lean(0, 0, 0); go('wall');
+    } else if (!s.shown && V === 'flick' && dt <= FLICK_MS + 40 && d > FLICK_PX) {
+      const k = byAngle(dx, dy);                  // a flick: straight there, no overlay
+      lean(dx, dy, 9);
+      setTimeout(() => lean(0, 0, 0), 120);
+      if (k) {
+        if (s.real && navigator.userActivation?.hasBeenActive !== false) { try { navigator.vibrate?.(8); } catch (e) {} }
+        go(k);
+      }
+    } else {
+      const k = s.shown ? s.sel : null;           // a hold: wherever you let go, or nowhere
+      closeOverlay(); lean(0, 0, 0);
+      if (k) go(k);
+    }
+  }
+
+  function cancel() {
+    if (!g) return;
+    clearTimers(g);
+    g = null;
+    screen.classList.remove('press');
+    closeOverlay(); lean(0, 0, 0);
+  }
+
+  // Real pointers. Coordinates come back to the screen's own pixels, whatever scale it's shown at.
+  function local(e) {
+    const r = screen.getBoundingClientRect(), s = r.width / 402 || 1;
+    return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s };
+  }
+  let lastReal = now();
+  addEventListener('pointerdown', () => { lastReal = now(); stopDemo(); }, true);
+  addEventListener('pointermove', (e) => { if (e.buttons) lastReal = now(); }, true);
+  addEventListener('pointerup', () => { lastReal = now(); }, true);
+  hit.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (pid !== null && g && g.real) return;
+    e.preventDefault();
+    pid = e.pointerId;
+    try { hit.setPointerCapture(e.pointerId); } catch (err) {}
+    const p = local(e);
+    down(p.x, p.y, true);
+  });
+  addEventListener('pointermove', (e) => {
+    if (e.pointerId !== pid || !g || !g.real) return;
+    lastReal = now();
+    const p = local(e);
+    move(p.x, p.y);
+  });
+  addEventListener('pointerup', (e) => {
+    if (e.pointerId !== pid) return;
+    pid = null; lastReal = now();
+    if (!g || !g.real) return;
+    const p = local(e);
+    up(p.x, p.y);
+  });
+  addEventListener('pointercancel', (e) => {
+    if (e.pointerId !== pid) return;
+    pid = null;
+    if (g && g.real) cancel();
+  });
+  addEventListener('blur', () => { if (g && g.real) { pid = null; cancel(); } });
+  screen.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  // The demo: a ghost finger that drives down, move and up, the same calls a real finger makes.
+  let demoOn = false, run = 0;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // The next frame, or 20 ms, whichever comes first: a page held in the background slows its frames, and the flick
+  // has to land inside its 220 ms however the page is being drawn.
+  const tick = (fn) => { let done = false; const once = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(once); setTimeout(once, 20); };
+  const easeInOut = (t) => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const at = (k, r) => { const i = PLACES.findIndex((p) => p.k === k), a = ANG[i] * Math.PI / 180; return [CX + r * Math.cos(a), CY - r * Math.sin(a)]; };
+  const place = (x, y) => { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; };
+
+  function stopDemo() {
+    if (!demoOn) return;
+    demoOn = false; run++;
+    ghost.classList.remove('on', 'pr');
+    if (g && !g.real) cancel();
+  }
+  function startDemo() {
+    demoOn = true;
+    loop(++run);
+  }
+
+  async function loop(id) {
+    const alive = () => demoOn && id === run;
+    const wait = async (ms) => { await sleep(ms); return alive(); };
+    const glide = (x0, y0, x1, y1, ms, ease) => new Promise((res) => {
+      const t0 = now();
+      const step = () => {
+        if (!alive()) return res(false);
+        const t = Math.min(1, Math.max(0, (now() - t0) / ms)), e = ease(t);
+        const x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e;
+        place(x, y); move(x, y);
+        if (t < 1) tick(step); else res(true);
+      };
+      tick(step);
+    });
+    const press = async () => { place(CX, CY); ghost.classList.add('on'); if (!await wait(260)) return false; ghost.classList.add('pr'); down(CX, CY, false); return true; };
+    const lift = async (x, y) => { up(x, y); ghost.classList.remove('pr'); if (!await wait(180)) return false; ghost.classList.remove('on'); return true; };
+
+    const hold = async (x, y) => {
+      if (!alive() || !await press()) return false;
+      if (!await wait(520)) return false;
+      if (!await glide(CX, CY, x, y, 640, easeInOut)) return false;
+      if (!await wait(460)) return false;
+      return lift(x, y);
+    };
+    const tap = async () => {
+      if (!alive() || !await press()) return false;
+      if (!await wait(90)) return false;
+      return lift(CX, CY);
+    };
+    const flick = async (k) => {
+      if (!alive() || !await press()) return false;
+      const [x, y] = at(k, 96);
+      if (!await glide(CX, CY, x, y, 110, easeOut)) return false;
+      return lift(x, y);
+    };
+    const target = (k) => layout === 'ring' ? at(k, 146) : [CX + 4, ROWS[PLACES.findIndex((p) => p.k === k)]];
+
+    const order = ['room', 'studio', 'wallet'];
+    let n = 0;
+    while (alive()) {
+      if (V === 'flick') {
+        if (!await flick('studio') || !await wait(1300)) return;
+        if (!await flick('wallet') || !await wait(1300)) return;
+        if (!await hold(...target('room')) || !await wait(1700)) return;
+        if (!await tap() || !await wait(2400)) return;
+      } else {
+        let k = order[n++ % order.length];
+        if (k === here) k = order[n++ % order.length];
+        if (!await hold(...target(k)) || !await wait(1800)) return;
+        if (!await tap() || !await wait(2400)) return;
+      }
+    }
+  }
+
+  if (DEMO) setInterval(() => { if (!demoOn && !(g && g.real) && now() - lastReal > 3000) startDemo(); }, 250);
+
+  // For checks: the state, read-only.
+  window.DOT = { get v() { return V; }, get here() { return here; }, get open() { return screen.classList.contains('open'); }, get sel() { return g ? g.sel : null; }, get demo() { return demoOn; } };
+})();
+</script>
+</body></html>
