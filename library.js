@@ -7,14 +7,14 @@
    site. The concepts are Claude's, built from Noah's notes; words and figures on the screens are Mason's wherever his
    file has them.
    From Dec 7 the wallet, patronage and the dot are the directions Noah picked on Dec 6, pushed on since: the cards
-   v13, Backing v13 and the dot v10, working prototypes you can touch (Noah, Dec 7, in chat: "lets push to the main
+   v13, Backing v14 and the dot v10, working prototypes you can touch (Noah, Dec 7, in chat: "lets push to the main
    sharing website"). The dialog room is as it was on Dec 5. The Dec 5 set is kept at the git tag new-worlds-dec5. */
 window.LIB = {
   title: 'greenchip lab',
   // Where comments live once hosted: the Google Sheet's web app address (lab/hosting/comments-sheet.gs), ending in /exec.
   // Empty here means the local server's api/comments (Noah, Dec 1, chose GitHub Pages + Google Sheet).
   commentsApi: 'https://script.google.com/macros/s/AKfycbxRR41Nba_80ZUZLQdtpoiSQLo3OqdhstVCCzaSvualmTkkT1gBn3CXBRlDpO97K_p6/exec',  // deployed Dec 1 from Noah's Google account
-  lede: 'Concepts for Mason: new worlds for the wallet, patronage, the dialog room and a way around. The wallet, Backing and the dot are working prototypes: they play on their own, and you can take over.',
+  lede: 'Concepts for Mason: new worlds for the wallet, patronage, Dialog and a way around. Each is a working prototype: it plays on its own, and you can take over.',
   sections: [
     { key: 'worlds', name: 'New worlds', items: ['nw-cards', 'nw-backing', 'nw-dialog', 'nw-dot2'] }
   ],
@@ -39,21 +39,25 @@ window.LIB = {
       title: 'Backing', line: 'Everyone you back on one dial, one artist at a time, their work on the wheel.',
       date: 'Dec 7', kind: 'set', live: true, cols: ['Some', 'None yet', 'Many'],
       beats: [
-        { name: 'Backing', cap: 'Turn the dial to go from artist to artist. A chip by a name means they need you. What you pay opens Pause, Change and End; the pie opens the total and the list, with one next charge for everyone.', srcs: ['worlds/backing-13.html?s=some', 'worlds/backing-13.html?s=none', 'worlds/backing-13.html?s=many'], dur: 0 }
+        { name: 'Backing', cap: 'Turn the dial to go from artist to artist. A chip by a name means they need you. What you pay opens Pause, Change and End; the pie opens the total and the list, with one next charge for everyone.', srcs: ['worlds/backing-14.html?s=some', 'worlds/backing-14.html?s=none', 'worlds/backing-14.html?s=many'], dur: 0 }
       ],
+      breaks: ['These phones take touches: Backing is a working prototype.'],
       open: ['Every name but Mason Webb, Dana Mehta and Kai O. is an example, and so is the next charge, Dec 12.']
     },
+    // Dialog, from Dec 7 (Noah, Dec 7, in chat: "For the dialogue room, let's have placeholder text. And the pins, I
+    // think they should be toggleable, and you should be able to tell who's talking about what. So maybe when you click
+    // on a pin, it just fast forwards to whichever comment was made about it." ... "For now, let's remove version
+    // history. I don't think we need that, just the pins and the voice memos"). One live screen in place of Dec 5's five
+    // loops, which are at the git tag new-worlds-dec5.
     'nw-dialog': {
-      title: 'The dialog room', line: 'Pins for patrons, voice in the room, and how people talk about a piece.',
-      date: 'Dec 5', kind: 'set', cols: [''],
+      title: 'Dialog', line: 'Pins on the work, and voice in the room. Tap a pin to go to what was said about it.',
+      date: 'Dec 7', kind: 'set', live: true, cols: [''],
       beats: [
-        { name: 'Pins, for patrons', cap: 'Pins are something patrons get. Tap Pins to show them; the artist picks who sees them.', srcs: ['worlds/D6.html'], dur: 12000 },
-        { name: 'The room', cap: 'One conversation under the work, in writing and voice alike. Hold to speak; its words fill in as it plays.', srcs: ['worlds/D7.html'], dur: 10000 },
-        { name: 'Point to it', cap: 'A note can point at the work: tap Point, touch the spot, and the note carries a crop of it.', srcs: ['worlds/D8.html'], dur: 12000 },
-        { name: 'The ask', cap: 'The artist opens the room with what they want to know. Replies gather under it; the ones that helped are marked.', srcs: ['worlds/D9.html'], dur: 12000 },
-        { name: 'Across versions', cap: 'Each version keeps its notes, and a note the artist acted on says so in the next.', srcs: ['worlds/D10.html'], dur: 12000 }
+        { name: 'Dialog', cap: 'Tap Pins to see who pointed at what: each pin carries the initial of whoever left it, and so does their note. Tap a pin and the room goes to what was said about it; a voice note plays from that moment. Hold the mic to speak.', srcs: ['worlds/dialog-2.html'], dur: 0 }
       ],
-      open: ['Who sees pins is shown, not yet changed, in Pins, for patrons.']
+      open: ['The painting is a photo from Pexels. Every name but Mason Webb, Dana Mehta and Kai O. is an example, and so is every word in the room. The voice notes have no sound.'],
+      breaks: ['This phone takes touches: Dialog is a working prototype.',
+        'The pin you choose and its note turn green, the screen\'s one green; the dot is the noted exception.']
     },
     'nw-dot2': {
       title: 'The dot, a way around', line: 'Four places in a circle that opens out of the dot. Tap it, or hold it and slide.',

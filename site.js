@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261207a';
+  const VER = '20261207e';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -197,13 +197,14 @@
     const sync = (f) => anims(f).forEach((a) => { if (at === f._j) { a.currentTime = live ? a.currentTime : Math.max(0, t - beats[at].t0); if (paused) a.pause(); else a.play(); } else a.pause(); });
     // One frame per direction per phone, made when first needed and kept; only the one showing runs.
     const frames = phones.map(() => []);
+    let onLoad = null;   // a live set watches each page as it loads (below)
     const frame = (i, j) => {
       if (frames[i][j]) return frames[i][j];
       const f = document.createElement('iframe');
       f.title = beats[j].name + (p.cols[i] ? ', ' + p.cols[i] : '');
       f.style.opacity = 0; f._j = j; f._ok = false;
       if (live) f.style.pointerEvents = 'auto';
-      f.addEventListener('load', () => { f._ok = true; sync(f); });
+      f.addEventListener('load', () => { f._ok = true; sync(f); if (onLoad) onLoad(f, i); });
       const s = beats[j].srcs[i];
       f.src = s + (s.includes('?') ? '&' : '?') + 'r=' + VER;
       phones[i].appendChild(f);
@@ -246,6 +247,70 @@
       $('#fill').style.width = (t / total * 100) + '%';
     }
     show(0, true);
+    // ---- a live set: the bar is one run of what plays on the phone in play (the last one touched; on a phone, the one
+    // showing). A hand on a phone turns the bar grey and holds it; a second after the hand is done, the phone plays on
+    // and the bar turns green again (Noah, Dec 7, in chat: "When he is touching them, can we make it possible that the
+    // progress bar goes gray for a bit and then resumes like a second after he's done?"). The cards and the dot start
+    // their run again from the top, since the hand has changed what's on them; Backing, a loop, carries on from where
+    // it held. A phone the hand has taken to another page goes back to its own after the same second. Each page says
+    // how it plays through window.LIVE: on, p (0 to 1), hold() and play().
+    if (live) {
+      const IDLE = 1000;
+      const bar = $('#time'), fill = $('#fill');
+      bar.hidden = false; bar.classList.add('live'); fill.style.width = '0%';
+      const hands = phones.map(() => ({ down: new Set(), timer: 0 }));
+      let fi = 0, wasOn = true, lastP = 0, raf2 = 0;
+      const L = (f) => { try { return f && f._ok ? f.contentWindow.LIVE || null : null; } catch (_) { return null; } };
+      const home = (f) => { try { return new URL(f.src, location.href).pathname === f.contentWindow.location.pathname; } catch (_) { return true; } };
+      const resume = (i) => {
+        const h = hands[i], f = frames[i][at];
+        if (h.down.size || !f) return;
+        if (!home(f)) {
+          f.style.opacity = 0;
+          setTimeout(() => { f._ok = false; f.addEventListener('load', () => { f.style.opacity = 1; }, { once: true }); try { f.contentWindow.location.replace(f.src); } catch (_) { f.src = f.src; } }, 450);
+          return;
+        }
+        const l = L(f); if (l) l.play();
+      };
+      const later = (i) => { clearTimeout(hands[i].timer); hands[i].timer = setTimeout(() => resume(i), IDLE); };
+      // every pointer on the phone's page, and on the screens inside it (the dot's Wallet and Backing)
+      const watch = (win, i) => {
+        if (!win || win.__gcHand) return;
+        try { win.__gcHand = 1; } catch (_) { return; }
+        const h = hands[i];
+        win.addEventListener('pointerdown', (e) => { h.down.add(e.pointerId); fi = i; clearTimeout(h.timer); const l = L(frames[i][at]); if (l) l.hold(); }, true);
+        const up = (e) => { if (h.down.delete(e.pointerId) && !h.down.size) later(i); };
+        win.addEventListener('pointerup', up, true); win.addEventListener('pointercancel', up, true);
+        // a scroll (a trackpad, a wheel) is a hand too: it holds, and plays on a second after the last of it
+        win.addEventListener('wheel', () => { fi = i; const l = L(frames[i][at]); if (l) l.hold(); if (!h.down.size) later(i); }, { capture: true, passive: true });
+        try {
+          win.document.querySelectorAll('iframe').forEach((x) => { try { watch(x.contentWindow, i); } catch (_) {} });
+          win.document.addEventListener('load', (e) => { if (e.target.tagName === 'IFRAME') { try { watch(e.target.contentWindow, i); } catch (_) {} } }, true);
+        } catch (_) {}
+      };
+      onLoad = (f, i) => { try { watch(f.contentWindow, i); } catch (_) {} };
+      frames.forEach((fs, i) => { if (fs[at] && fs[at]._ok) onLoad(fs[at], i); });
+      // a hand let go off the phone, over the page around it
+      const upTop = () => hands.forEach((h, i) => { if (h.down.size) { h.down.clear(); later(i); } });
+      addEventListener('pointerup', upTop);
+      const lt = () => {
+        const i = small() ? sw.on : fi, l = L(frames[i] && frames[i][at]);
+        const on = !!(l && l.on) && !hands[i].down.size;
+        if (on) {
+          const p = Math.max(0, Math.min(1, l.p || 0));
+          // a run starting again, or another phone in play: the fill fades in where it now is, never sliding back
+          if (Math.abs(p - lastP) > .05) { fill.style.transition = 'none'; fill.style.opacity = 0; void fill.offsetWidth; fill.style.transition = ''; fill.style.opacity = ''; }
+          fill.style.width = (p * 100) + '%'; lastP = p;
+        }
+        if (on !== wasOn) bar.classList.toggle('held', !on);
+        wasOn = on;
+        raf2 = requestAnimationFrame(lt);
+      };
+      raf2 = requestAnimationFrame(lt);
+      return { now: () => ({ t: 0, tag: beats[0].name }), beats: () => [], seek() {}, relayout() {},
+        stop() { cancelAnimationFrame(raf2); hands.forEach((h) => clearTimeout(h.timer)); removeEventListener('pointerup', upTop); removeEventListener('resize', rs);
+          bar.classList.remove('live', 'held'); fill.style.opacity = ''; fill.style.transition = ''; } };
+    }
     if (!total) return { now: () => ({ t: 0, tag: beats[0].name }), beats: () => [], seek() {}, relayout() {}, stop() { removeEventListener('resize', rs); } };
 
     // ---- the timeline, space and the arrows, as in the flows

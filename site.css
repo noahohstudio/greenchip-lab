@@ -180,6 +180,11 @@ main { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-dire
 .time i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--gc-green); }  /* Noah, Nov 30: "make the progress bar our signature green" */
 .time:hover .track, .time.drag .track { height: 5px; }
 .time[hidden] { display: none; }
+/* A live set's bar: no dragging; grey while a hand is on a phone, green again when it plays on (Noah, Dec 7: "the
+   progress bar goes gray for a bit and then resumes like a second after he's done"). */
+.time.live { pointer-events: none; }
+.time.live i { transition: opacity .45s var(--soft), background-color .35s var(--soft); }
+.time.held i { background: var(--gc-inactive); }
 
 /* ---- comments: a rail from the right; on a phone, a shelf from the bottom */
 .rail { position: fixed; top: 0; right: 0; bottom: 0; width: var(--rail); z-index: 60; background: var(--gc-off-black); border-left: 1px solid var(--gc-divider);

@@ -635,7 +635,7 @@
   addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
   // The ghost finger: it plays the piece with the same calls, and gives way to a real hand.
-  let demoOn = false, run = 0;
+  let demoOn = false, run = 0, runT0 = null, runT = START === 'lib' ? 15200 : 40800, held = false;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const tick = (fn) => { let done = false; const once = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(once); setTimeout(once, 20); };
   const place = (x, y) => { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; };
@@ -645,7 +645,7 @@
     ghost.classList.remove('on', 'pr');
     if (ptr) { ptr = null; holding = false; }
   }
-  function startDemo() { demoOn = true; loop(++run); }
+  function startDemo() { demoOn = true; runT0 = null; loop(++run); }
 
   async function loop(id) {
     const alive = () => demoOn && id === run;
@@ -668,8 +668,10 @@
     const holdAt = async (x, y, ms) => { if (!await touch(x, y) || !await wait(ms)) return false; return lift(x, y); };
 
     if (out0 || oc !== null || s !== 0 || wdT || view !== START || filedOrder.length) { out0 = now(); if (!await wait(560)) return; }
+    let prev = 0;
     while (alive()) {
       reset();
+      { const n = now(); if (prev) runT = n - prev; prev = n; runT0 = n; }   // how long a run takes, for the showcase's bar
       if (START === 'lib') {
         setView('lib');
         if (!await wait(1700)) return;
@@ -726,8 +728,18 @@
   }
   if (DEMO) {
     startDemo();
-    setInterval(() => { if (!demoOn && pid === null && now() - lastReal > 6000) startDemo(); }, 300);
+    setInterval(() => { if (!demoOn && !held && pid === null && now() - lastReal > 6000) startDemo(); }, 300);
   }
+
+  // For the showcase (Noah, Dec 7, in chat: "When he is touching them, can we make it possible that the progress bar goes gray for a bit and then resumes like a second after he's done?"): a hand on the phone holds it, so the ghost gives way and nothing
+  // starts on its own; play() starts the ghost's run again from the top, since the hand has changed what's on the
+  // screen. p is how far through its run it is, for the bar. On the desk none of this is called.
+  window.LIVE = {
+    get on() { return demoOn; },
+    get p() { return demoOn && runT0 !== null ? Math.min(1, (now() - runT0) / runT) : 0; },
+    hold() { held = true; stopDemo(); },
+    play() { held = false; if (!demoOn) startDemo(); }
+  };
 
   // For checks
   window.CARDS = {
