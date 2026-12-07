@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Backing, v13: one next charge</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="signal.css">
+<link rel="stylesheet" href="nav-10.css">
+<script src="kit.js"></script>
+<script src="signal.js"></script>
+<script src="nav-10.js"></script>
+<style>
+  /* Backing, v13, from Noah, Dec 7, in chat, on whether the next charge is one for everyone, as on Mason's My offers
+       (MO1.1, "next charge Dec 1"), or one per artist: "One next charge for everyone". It's said once, with the total:
+       open the pie and the line under the figure reads "a month, 4 artists, next charge Dec 12" (as MO1.1 puts "$152
+       this month" and "next charge Dec 1" together). Each artist's own "Next charge Dec 12, $10.00" line is gone, on
+       the wheel and in the list; an artist with nothing to answer shows their name and what they pay, and no more.
+       Dec 12 is an example (Mason's Dec 1 has passed).
+     Kept from v12: everything else, A and B (?r=), some, none and many.
+
+     Backing, v12, from Noah's note of Dec 7 (on the desk), on Backing v11, on the dial's face: "no numbering needed in
+       my opinion". "1 of 4" (and "2 of 40") is gone from the dial's face, in every state. Which artist you're on is the
+       work in the middle and their name under it; the indents still turn with the dial. The face is a plain disc.
+     Kept from v11: everything else (no pulse, Backing in the Wallet, the dot v10), A and B (?r=), some, none and many.
+
+     Backing, v11, from Noah's notes of Dec 7 (on the desk):
+       On Backing, many v10, on the chip beside Mason Webb's name: "No pulse. That's annoying." The chip no longer pings:
+         no green ring widens from it. It comes in with the name and goes out with it, and fades where it is once it's
+         answered, as before. The same in the list. The cards never pinged (A colors the card), so the signal now never
+         pulses anywhere.
+     From Noah's notes on the dot v9 the same night ("Why are there 5 sections now? I thought there were 4. Let's
+       simplify if possible."): the dot is v10 (nav-10.css, nav-10.js), four places again, and it follows the finger.
+       Backing is no longer one of the places; ?bk= says where it lives:
+         wallet (the default), the dot v10 A: in the Wallet. The header reads "Wallet  Backing", this one in white and
+           the Wallet in grey; a tap on Wallet goes back to the cards. The dot marks the Wallet as where you are.
+         studio, the dot v10 B: in the Studio. The header has a back arrow to the Studio. The dot marks the Studio.
+       Inside the dot v10 (?in=nav) the shell does the going; on its own this page opens the dot v10 there.
+     Kept from v10: everything else, A and B (?r=), some, none and many (?s=).
+
+     Backing, v10, from Noah's notes of Dec 7 (on the desk):
+       On Backing v9, on the chip on Mason Webb's work: "icon can be moved next to the name of the artist". The signal
+         leaves the work and sits beside the artist's name, 10 pt after it, centered on the name's line. The name stays
+         centered where it was and the chip hangs to its right, so nothing moves when the chip fades out once it's
+         answered. It pings once, when the name first shows. In the list the same: the chip, 16 pt, beside the row's
+         name, 8 pt after it, and no longer on the thumbnail. So across Backing the work is only the work.
+       On Backing, many v9: "fill in the placeholders". Every artist has a name now and Dana Mehta's print has one: the
+         names other than Mason Webb, Dana Mehta and Kai O., and "Low tide, print 2/20", are examples. Departure: from
+         Nov 30, copy that isn't in Mason's file was drawn as lines; Noah's notes of Dec 7 ask for it filled.
+     From Noah, in chat the same night: "can we have screens with the updated nav as well?" and "lets also update so
+       that the nav reflects our newest screens after they're built": the dot v8 is live at the foot (nav.css, nav.js),
+       with Backing as one of its places; going anywhere opens the dot v9 (dot-9.html), where Backing is this page.
+       ?in=nav is this page inside the dot v9 (no dot, no clock).
+     Kept from v9: everything else. The next charge stays per artist until Noah decides (Dec 7, in chat: "open, and
+     i'll decide. Leaning towards one for everyone though").
+
+     Backing, v9, from Noah's note on Backing, many v8 (Dec 7, on the desk), on the line at the top ("40 artists, 2 need
+     you"): "This is helpful, but it could also be more so a ping instead of a smaller caption. I think just having the
+     crucial information being shown via icons/signals on the artist token itself it is better." And in chat, the same
+     night: "I just want a more coherent system for both the cards and the backing".
+       The line at the top is gone in some and many. Whoever needs you carries the signal on their work, their token on
+       the wheel: the chip from signal.css, the one the cards use, set inside the work's face at its top right, 10 pt
+       in. Its glyph says what's needed: parcel, a print that's arrived (Mason Webb's Speed, print 4/10; in many,
+       Dana Mehta's too, as v8 had it). It pings once, a green ring widening from it and fading, when its work is first
+       the one the dial is on (as the wheel is laid down, or as the dial first turns to it), and never again. In A it
+       rides the wheel with its work, turning and darkening with it; in B it changes in place with the work. Answer it
+       ("It arrived", in some) and the chip fades out where it is. In the list (the pie), the same chip, 16 pt with a
+       10 pt glyph, sits on the row's thumbnail at its top right, 4 pt in; it doesn't ping again there. Whoever
+       needs you still comes first, on the wheel and in the list. none yet keeps its line, Discover's caption ("From
+       your notes, 8 artists"); it isn't a signal.
+       Kept from v8: the list as it was (Noah, Dec 7, on the desk: "ListView is now much more coherent, which is good."),
+       every size, the wheel, the dial and its weight. The next charge stays per artist until Noah decides (Dec 7, in
+       chat: "open, and i'll decide. Leaning towards one for everyone though").
+
+     Backing, v8, from Noah's notes on v7 (Dec 6, on the desk):
+       "The effect could be wider, as the circle rolls back on itself, this shouldnt be the case. Also, the pieces could
+         be slightly bigger. The tilt is very literal right now, when it should feel subtle and elegant. Can we also
+         introduce some weight into the dial, so that the motion is smoother and buttery?" (the wheel): the drum is far
+         wider, 1,000 pt across its radius in place of 300, and the works stand on it one after another, 36 pt apart, so
+         the neighbors only peek in at the edges and nothing turns more than 30 degrees; nothing comes back round on
+         itself. The works are about a tenth larger each way. The tilt from above is 2.5 degrees in place of 7, a
+         neighbor turns about 14 degrees in place of 48, and it goes only a little darker, so the curve is a hint.
+         Weight: the finger picks the dial up from rest, takes it half way and lets go; the dial carries on at the speed
+         it left the finger with and settles softly onto the stop. A flick takes it two stops and lets go; it coasts the
+         rest and settles. Nothing bounces. A step takes 1.25 s in place of 0.8.
+       "dial could look cleaner, and more functional. More space between the indents, and slightly bigger indents?"
+         (the dial): v7's fine grip is gone. The rim has one ring of indents, 4 by 13 pt in place of about 2.5 by 8,
+         pressed in (darker than the disc, a shadow on the upper wall, a hair of light on the lower lip), about 31 pt
+         apart in place of 13. There are two to each artist, so when the dial is still one sits at the top, over "2 of 40".
+         The rim keeps one line of light along its top edge and loses the hairline inside it. They're grooves, not dots
+         (Noah, Dec 6, on v6: "lets get rid of the dots").
+       "the icon should also allow us to see the info in list view" (the pie): the overlay is now the total at its head
+         and everyone you back under it, one row each, as in Mason's My offers (MO1.1): the work as the thumbnail, the
+         name, then what you pay for, what it is a month, and what's next. Whoever needs you comes first, with what they
+         need in white, as on the line at the top. With 40 it scrolls, under the one 28 pt fade. One overlay, not a
+         toggle, so one tap shows both. The split by critique seat and the floor folds into the rows. The screen behind
+         goes out of focus and away first, so nothing shows through the rows, and the contents come in once it has;
+         closing, the contents leave first, then the screen comes back.
+     Also: the screen arrives laid down, the wheel a touch large and out of focus settling sharp, the dial out of focus
+     to sharp, the words rising 3 px, in place of everything rising 8 px.
+     B (?r=b) carries the same changes, one work at a time, changing in place.
+     Departures: no 8% on the rows. On Backing you're the one paying; the 8% comes out of what the artist gets, it shows
+     only in payment details, and Mason's MO1.1 has none. Mason Webb's next charge isn't in Mason's file, so his row says
+     what happened today; the unnamed examples say no more than what they cost. [?] Mason's MO1.1 has one next charge
+     for everything ("next charge Dec 1"); v7's per-artist "Next charge Dec 12" lines are examples and stay as they were.
+       ?s=some  four artists (19.5 s): Mason Webb's print arrived, answer it; turn to Dana Mehta, then Kai O.; open his
+                options and close them; turn back; open the total and the list, and put it away.
+       ?s=none  no one yet (14 s): the empty wheel, the green outline; Discover; turn through Mason Webb, Dana Mehta and
+                Kai O.; Done.
+       ?s=many  forty artists (21 s): two need you; turn to the second; flick, and the wheel coasts to Kai O.; flick
+                back; open the total, scroll the list, put it away.
+       ?r=a|b   the wheel, or one work at a time.
+       ?t=<s>   holds one moment.
+     Mason Webb's critique seat ($25), Speed, print 4/10 and $10 for the floor are Mason's; the other artists and their
+     figures are examples ($490.00 a month in many: 6 critique seats at $25 and 34 at $10). The works are CC0 photos
+     (lab/showcase/img/CREDITS.md), cut to each work's proportions. Every frame is a function of time, from one clock
+     below.
+
+     v11 and earlier: see backing-11.html. */
+  .st { position: absolute; inset: 0; display: none; }
+  html[data-s="some"] .st.some, html[data-s="none"] .st.none, html[data-s="many"] .st.many { display: block; }
+  .ld { position: absolute; inset: 0; opacity: 0; }
+  .touch { z-index: 30; opacity: 0; }
+
+  .ln { position: absolute; left: 0; right: 0; top: 128px; height: 18px; font: 400 13px/1.4 var(--font); color: var(--mute); }
+  .ln > span { position: absolute; left: 0; right: 0; text-align: center; white-space: nowrap; }
+  .ln .w { color: var(--wh); }
+
+  /* the wheel: each work stands on one line at y 418, at its own proportions, along the rim of a wide drum */
+  .wh { perspective: 1100px; perspective-origin: 201px 300px; transform-origin: 201px 313px; }
+  .wk { position: absolute; border-radius: 2px; background: #2a2a2a center / cover no-repeat; opacity: 0; transform-origin: 50% 100%; }
+  .wk.empty { background: none; box-shadow: inset 0 0 0 1.5px var(--gr); }
+  /* the signal beside the artist's name: the name stays centered, the chip hangs 10 pt after it, on its line */
+  .nmw { position: relative; }
+  .nmw .sig { left: 100%; top: 50%; margin: -11px 0 0 10px; }
+
+  /* one artist's words, centered under the wheel, each its own line, in order */
+  .tx { position: absolute; inset: 0; }
+  .ord { position: absolute; left: 0; right: 0; opacity: 0; display: flex; justify-content: center; }
+  .o-an { top: 444px; }
+  .o-tp { top: 490px; }
+  .o-k2 { top: 546px; }
+  .o-cta { top: 580px; height: 40px; }
+  .tp { display: inline-flex; align-items: center; gap: 9px; height: 30px; padding: 0 14px; border-radius: 15px; box-shadow: inset 0 0 0 1px rgba(251, 251, 251, .5); font: 400 13px/1 var(--font); white-space: nowrap; }
+  .chev { width: 6px; height: 6px; border-right: 1.25px solid var(--wh); border-bottom: 1.25px solid var(--wh); transform: translateY(-2px) rotate(45deg); }
+  .nx { font: 400 13px/1.4 var(--font); color: var(--mute); white-space: nowrap; }
+  .up { font: 400 16px/1.3 var(--font); white-space: nowrap; display: flex; align-items: center; gap: 6px; }
+  .gp { position: absolute; left: 50%; top: 0; height: 40px; padding: 0 24px; border-radius: 20px; background: var(--gr); color: var(--bk); display: grid; place-items: center; font: 400 16px/1 var(--font); white-space: nowrap; transform: translateX(-50%); }
+  .gp.done { background: none; color: var(--mute); box-shadow: inset 0 0 0 1px rgba(251, 251, 251, .3); opacity: 0; }
+  .o-nm { top: 444px; }
+
+  /* the options, where the next line was */
+  .acts { position: absolute; left: 0; right: 0; top: 540px; display: flex; justify-content: center; gap: 8px; }
+  .acts span { height: 36px; padding: 0 16px; border-radius: 18px; display: grid; place-items: center; font: 400 16px/1 var(--font); box-shadow: inset 0 0 0 1px var(--wh); opacity: 0; }
+
+  /* the dial: a solid disc, its center 176 pt below the screen; one ring of indents pressed into its rim */
+  .dial { position: absolute; left: 201px; top: 1050px; width: 0; height: 0; }
+  .rim { position: absolute; left: -360px; top: -360px; width: 720px; height: 720px; border-radius: 50%; background: #1A1A1A;
+    box-shadow: inset 0 1px 0 rgba(251, 251, 251, .07), 0 -16px 36px rgba(0, 0, 0, .55); }
+  .grip { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+  .ind { position: absolute; left: -2px; top: -6.5px; width: 4px; height: 13px; border-radius: 2px; background: #0E0E0E;
+    box-shadow: inset 0 1.5px 1.5px rgba(0, 0, 0, .85), 0 1px 0 rgba(251, 251, 251, .07); }
+
+  /* none yet: Discover, and Done to empty the wheel again */
+  .o-dc { top: 500px; height: 40px; }
+  .gp.ol { background: none; color: var(--wh); box-shadow: inset 0 0 0 1px var(--wh); }
+  .o-fn { top: 490px; font: 400 13px/1.4 var(--font); color: var(--mute); }
+  .o-bk { top: 532px; height: 40px; }
+  .st.none .head .act { opacity: 0; }
+
+  /* the total and the list: a small pie at the head's right; open, a cross where it was */
+  .head .tot { position: absolute; right: -4px; top: -6px; width: 30px; height: 30px; display: grid; place-items: center; }
+  .head .tot > * { position: absolute; }
+  .head .tot .xx { opacity: 0; width: 14px; height: 14px; }
+  .head .tot .xx::before, .head .tot .xx::after { content: ""; position: absolute; left: -1px; top: 6.4px; width: 16px; height: 1.25px; background: var(--wh); transform: rotate(45deg); }
+  .head .tot .xx::after { transform: rotate(-45deg); }
+  .ov { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+  .ov .ord { justify-content: flex-start; padding-left: 20px; }
+  .ov .fig { font: 400 40px/44px var(--font); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .ov .sub { font: 400 13px/1.4 var(--font); color: var(--mute); white-space: nowrap; }
+  .o-f { top: 124px; } .o-s { top: 172px; } .o-y { top: 191px; }
+  /* the list: Mason's rows from My offers (MO1.1), 72 pt, a 56 pt thumbnail, a hairline under each */
+  .lst { position: absolute; left: 0; right: 0; top: 222px; height: 568px; overflow: hidden; opacity: 0;
+    -webkit-mask-image: linear-gradient(transparent 0, #000 var(--mt, 0px), #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(transparent 0, #000 var(--mt, 0px), #000 calc(100% - 28px), transparent 100%); }
+  .rows { position: absolute; left: 0; right: 0; top: 0; }
+  .lr { position: absolute; left: 20px; right: 20px; height: 72px; border-bottom: 1px solid var(--line); box-sizing: border-box; }
+  .lr .th { position: absolute; left: 0; top: 8px; width: 56px; height: 56px; border-radius: 2px; background: #2a2a2a center / cover no-repeat; }
+  .lr .nm { position: absolute; left: 68px; top: 15px; font: 400 16px/1.3 var(--font); white-space: nowrap; }
+  .lr .sb { position: absolute; left: 68px; top: 38px; font: 400 13px/1.4 var(--font); color: var(--mute); white-space: nowrap; }
+  .lr .sb .w { color: var(--wh); }
+  /* the same signal beside the row's name, 16 pt with a 10 pt glyph, 8 pt after it (placed once the font is in) */
+  .lr .sig { top: 17px; width: 16px; height: 16px; border-radius: 4px; }
+  .lr .sig svg { width: 10px; height: 10px; }
+  /* where Backing lives (?bk=): in the Wallet, two words, this one in white and the Wallet in grey; in the Studio, a
+     back arrow to it */
+  .head .sw { display: flex; gap: 22px; }
+  .head .sw a { color: var(--mute); cursor: pointer; text-decoration: none; }
+  .head .sw a.on { color: var(--wh); cursor: default; }
+  .head .bk { position: absolute; left: 0; top: 0; width: 30px; height: 30px; cursor: pointer; }
+  .head .bk::before { content: ""; position: absolute; left: 3px; top: 6px; width: 9px; height: 9px; border-left: 1.5px solid var(--wh); border-bottom: 1.5px solid var(--wh); transform: rotate(45deg); }
+  /* inside the dot v10 (?in=nav): its dot and clock are the shell's */
+  html.in .clock { visibility: hidden; }
+</style></head>
+<body><div class="screen">
+  <div class="clock">19:19</div>
+
+  <!-- some -->
+  <div class="st some">
+    <div class="head">Backing<span class="tot"><svg class="pie" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#FBFBFB" stroke-width="1.25"><circle cx="9" cy="9" r="7.4"/><path d="M9 1.6V9h7.4"/></svg><i class="xx"></i></span></div>
+    <div class="ld wh" data-d=".1">
+      <div class="wk" data-i="0" data-r=".75" style="background-image:url(../img/work-speed.jpg)"></div>
+      <div class="wk" data-i="1" data-r="1.333" style="background-image:url(../img/work-dana.jpg)"></div>
+      <div class="wk" data-i="2" data-r="1" style="background-image:url(../img/work-kai.jpg)"></div>
+      <div class="wk" data-i="3" data-r="1.4" style="background-image:url(../img/work-wheel.jpg)"></div>
+    </div>
+    <div class="ld" data-d="0">
+      <div class="tx" data-i="0">
+        <div class="ord o-an" data-k="0"><div class="hl nmw">Mason Webb</div></div>
+        <div class="ord o-tp" data-k="1"><span class="tp">Critique seat, $25 a month<i class="chev"></i></span></div>
+        <div class="ord o-k2" data-k="2"><div class="up">Speed, print 4/10 <span class="mute">delivered today</span></div></div>
+        <div class="ord o-cta" data-k="3"><span class="gp aG">It arrived</span><span class="gp done aO">Arrived</span></div>
+      </div>
+      <div class="tx" data-i="1">
+        <div class="ord o-an" data-k="0"><div class="hl nmw">Dana Mehta</div></div>
+        <div class="ord o-tp" data-k="1"><span class="tp">The floor, $10 a month<i class="chev"></i></span></div>
+      </div>
+      <div class="tx" data-i="2">
+        <div class="ord o-an" data-k="0"><div class="hl">Kai O.</div></div>
+        <div class="ord o-tp" data-k="1"><span class="tp">The floor, $10 a month<i class="chev"></i></span></div>
+      </div>
+      <div class="acts"><span>Pause</span><span>Change</span><span>End</span></div>
+    </div>
+    <div class="ld dlw" data-d=".5"><div class="dial"></div></div>
+    <div class="ov">
+      <div class="ord o-f" data-k="0"><div class="fig">$55.00</div></div>
+      <div class="ord o-s" data-k="1"><div class="sub">a month, 4 artists, next charge Dec 12</div></div>
+      <div class="ord o-y" data-k="2"><div class="sub">$660.00 a year, at this rate</div></div>
+      <div class="lst"><div class="rows"></div></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+  <!-- none: no one yet; Discover loads artists from your notes into the wheel, Done empties it -->
+  <div class="st none">
+    <div class="head">Backing<span class="act">Done</span></div>
+    <div class="ld lnw" data-d="0"><div class="ln dl"><span>From your notes, 8 artists</span></div></div>
+    <div class="ld wh" data-d=".1">
+      <div class="wk empty" data-r="1"></div>
+      <div class="wk" data-i="0" data-r=".75" style="background-image:url(../img/work-speed.jpg)"></div>
+      <div class="wk" data-i="1" data-r="1.333" style="background-image:url(../img/work-dana.jpg)"></div>
+      <div class="wk" data-i="2" data-r="1" style="background-image:url(../img/work-kai.jpg)"></div>
+      <div class="wk" data-i="3" data-r=".8" style="background-image:url(../img/work-cast.jpg)"></div>
+      <div class="wk" data-i="4" data-r="1.4" style="background-image:url(../img/work-entrance.jpg)"></div>
+      <div class="wk" data-i="5" data-r=".7" style="background-image:url(../img/work-drawing.jpg)"></div>
+      <div class="wk" data-i="6" data-r="1.25" style="background-image:url(../img/work-beams.jpg)"></div>
+      <div class="wk" data-i="7" data-r="1" style="background-image:url(../img/work-wheel.jpg)"></div>
+    </div>
+    <div class="ld" data-d="0">
+      <div class="tx" data-i="e">
+        <div class="ord o-nm" data-k="0"><div class="hl">No one yet</div></div>
+        <div class="ord o-dc" data-k="1"><span class="gp ol">Discover</span></div>
+      </div>
+      <div class="tx" data-i="0">
+        <div class="ord o-an" data-k="0"><div class="hl nmw">Mason Webb</div></div>
+        <div class="ord o-fn" data-k="1">From $10 a month</div>
+        <div class="ord o-bk" data-k="2"><span class="gp">Back</span></div>
+      </div>
+      <div class="tx" data-i="1">
+        <div class="ord o-an" data-k="0"><div class="hl nmw">Dana Mehta</div></div>
+        <div class="ord o-fn" data-k="1">From $10 a month</div>
+        <div class="ord o-bk" data-k="2"><span class="gp">Back</span></div>
+      </div>
+      <div class="tx" data-i="2">
+        <div class="ord o-an" data-k="0"><div class="hl">Kai O.</div></div>
+        <div class="ord o-fn" data-k="1">From $10 a month</div>
+        <div class="ord o-bk" data-k="2"><span class="gp">Back</span></div>
+      </div>
+    </div>
+    <div class="ld dlw" data-d=".5"><div class="dial"></div></div>
+    <div class="touch"></div>
+  </div>
+
+  <!-- many -->
+  <div class="st many">
+    <div class="head">Backing<span class="tot"><svg class="pie" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#FBFBFB" stroke-width="1.25"><circle cx="9" cy="9" r="7.4"/><path d="M9 1.6V9h7.4"/></svg><i class="xx"></i></span></div>
+    <div class="ld wh works" data-d=".1"></div>
+    <div class="ld" data-d="0">
+      <div class="tx" data-i="0">
+        <div class="ord o-an" data-k="0"><div class="hl nmw">Mason Webb</div></div>
+        <div class="ord o-tp" data-k="1"><span class="tp">Critique seat, $25 a month<i class="chev"></i></span></div>
+        <div class="ord o-k2" data-k="2"><div class="up">Speed, print 4/10 <span class="mute">delivered today</span></div></div>
+        <div class="ord o-cta" data-k="3"><span class="gp aG">It arrived</span></div>
+      </div>
+      <div class="tx" data-i="1">
+        <div class="ord o-an" data-k="0"><div class="hl nmw">Dana Mehta</div></div>
+        <div class="ord o-tp" data-k="1"><span class="tp">The floor, $10 a month<i class="chev"></i></span></div>
+        <div class="ord o-k2" data-k="2"><div class="up">Low tide, print 2/20 <span class="mute">delivered today</span></div></div>
+        <div class="ord o-cta" data-k="3"><span class="gp">It arrived</span></div>
+      </div>
+      <div class="tx" data-i="26">
+        <div class="ord o-an" data-k="0"><div class="hl">Kai O.</div></div>
+        <div class="ord o-tp" data-k="1"><span class="tp">The floor, $10 a month<i class="chev"></i></span></div>
+      </div>
+    </div>
+    <div class="ld dlw" data-d=".5"><div class="dial"></div></div>
+    <div class="ov">
+      <div class="ord o-f" data-k="0"><div class="fig">$490.00</div></div>
+      <div class="ord o-s" data-k="1"><div class="sub">a month, 40 artists, next charge Dec 12</div></div>
+      <div class="ord o-y" data-k="2"><div class="sub">$5,880.00 a year, at this rate</div></div>
+      <div class="lst"><div class="rows"></div></div>
+    </div>
+    <div class="touch"></div>
+  </div>
+
+</div>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const S = document.documentElement.dataset.s;
+  const RN = (q.get('r') || 'a').toLowerCase() === 'b' ? 'b' : 'a';
+  document.documentElement.dataset.r = RN;
+  const root = document.querySelector('.st.' + S);
+  if (!root) return;
+  const CX = 201, CY = 1050, RF = 345;
+  // the wheel: the works stand on y 418, each the same area at its own proportions, one after another along the rim of
+  // a wide drum (radius WR), GAP apart, seen TILT degrees from above; nothing turns further than FAR
+  const BASE = 418, AREA = 44000, WR = 1000, GAP = 36, TILT = -2.5, FAR = 30;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const E = {
+    io: (u) => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2),
+    in: (u) => u * u,
+    soft: (u) => 1 - (1 - u) * (1 - u),
+  };
+
+  // Weight. A move of the dial (or the list) is [start, from, to, kind].
+  //   d, a drag: the finger picks it up from rest and takes it half way (D1), then lets go; it carries on at the speed it
+  //      left the finger with and settles onto the stop over D2, as (1 - u)^n, so it never bounces.
+  //   f, a flick: the finger takes it two stops in 0.22 s and lets go; it coasts the rest the same way.
+  //   r, back to the start with no finger (none yet, after Done, when the wheel is empty).
+  // D2 is set so the speed is the same either side of letting go: n (1 - f) D1 / 2f.
+  function move([t0, a, b, k]) {
+    const d = b - a;
+    if (k === 'r') return { t0, a, b, k, t1: t0, t2: t0 + .7 };
+    const n = k === 'f' ? 2.4 : 3, D1 = k === 'f' ? .22 : (Math.abs(d) > 1 ? .6 : .5);
+    const f = k === 'f' ? Math.min(.5, 2 / Math.abs(d)) : .5, D2 = n * (1 - f) * D1 / (2 * f);
+    return { t0, a, b, k, n, D1, D2, xr: a + f * d, t1: t0 + D1, t2: t0 + D1 + D2 };
+  }
+  function at(M, t) {
+    let x = M.length ? M[0].a : 0;
+    for (const m of M) {
+      if (t < m.t0) break;
+      if (t >= m.t2) { x = m.b; continue; }
+      if (m.k === 'r') return m.a + (m.b - m.a) * E.io((t - m.t0) / (m.t2 - m.t0));
+      if (t < m.t1) return m.a + (m.xr - m.a) * E.in((t - m.t0) / m.D1);
+      return m.b - (m.b - m.xr) * Math.pow(1 - (t - m.t1) / m.D2, m.n);
+    }
+    return x;
+  }
+
+  // each state: its loop (T), the dial's degrees per artist, artists, the moves, when each artist's words show, the
+  // total and the list (open, close), the rows, and the finger's taps
+  const CFG = {
+    some: { T: 19.5, sp: 10, n: 4, tap: 1.9, tot: [13.5, 16.6],
+      mv: [[3.4, 0, 1, 'd'], [6.2, 1, 2, 'd'], [11.3, 2, 0, 'd']],
+      tx: { 0: [[.24, 3.45], [12.4, 99]], 1: [[4.3, 6.25]], 2: [[7.1, 11.35]] },
+      acts: { i: 2, at: [8.0, 10.1] },
+      taps: [{ tap: 1.9, x: 201, y: 600 }, { tap: 7.9, x: 201, y: 505 }, { tap: 10.0, x: 201, y: 505 }, { tap: 13.4, x: 370, y: 95 }, { tap: 16.5, x: 370, y: 95 }],
+      rows: [
+        { i: 0, nm: 'Mason Webb', sb: 'Critique seat, $25 a month', when: 'arrived today' },
+        { i: 1, nm: 'Dana Mehta', sb: 'The floor, $10 a month' },
+        { i: 2, nm: 'Kai O.', sb: 'The floor, $10 a month' },
+        { i: 3, nm: 'Lena S.', sb: 'The floor, $10 a month' },
+      ] },
+    none: { T: 14, sp: 10, n: 8, dIn: 2.4, dOut: 9.7,
+      mv: [[4.4, 0, 1, 'd'], [6.8, 1, 2, 'd'], [9.95, 2, 0, 'r']],
+      tx: { e: [[.24, 2.35], [10.25, 99]], 0: [[2.95, 4.45]], 1: [[5.3, 6.85]], 2: [[7.7, 9.6]] },
+      taps: [{ tap: 2.2, x: 201, y: 520 }, { tap: 9.5, x: 366, y: 95 }] },
+    many: { T: 21, sp: 9, n: 40, tot: [13.9, 18.0],
+      mv: [[2.4, 0, 1, 'd'], [4.9, 1, 26, 'f'], [9.9, 26, 0, 'f']],
+      sc: [[15.4, 0, 360, 'd']],
+      tx: { 0: [[.24, 2.45], [12.9, 99]], 1: [[3.3, 4.95]], 26: [[7.8, 9.95]] },
+      taps: [{ tap: 13.8, x: 370, y: 95 }, { tap: 17.9, x: 370, y: 95 }] },
+  };
+  const C = CFG[S];
+  // the signal: which works need you, the glyph, when it pings (first the one the dial is on), and when it's answered
+  const NEED = { some: [{ i: 0, g: 'parcel', ping: 1.05, done: CFG.some.tap }], many: [{ i: 0, g: 'parcel', ping: 1.05 }, { i: 1, g: 'parcel', ping: 3.6 }] }[S] || [];
+  const MV = C.mv.map(move), SC = (C.sc || []).map(move);
+  const pAt = (t) => at(MV, t);
+
+  // many: forty works; the first two need you; five are named; the rest are examples cut from the same photos, each at
+  // its own proportions. Six are critique seats (Mason Webb's and five examples), thirty-four the floor.
+  if (S === 'many') {
+    const wrap = root.querySelector('.works'), pool = ['work-wheel', 'work-entrance', 'work-beams', 'work-cast', 'work-drawing', 'work-dana', 'work-speed', 'work-kai'];
+    const named = { 0: ['work-speed', .75], 1: ['work-dana', 1.333], 25: ['work-drawing', .7], 26: ['work-kai', 1], 27: ['work-cast', .8] };
+    const ratios = [1, .8, 1.4, .75, 1.25, .7, 1.333, 1];
+    const seats = [4, 9, 15, 22, 33];
+    // examples, every name but Mason Webb's, Dana Mehta's and Kai O.'s
+    const NAMES = ['Mason Webb', 'Dana Mehta', 'Lena S.', 'Omar H.', 'Ines V.', 'Theo M.', 'Ruth A.', 'Sami N.', 'Wren T.', 'Elif D.',
+      'Marco B.', 'Hana Y.', 'Jonah P.', 'Ada F.', 'Tomas R.', 'Noor E.', 'Felix G.', 'Yara L.', 'Cole W.', 'Mira J.',
+      'Arlo C.', 'Sofia Q.', 'Bram K.', 'Leila Z.', 'Otto V.', 'June H.', 'Kai O.', 'Rafael S.', 'Esme D.', 'Ivo N.',
+      'Talia M.', 'Kenji A.', 'Freya O.', 'Dev P.', 'Lucia T.', 'Anouk B.', 'Silas F.', 'Maya R.', 'Emil L.', 'Zora G.'];
+    C.rows = [];
+    for (let i = 0; i < C.n; i++) {
+      const c = document.createElement('div');
+      const [img, r] = named[i] || [pool[i % pool.length], ratios[(i * 3) % ratios.length]];
+      c.className = 'wk'; c.dataset.i = i; c.dataset.r = r;
+      c.style.backgroundImage = `url(../img/${img}.jpg)`;
+      if (!named[i]) { c.style.backgroundPosition = `${(i * 37) % 100}% ${(i * 53) % 100}%`; c.style.backgroundSize = '170%'; }
+      wrap.appendChild(c);
+      const row = { i, nm: NAMES[i], sb: i === 0 || seats.includes(i) ? 'Critique seat, $25 a month' : 'The floor, $10 a month' };
+      if (i === 0) Object.assign(row, { nm: 'Mason Webb', when: 'delivered today', need: 1 });
+      if (i === 1) Object.assign(row, { nm: 'Dana Mehta', when: 'delivered today', need: 1 });
+      if (i === 26) Object.assign(row, { nm: 'Kai O.' });
+      C.rows.push(row);
+    }
+  }
+  // every work at its own proportions, the same area, standing on BASE
+  root.querySelectorAll('.wk').forEach((el) => {
+    const r = +el.dataset.r || 1, w = Math.sqrt(AREA * r), h = Math.sqrt(AREA / r);
+    el.dataset.w = w;
+    Object.assign(el.style, { left: (CX - w / 2).toFixed(1) + 'px', top: (BASE - h).toFixed(1) + 'px', width: w.toFixed(1) + 'px', height: h.toFixed(1) + 'px' });
+  });
+  const works = [...root.querySelectorAll('.wk:not(.empty)')].sort((a, b) => a.dataset.i - b.dataset.i);
+  const sigs = NEED.map((n) => {
+    const el = SIG.make(n.g), tx = root.querySelector(`.tx[data-i="${n.i}"] .nmw`);
+    tx.appendChild(el); return { el, n };
+  });
+  const empty = root.querySelector('.wk.empty'), dl = root.querySelector('.dl'), done = root.querySelector('.head .act');
+  // where each work stands along the rim, in pt: one after another, GAP apart
+  const arc = []; works.forEach((c, j) => { arc[j] = j ? arc[j - 1] + (+works[j - 1].dataset.w) / 2 + GAP + (+c.dataset.w) / 2 : 0; });
+  const arcAt = (p) => { if (works.length < 2) return 0; const j = clamp(Math.floor(p), 0, works.length - 2); return arc[j] + (arc[j + 1] - arc[j]) * (p - j); };
+
+  // the list: one row each, whoever needs you first (they're first on the wheel too); the work as the thumbnail
+  const rowsEl = root.querySelector('.rows'), lst = root.querySelector('.lst');
+  const rowSigs = [];
+  if (rowsEl && C.rows) {
+    C.rows.forEach((r, k) => {
+      const w = works.find((c) => +c.dataset.i === r.i);
+      const el = document.createElement('div'); el.className = 'lr'; el.style.top = k * 72 + 'px';
+      const th = document.createElement('i'); th.className = 'th';
+      th.style.backgroundImage = w.style.backgroundImage;
+      if (w.style.backgroundPosition) th.style.backgroundPosition = w.style.backgroundPosition;
+      if (w.style.backgroundSize) th.style.backgroundSize = w.style.backgroundSize;
+      el.appendChild(th);
+      const nd = NEED.find((n) => n.i === r.i);
+      const nm = document.createElement('span');
+      nm.className = 'nm'; nm.textContent = r.nm;
+      el.appendChild(nm);
+      if (r.need && nd) { const sg = SIG.make(nd.g); el.appendChild(sg); rowSigs.push([sg, nm]); }
+      const sb = document.createElement('span'); sb.className = 'sb';
+      sb.textContent = r.sb + (r.when ? ', ' : '');
+      if (r.when) { const wn = document.createElement('span'); wn.textContent = r.when; if (r.need) wn.className = 'w'; sb.appendChild(wn); }
+      el.appendChild(sb);
+      rowsEl.appendChild(el);
+    });
+  }
+
+  const placeRowSigs = () => rowSigs.forEach(([sg, nm]) => { sg.style.left = (68 + nm.offsetWidth + 8) + 'px'; });
+  placeRowSigs(); document.fonts && document.fonts.ready.then(placeRowSigs);
+
+  // the dial: a solid disc; one ring of indents, two to each artist, turning with it; where you are on its face
+  const dial = root.querySelector('.dial');
+  dial.appendChild(Object.assign(document.createElement('i'), { className: 'rim' }));
+  const grip = Object.assign(document.createElement('i'), { className: 'grip' }); dial.appendChild(grip);
+  const IS = C.sp / 2;
+  for (let k = 0; k * IS < 360 - 1e-6; k++) {
+    const g = document.createElement('i'); g.className = 'ind';
+    g.style.transform = `rotate(${(k * IS).toFixed(2)}deg) translateY(-349px)`;
+    grip.appendChild(g);
+  }
+
+  const lds = [...root.querySelectorAll('.ld')], txs = [...root.querySelectorAll('.tx')];
+  const acts = [...root.querySelectorAll('.acts span')];
+  const aG = root.querySelector('.aG'), aO = root.querySelector('.aO');
+  const pie = root.querySelector('.tot .pie'), xx = root.querySelector('.tot .xx'), ovs = [...root.querySelectorAll('.ov .ord')];
+  const touch = root.querySelector('.touch');
+
+  // arriving: laid down, out of focus to sharp; everything leaves together at 90 %
+  function land(t, d) {
+    const u = E.soft(clamp((t - d) / (.045 * C.T)));
+    return [Math.min(clamp((t - d) / (.03 * C.T)), 1 - clamp((t - .9 * C.T) / (.04 * C.T))), 1 - u];
+  }
+  // a line comes in after the one before it, rising 3 px, and fades out where it is
+  function line(t, a, b, k) {
+    const u = E.soft(clamp((t - a - k * .07) / .33));
+    return [Math.min(u, 1 - clamp((t - b) / .2)), 3 * (1 - u)];
+  }
+  const xy = (deg, r) => [CX + r * Math.sin(deg * Math.PI / 180), CY - r * Math.cos(deg * Math.PI / 180)];
+
+  function render(t) {
+    // the total and the list: the screen behind goes out of focus and away first, so nothing shows through the rows,
+    // then they come in; closing, they leave first, then the screen comes back
+    const [oa, ob] = C.tot || [-9, -9];
+    const qv = C.tot ? E.soft(clamp((t - oa) / .3)) * (1 - E.soft(clamp((t - ob - .2) / .3))) : 0;
+    lds.forEach((el) => {
+      const [o, k] = land(t, +el.dataset.d || 0);
+      const ln = el.classList.contains('lnw');
+      el.style.opacity = (o * (1 - qv)).toFixed(3);
+      let tf = '', bl = ln ? 0 : 5 * qv;
+      if (el.classList.contains('wh')) { if (k > .001) tf = `scale(${(1 + .04 * k).toFixed(4)})`; bl = Math.max(bl, 8 * k); }
+      else if (el.classList.contains('dlw')) bl = Math.max(bl, 8 * k);
+      else if (k > .003) tf = `translateY(${(3 * k).toFixed(2)}px)`;
+      el.style.transform = tf;
+      el.style.filter = bl > .02 ? `blur(${bl.toFixed(2)}px)` : '';
+    });
+    if (C.tot) {
+      ovs.forEach((o) => {
+        const [oo, yy] = line(t, oa + .3, ob, +o.dataset.k);
+        o.style.opacity = oo.toFixed(3); o.style.transform = yy > .01 ? `translateY(${yy.toFixed(2)}px)` : '';
+      });
+      // the list comes in as one piece, after the lines
+      const lu = E.soft(clamp((t - oa - .3 - .21) / .33));
+      lst.style.opacity = Math.min(lu, 1 - clamp((t - ob) / .2)).toFixed(3);
+      lst.style.transform = lu < 1 ? `translateY(${(3 * (1 - lu)).toFixed(2)}px)` : '';
+      const s = SC.length ? at(SC, t) : 0;
+      rowsEl.style.transform = s > .01 ? `translateY(${(-s).toFixed(2)}px)` : '';
+      lst.style.setProperty('--mt', Math.min(28, s).toFixed(1) + 'px');
+      const sw = clamp((t - oa) / .25) * (1 - clamp((t - ob - .2) / .25));
+      const head = land(t, 0)[0];
+      pie.style.opacity = ((1 - sw) * head).toFixed(3); xx.style.opacity = (sw * head).toFixed(3);
+    }
+    // the signal: no ping (Noah, Dec 7: "No pulse. That's annoying."); answered, it fades out where it is
+    sigs.forEach(({ el, n }) => {
+      el.style.opacity = n.done != null ? (1 - clamp((t - n.done - .1) / .35)).toFixed(3) : '';
+    });
+
+    const p = pAt(t);
+    // none yet: how far Discover has filled the wheel (1 in every other state)
+    const dv = C.dIn == null ? 1 : clamp((t - C.dIn - .3) / .4) * (1 - clamp((t - C.dOut) / .35));
+    if (empty) {
+      const eo = 1 - clamp((t - C.dIn) / .3) + clamp((t - C.dOut - .35) / .4);
+      empty.style.opacity = clamp(eo).toFixed(3);
+    }
+    if (dl) { dl.style.opacity = dv.toFixed(3); }
+    if (done) { done.style.opacity = dv.toFixed(3); done.style.transform = done.style.opacity < 1 ? `translateY(${(3 * (1 - dv)).toFixed(2)}px)` : ''; }
+
+    // A: the wheel. Each work goes round the wide drum as the dial turns, turning a little away and a little darker.
+    // B: one work, whoever the dial is on, changing in place.
+    const S0 = arcAt(p);
+    works.forEach((c, j) => {
+      const d = c.dataset.i - p;
+      // Discover lays the works onto the wheel one after another (none yet)
+      const lay = C.dIn == null ? 1 : clamp((t - C.dIn - .3 - j * .05) / .4) * (1 - clamp((t - C.dOut - (works.length - 1 - j) * .03) / .3));
+      if (RN === 'b') {
+        const o = clamp(.5 + (.5 - Math.abs(d)) / .16);
+        c.style.display = o > 0 ? '' : 'none'; c.style.opacity = (o * lay).toFixed(3); c.style.transform = 'none'; c.style.filter = ''; return;
+      }
+      const phi = (arc[j] - S0) / WR * 180 / Math.PI, a = Math.abs(phi);
+      if (a > FAR) { c.style.display = 'none'; return; }
+      c.style.display = '';
+      c.style.opacity = (clamp((FAR - a) / 6) * lay).toFixed(3);
+      c.style.transform = `rotateX(${TILT}deg) translateZ(${-WR}px) rotateY(${phi.toFixed(3)}deg) translateZ(${WR}px) rotateX(${-TILT}deg)`;
+      const br = 1 - .45 * Math.pow(clamp(a / 20), .9);
+      c.style.filter = br < .995 ? `brightness(${br.toFixed(3)})` : '';
+    });
+    if (empty) empty.style.transform = RN === 'b' ? 'none' : `rotateX(${TILT}deg) translateZ(${-WR}px) rotateY(0deg) translateZ(${WR}px) rotateX(${-TILT}deg)`;
+
+    // the dial: the indents turn with it; no numbering on its face (Noah, Dec 7: "no numbering needed in my opinion")
+    grip.style.transform = `rotate(${(-p * C.sp).toFixed(3)}deg)`;
+
+    // words
+    txs.forEach((tx) => {
+      const i = +tx.dataset.i, iv = C.tx[tx.dataset.i] || [];
+      tx.querySelectorAll('.ord').forEach((o) => {
+        const k = +o.dataset.k; let op = 0, y = 3;
+        iv.forEach(([a, b]) => { const [oo, yy] = line(t, a, b, k); if (oo > op) { op = oo; y = yy; } });
+        if (C.acts && i === C.acts.i && k === 2) { const [a, b] = C.acts.at; op *= 1 - clamp((t - a) / .15) * (1 - clamp((t - b - .15) / .3)); }
+        o.style.opacity = op; o.style.transform = y > .01 ? `translateY(${y}px)` : '';
+      });
+    });
+    if (C.acts) {
+      const [a, b] = C.acts.at;
+      acts.forEach((s, j) => { const u = E.soft(clamp((t - a - .05 - j * .06) / .3)); s.style.opacity = Math.min(u, 1 - clamp((t - b) / .2)); s.style.transform = `translateY(${3 * (1 - u)}px)`; });
+      const r = 45 + 180 * E.io(clamp((t - a) / .25)) - 180 * E.io(clamp((t - b) / .25));
+      txs.filter((x) => +x.dataset.i === C.acts.i).forEach((x) => { x.querySelector('.chev').style.transform = `translateY(${-2 + 3 * (r - 45) / 180}px) rotate(${r}deg)`; });
+    }
+    if (aG) {
+      const press = C.tap != null && t > C.tap && t < C.tap + .2 ? .96 : 1;
+      aG.style.opacity = C.tap != null ? 1 - clamp((t - C.tap - .1) / .2) : 1;
+      aG.style.transform = `translateX(-50%) scale(${press})`;
+      if (aO) aO.style.opacity = clamp((t - C.tap - .35) / .25);
+    }
+
+    // the finger: taps; on the dial's rim, it holds the dial only until it lets go; on the list, the same
+    let f = null;
+    for (const ev of C.taps) {
+      const t0 = ev.tap; if (t < t0 - .35 || t > t0 + .45) continue;
+      const o = Math.min(clamp((t - t0 + .35) / .2), 1 - clamp((t - t0 - .25) / .2));
+      const s = t < t0 ? .6 + .4 * clamp((t - t0 + .35) / .2) : (t < t0 + .1 ? .86 : 1);
+      f = { x: ev.x, y: ev.y, o, s }; break;
+    }
+    if (!f) for (const m of MV) {
+      if (m.k === 'r' || t < m.t0 - .3 || t > m.t1 + .25) continue;
+      const pc = pAt(clamp(t, m.t0, m.t1)), phi = (m.xr - m.a) * C.sp / 2 - (pc - m.a) * C.sp;
+      const [x, y] = xy(phi, RF);
+      f = { x, y, o: Math.min(clamp((t - m.t0 + .3) / .2), 1 - clamp((t - m.t1) / .2)), s: .9 }; break;
+    }
+    if (!f) for (const m of SC) {
+      if (t < m.t0 - .3 || t > m.t1 + .25) continue;
+      const sc = at(SC, clamp(t, m.t0, m.t1));
+      f = { x: 236, y: 620 - (sc - m.a), o: Math.min(clamp((t - m.t0 + .3) / .2), 1 - clamp((t - m.t1) / .2)), s: .9 }; break;
+    }
+    if (f) { touch.style.left = f.x + 'px'; touch.style.top = f.y + 'px'; touch.style.opacity = f.o; touch.style.transform = `scale(${f.s})`; }
+    else touch.style.opacity = 0;
+  }
+
+  const IN = q.get('in') === 'nav';
+  document.documentElement.classList.toggle('in', IN);
+  // where Backing lives: in the Wallet (the dot v10 A) or the Studio (B)
+  const BKH = q.get('bk') === 'studio' ? 'studio' : 'wallet';
+  const leave = (k) => {
+    try { if (IN && parent.DOT) { parent.DOT.go(k); return; } } catch (e) {}
+    location.href = 'dot-10.html?bk=' + BKH + '&p=' + k;
+  };
+  root.querySelectorAll('.head').forEach((h) => {
+    const tn = [...h.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim() === 'Backing');
+    if (!tn) return;
+    if (BKH === 'wallet') {
+      const sw = document.createElement('span');
+      sw.className = 'sw';
+      sw.innerHTML = '<a data-to="wallet" role="button">Wallet</a><a class="on">Backing</a>';
+      h.replaceChild(sw, tn);
+    } else {
+      const b = document.createElement('span');
+      b.className = 'bk'; b.dataset.to = 'studio'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'Studio');
+      h.insertBefore(b, h.firstChild);
+    }
+  });
+  root.querySelectorAll('.head [data-to]').forEach((el) => el.addEventListener('click', () => leave(el.dataset.to)));
+  if (!IN) { const nav = NAV.mount({ here: BKH, bk: BKH }); nav.deep = true; }
+  let start = performance.now();
+  window.BK = { render: (s) => render(((s % C.T) + C.T) % C.T), T: C.T, p: pAt, r: RN, moves: MV, restart() { start = performance.now(); render(0); } };
+  const fix = q.get('t');
+  if (fix !== null) { render(parseFloat(fix) % C.T); return; }
+  render(0);
+  const tick = (now) => { render(((now - start) / 1000) % C.T); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body></html>

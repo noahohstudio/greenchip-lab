@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=402, initial-scale=1, user-scalable=no">
+<title>The dot, v10: four places, and it follows the finger</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="nav-10.css">
+<script src="nav-10.js"></script>
+<style>
+  /* The dot, v10, from Noah's notes on v9, Dec 7, on the desk:
+       On the dot: "Well, it should move with your finger to where it's going." The dot follows the finger now. Hold it
+         and slide, and it goes with you, one to one, as far as the icons; it passes in under the place you point to,
+         which turns green, so the two meet. Let go and it settles onto the place, and the place opens from that spot,
+         not from the dot's home. Flick, and it flies with the flick onto the place. Once you're there it fades out
+         where it is and back in at home: it never slides back across the screen. Let go with nothing chosen and it
+         springs back. A tap still opens the circle and leaves the dot at home (no finger is on it then).
+       On the circle: "Why are there 5 sections now? I thought there were 4. Let's simplify if possible." Four again, as
+         in v8: the Wall, Dialog, the Studio and the Wallet, 45 degrees apart, 80 pt out. Backing comes off the circle
+         and lives inside a place. Where is Noah's call, so two renditions (?bk=):
+           A, wallet (the default): Backing lives in the Wallet, with the money. The Wallet's header reads "Wallet
+             Backing", the one you're on in white, the other in grey: a tap switches, in place, a fade. On Backing the
+             dot marks the Wallet as where you are, and tapping the Wallet takes you back to the cards.
+           B, studio: Backing lives in the Studio, as a line under your name, "Backing, 4 artists". It opens in place
+             with a back arrow to the Studio. On Backing the dot marks the Studio.
+     The Wallet is the cards v13 and Backing is the newest Backing (some; Backing v13 from Dec 7), the live pages, each
+     starting over when you arrive.
+     The Wall, Dialog and the Studio are still v8's stand-ins.
+       ?bk=wallet|studio   A or B
+       ?p=wall|room|studio|wallet|backing   opens on that place
+       ?demo=1   after 3 s with no touch, a ghost finger goes round: in A, tap to the Wallet, Backing in its header, hold
+                 and slide to the Studio, flick to the Wall; in B, tap to the Studio, its Backing line, hold and slide
+                 to the Wallet, flick to the Wall. Any touch stops it.
+     v9 and earlier: see dot-9.html. */
+  .screen { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  .clock { z-index: 6; }
+
+  .pg { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
+  .pg.on { opacity: 1; pointer-events: auto; }
+  .pg iframe { position: absolute; left: 0; top: 0; width: 402px; height: 874px; border: 0; display: block; background: #000; }
+  .art { left: 20px; width: 362px; height: 240px; }
+  .tile { width: 177px; height: 177px; }
+  .rule { position: absolute; left: 20px; right: 20px; height: 1px; background: var(--line); }
+  .rw .bar { position: absolute; }
+  .rw.note { height: 74px; }
+  .head { z-index: 3; }
+  .head .ttl { position: absolute; left: 0; right: 0; top: 0; text-align: center; opacity: 0; }
+  .head .ttl.on { opacity: 1; }
+  /* B: Backing, as a line under your name in the Studio */
+  .bkr { position: absolute; left: 20px; right: 20px; top: 160px; height: 28px; display: flex; align-items: center; gap: 8px; cursor: pointer; font: 400 16px/1.3 var(--font); }
+  .bkr .n { color: var(--mute); font-size: 13px; }
+  .bkr .chev { position: absolute; right: 4px; top: 10px; width: 7px; height: 7px; border-right: 1.25px solid var(--wh); border-bottom: 1.25px solid var(--wh); transform: rotate(-45deg); }
+  html:not(.b) .bkr, html.b .bio { display: none; }
+  /* going to a place: it opens out of the spot the dot went to */
+  @property --rv { syntax: '<length>'; inherits: false; initial-value: 1100px; }
+  .pg.rev { z-index: 2; -webkit-mask-image: radial-gradient(circle at var(--ox, 201px) var(--oy, 818px), #000 var(--rv), transparent calc(var(--rv) + 140px));
+    mask-image: radial-gradient(circle at var(--ox, 201px) var(--oy, 818px), #000 var(--rv), transparent calc(var(--rv) + 140px)); }
+  .touch { z-index: 700; opacity: 0; transform: scale(.7); transition: opacity .2s var(--ease), transform .2s var(--ease); }
+  .touch.on { opacity: 1; transform: none; }
+  .touch.on.pr { transform: scale(.86); }
+  .screen .fade { display: none; }
+</style></head>
+<body><div class="screen">
+  <div class="clock">19:19</div>
+
+  <section class="pg" data-p="wall">
+    <div class="wk ab art" style="top:124px; background-image:url(../img/work-beams.jpg)"></div>
+    <div class="ab t2" style="left:20px; top:374px">Mason Webb</div>
+    <div class="ab bar" style="left:20px; top:398px; width:210px"></div>
+    <div class="wk ab art" style="top:430px; background-image:url(../img/work-dana.jpg)"></div>
+    <div class="ab t2" style="left:20px; top:680px">Dana Mehta</div>
+    <div class="ab bar" style="left:20px; top:704px; width:170px"></div>
+    <div class="wk ab art" style="top:736px; background-image:url(../img/work-kai.jpg)"></div>
+  </section>
+  <section class="pg" data-p="room">
+    <div class="wk ab art" style="top:124px; background-image:url(../img/work-speed.jpg)"></div>
+    <div class="ab t2" style="left:20px; top:374px">Mason Webb</div>
+    <div class="ab bar" style="left:20px; top:398px; width:150px"></div>
+    <div class="rule" style="top:422px"></div>
+    <div class="rw note" style="top:422px"><span class="nm">Priya K.</span><i class="bar" style="left:0; top:38px; width:300px"></i><i class="bar" style="left:0; top:54px; width:210px"></i></div>
+    <div class="rw note" style="top:496px"><span class="nm">Jordan R.</span><i class="bar" style="left:0; top:38px; width:260px"></i><i class="bar" style="left:0; top:54px; width:120px"></i></div>
+    <div class="rw note" style="top:570px"><span class="nm">Dana Mehta</span><i class="bar" style="left:0; top:38px; width:280px"></i><i class="bar" style="left:0; top:54px; width:180px"></i></div>
+    <div class="rw note" style="top:644px"><span class="nm">Kai O.</span><i class="bar" style="left:0; top:38px; width:240px"></i><i class="bar" style="left:0; top:54px; width:150px"></i></div>
+  </section>
+  <section class="pg" data-p="studio">
+    <div class="ab hl" style="left:20px; top:124px">Mason Webb</div>
+    <div class="ab bar bio" style="left:20px; top:166px; width:180px"></div>
+    <div class="bkr" role="button"><span>Backing</span><span class="n">4 artists</span><i class="chev"></i></div>
+    <div class="wk tile" style="left:20px; top:194px; background-image:url(../img/work-beams.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:194px; background-image:url(../img/work-speed.jpg)"></div>
+    <div class="wk tile" style="left:20px; top:379px; background-image:url(../img/work-cast.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:379px; background-image:url(../img/work-wheel.jpg)"></div>
+    <div class="wk tile" style="left:20px; top:564px; background-image:url(../img/work-entrance.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:564px; background-image:url(../img/work-drawing.jpg)"></div>
+    <div class="wk tile" style="left:20px; top:749px; background-image:url(../img/work-dana.jpg)"></div>
+    <div class="wk tile" style="left:205px; top:749px; background-image:url(../img/work-kai.jpg)"></div>
+  </section>
+
+  <section class="pg live" data-p="backing"><iframe title="Backing" data-src="backing-13.html?s=some&amp;in=nav"></iframe></section>
+  <section class="pg live" data-p="wallet"><iframe title="Wallet" data-src="cards-13.html?in=nav"></iframe></section>
+
+  <div class="head">
+    <span class="ttl" data-p="wall">Wall</span><span class="ttl" data-p="room">Dialog</span><span class="ttl" data-p="studio">Studio</span>
+  </div>
+  <div class="touch"></div>
+</div>
+<script>
+(() => {
+  const q = new URLSearchParams(location.search);
+  const DEMO = q.get('demo') === '1';
+  const BK = q.get('bk') === 'studio' ? 'studio' : 'wallet';     // where Backing lives: A, the Wallet; B, the Studio
+  document.documentElement.classList.toggle('b', BK === 'studio');
+  const EASE = 'cubic-bezier(.2, 0, 0, 1)';
+  const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const screen = document.querySelector('.screen');
+  const ghost = document.querySelector('.touch');
+  const pages = {}, titles = {};
+  document.querySelectorAll('.pg').forEach((el) => { pages[el.dataset.p] = el; });
+  document.querySelectorAll('.head .ttl').forEach((el) => { titles[el.dataset.p] = el; });
+  // the newest screens, live: loaded once, told where Backing lives, started over each time you arrive
+  document.querySelectorAll('.pg iframe').forEach((f) => { f.src = f.dataset.src + '&bk=' + BK; });
+  const restart = (k) => {
+    const w = pages[k].querySelector('iframe')?.contentWindow;
+    try { if (k === 'wallet' && w.CARDS) w.CARDS.reset(); if (k === 'backing' && w.BK) w.BK.restart(); } catch (e) {}
+  };
+  document.querySelector('.bkr').addEventListener('click', () => { lastReal = now(); stopDemo(); go('backing'); });
+
+  let here = null;
+  const nav = NAV.mount({ here: 'wall', screen, bk: BK, go, onTouch: () => { lastReal = now(); stopDemo(); } });
+
+  // Going to a place from the dot (at is the spot the dot went to): the place opens out of that spot, its parts settle
+  // in top to bottom, the old one goes soft under it; a live screen settles in as one piece. Going from inside a place
+  // (the Wallet's header, the Studio's Backing line, Backing's way back): no spot, so it changes where it is, a fade.
+  function go(k, at) {
+    if (!pages[k] || k === here) return;
+    const prev = here && pages[here], next = pages[k], pt0 = here && titles[here], nt = titles[k], parts = [...next.children];
+    [prev, next, pt0, nt, ...parts].forEach((el) => el && el.getAnimations().forEach((a) => a.cancel()));
+    next.classList.remove('rev');
+    if (prev) prev.classList.remove('on');
+    if (pt0) pt0.classList.remove('on');
+    next.classList.add('on'); if (nt) nt.classList.add('on');
+    here = k; nav.here = k === 'backing' ? BK : k; nav.deep = k === 'backing';
+    restart(k);
+    if (STILL) {
+      if (prev) prev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: 'linear' });
+      next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'linear', fill: 'backwards' });
+      return;
+    }
+    if (pt0) pt0.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(3px)' }], { duration: 160, easing: 'linear' });
+    if (nt) nt.animate([{ opacity: 0, filter: 'blur(4px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 340, delay: 140, easing: EASE, fill: 'backwards' });
+    if (!at) {
+      if (prev) prev.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(4px)' }], { duration: 260, easing: 'linear' });
+      next.animate([{ opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)' }], { duration: 420, delay: 90, easing: EASE, fill: 'backwards' });
+      return;
+    }
+    if (prev) prev.animate([{ opacity: 1, filter: 'blur(0px)' }, { opacity: 0, filter: 'blur(6px)' }], { duration: 380, easing: 'linear' });
+    next.style.setProperty('--ox', at[0].toFixed(1) + 'px'); next.style.setProperty('--oy', at[1].toFixed(1) + 'px');
+    next.classList.add('rev');
+    next.animate([{ '--rv': '0px' }, { '--rv': '1000px' }], { duration: 640, easing: 'cubic-bezier(.3, 0, .1, 1)' })
+      .finished.then(() => next.classList.remove('rev'), () => {});
+    parts.sort((a, b) => a.offsetTop - b.offsetTop || a.offsetLeft - b.offsetLeft).forEach((el, i) => {
+      el.animate([{ opacity: 0, filter: 'blur(8px)', transform: 'scale(1.03)' }, { opacity: 1, filter: 'blur(0px)', transform: 'none' }],
+        { duration: 540, delay: 70 + Math.min(i, 9) * 38, easing: EASE, fill: 'backwards' });
+    });
+  }
+
+  // The demo: a ghost finger, making the same calls a real finger does.
+  const now = () => performance.now();
+  let lastReal = now(), demoOn = false, run = 0;
+  addEventListener('pointerdown', () => { lastReal = now(); stopDemo(); }, true);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const tick = (fn) => { let done = false; const once = () => { if (!done) { done = true; fn(); } }; requestAnimationFrame(once); setTimeout(once, 20); };
+  const easeInOut = (t) => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+  const place = (x, y) => { ghost.style.left = x + 'px'; ghost.style.top = y + 'px'; };
+  // where a word inside a place sits, in the screen's own 402 x 874
+  const spot = (k) => {
+    try {
+      if (k === 'wallet') {
+        const d = pages.wallet.querySelector('iframe').contentDocument, el = d.querySelector('.head .sw [data-to]');
+        const r = el.getBoundingClientRect(), sr = d.querySelector('.screen').getBoundingClientRect(), s = sr.width / 402 || 1;
+        return [(r.left + r.width / 2 - sr.left) / s, (r.top + r.height / 2 - sr.top) / s];
+      }
+      const r = document.querySelector('.bkr span').getBoundingClientRect(), sr = screen.getBoundingClientRect(), s = sr.width / 402 || 1;
+      return [(r.left + r.width / 2 - sr.left) / s, (r.top + r.height / 2 - sr.top) / s];
+    } catch (e) { return k === 'wallet' ? [244, 95] : [52, 174]; }
+  };
+  function stopDemo() { if (!demoOn) return; demoOn = false; run++; ghost.classList.remove('on', 'pr'); nav.cancel(); }
+  function startDemo() { demoOn = true; loop(++run); }
+  async function loop(id) {
+    const alive = () => demoOn && id === run;
+    const wait = async (ms) => { await sleep(ms); return alive(); };
+    const glide = (x0, y0, x1, y1, ms, ease, drag) => new Promise((res) => {
+      const t0 = now();
+      const step = () => {
+        if (!alive()) return res(false);
+        const t = Math.min(1, Math.max(0, (now() - t0) / ms)), e = ease(t), x = x0 + (x1 - x0) * e, y = y0 + (y1 - y0) * e;
+        place(x, y); if (drag) nav.move(x, y);
+        if (t < 1) tick(step); else res(true);
+      };
+      tick(step);
+    });
+    const CX = nav.CX, CY = nav.CY;
+    let gx = CX, gy = CY;
+    const to = async (x, y, ms) => { const ok = await glide(gx, gy, x, y, ms, easeInOut, false); gx = x; gy = y; return ok; };
+    const press = async () => { place(gx, gy); ghost.classList.add('on'); if (!await wait(240)) return false; ghost.classList.add('pr'); return true; };
+    const release = async () => { ghost.classList.remove('pr'); if (!await wait(180)) return false; ghost.classList.remove('on'); return true; };
+    const tapDot = async () => { gx = CX; gy = CY; if (!alive() || !await press()) return false; nav.down(CX, CY, false); if (!await wait(90)) return false; nav.up(CX, CY); ghost.classList.remove('pr'); return true; };
+    const tapIcon = async (k) => {
+      const [x, y] = nav.at(k);
+      if (!await to(x, y, 520)) return false;
+      nav.choose(k, false);
+      if (!await wait(260)) return false;
+      ghost.classList.add('pr');
+      if (!await wait(90)) return false;
+      nav.tapPlace(k, false);
+      return release();
+    };
+    // a word inside a place: the Wallet's "Backing", or the Studio's Backing line
+    const tapIn = async (k) => {
+      const [x, y] = spot(k);
+      if (!await to(x, y, 700)) return false;
+      if (!await wait(160)) return false;
+      ghost.classList.add('pr');
+      if (!await wait(110)) return false;
+      go('backing');
+      return release();
+    };
+    // hold, then slide: the dot comes along to the place
+    const hold = async (k) => {
+      const [x, y] = nav.at(k);
+      if (!await to(CX, CY, 600)) return false;
+      if (!alive() || !await press()) return false;
+      nav.down(CX, CY, false);
+      if (!await wait(520)) return false;
+      if (!await glide(CX, CY, x, y, 700, easeInOut, true)) return false;
+      if (!await wait(420)) return false;
+      nav.up(x, y);
+      return release();
+    };
+    const flick = async (k) => {
+      if (!await to(CX, CY, 500)) return false;
+      if (!alive() || !await press()) return false;
+      nav.down(CX, CY, false);
+      const [x, y] = nav.at(k, 96);
+      if (!await glide(CX, CY, x, y, 110, easeOut, true)) return false;
+      nav.up(x, y);
+      return release();
+    };
+    const first = BK === 'studio' ? 'studio' : 'wallet', after = BK === 'studio' ? 'wallet' : 'studio';
+    while (alive()) {
+      gx = CX; gy = CY;
+      if (!await tapDot() || !await wait(900) || !await tapIcon(first) || !await wait(first === 'wallet' ? 3200 : 1600)) return;
+      if (!await tapIn(first) || !await wait(5200)) return;
+      if (!await hold(after) || !await wait(after === 'wallet' ? 3200 : 1800)) return;
+      if (!await flick('wall') || !await wait(2400)) return;
+    }
+  }
+  addEventListener('blur', () => { lastReal = now(); stopDemo(); });   // a touch inside a live screen takes the focus
+  if (DEMO) setInterval(() => { if (!demoOn && now() - lastReal > 3000) startDemo(); }, 250);
+
+  const start = q.get('p');
+  go(pages[start] ? start : 'wall', [nav.CX, nav.CY]);
+
+  // For checks
+  window.DOT = { get here() { return here; }, get open() { return nav.open; }, get sel() { return nav.sel; }, get demo() { return demoOn; },
+    still(k) { stopDemo(); nav.still(k); }, go, nav, BK };
+})();
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+/* The signal: one way, on every screen of the wallet and of Backing, to say that something needs you. From Noah's
+   notes of Dec 7 (on the desk): "I just want a more coherent system for both the cards and the backing" (in chat); on
+   the cards v10 B, "I was more so thinking that the chip would actually be on the card, not just on the corner."; on
+   Backing, many v8, "it could also be more so a ping instead of a smaller caption. I think just having the crucial
+   information being shown via icons/signals on the artist token itself it is better."; on the cards v10, "Maybe it's
+   just a solid green card that differs in vibrancy depending on how important it is, or if it awaits you."
+
+   It's a chip, the token of belief, set on the thing itself (a card, an artist's work), never on its edge or in a line
+   of words. A glyph in it says what's needed. Two strengths:
+     .sig       it waits on you: the product's green, the glyph in black.
+     .sig.know  worth knowing, nothing to do: the green at a quarter, the glyph in green.
+   Until Backing v11 it pinged once when it first showed (a green ring widening from it and fading; --pk runs 0 to 1,
+   --on 0 or 1), and never again. From Backing v11 nothing calls SIG.ping (Noah, Dec 7: "No pulse. That's annoying."). Nothing else on the screen is green, so it stays the one thing (Mason's one green per screen).
+   Glyphs (signal.js): parcel, a print to deliver or one that's arrived; out, money on its way; note, an update to
+   answer. */
+.sig { position: absolute; width: 22px; height: 22px; border-radius: 5px; display: grid; place-items: center;
+  background: var(--gr); color: #000; pointer-events: none; }
+.sig.know { background: rgba(200, 255, 138, .22); color: var(--gr); }
+.sig svg { display: block; width: 14px; height: 14px; overflow: visible; }
+.sig::after { content: ""; position: absolute; inset: 0; border-radius: 6px; box-shadow: 0 0 0 1.5px var(--gr);
+  opacity: calc(var(--on, 0) * (1 - var(--pk, 1)) * .85); transform: scale(calc(1 + .9 * var(--pk, 1))); }

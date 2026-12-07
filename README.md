@@ -2,13 +2,15 @@
 
 Concepts for Mason, by Noah: new worlds for the wallet, patronage, the dialog room and a way around the app.
 
-From Dec 6 the site holds New worlds v2 alone. Each direction loops on an iPhone 17 Pro mockup with what it does under
-it; patronage plays on three phones (some, none yet, many), and the dot's three ways are live to try. Space pauses,
-the arrow keys skip 5 s, and the timeline at the very bottom can be dragged. The icon at the top right opens the
+From Dec 7 the site holds the directions Noah picked, pushed on since: the wallet as cards, Backing (on three phones:
+some, none yet, many) and the dot, each a working prototype that plays on its own with a ghost finger and that you can
+take over; and the dialog room as it was on Dec 5, five directions that loop on one phone. In the dialog room space
+pauses, the arrow keys skip 5 s, and the timeline at the very bottom can be dragged. The icon at the top right opens the
 comments: a rail from the right, or a shelf from the bottom on a phone.
 
 Everything shown before, the flows against Mason's screens, the library of motion and the splashes, is kept at the git
-tag `full-library-dec6` and on Noah's machine, off the published site (see `.gitignore`).
+tag `full-library-dec6` and on Noah's machine, off the published site (see `.gitignore`). The Dec 5 set of New worlds
+(five ways each for the wallet and patronage, three dots) is at the tag `new-worlds-dec5`.
 
 ## Hosting
 
@@ -36,8 +38,9 @@ The password page keeps the pages out of casual view. It isn't encryption: anyon
 
 - `library.js`: what's in the library, the dates, every caption, and the notes on where a piece departs from Mason's
   guidelines and what's still open (kept here; not shown).
-- `worlds/`: New worlds (Dec 5), the sketches for the wallet, patronage, the dialog room and the dot. They're written
-  in Noah's working folder (`lab/explorations/07-worlds/s2`) and copied here by its `ship.mjs`, so change them there.
+- `worlds/`: New worlds: the cards, Backing and the dot (Dec 7), and the dialog room (Dec 5). They're written in Noah's
+  working folder (`lab/explorations/07-worlds/s2`) and copied here by its `ship.mjs`, which lists what ships, so change
+  them there.
 - `kit/`: Mason's tokens and the Inter Tight files the site and the sketches use.
 - `img/CREDITS.md`: every photo, all CC0.
 - `voice/`: voiceovers, one file per piece, when there are any.
