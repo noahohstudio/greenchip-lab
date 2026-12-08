@@ -30,7 +30,7 @@ window.LIB = {
       title: 'The wallet, as cards', line: 'Each card is where your money is, and says what it\'s for. The cards are the way in.',
       date: 'Dec 7', kind: 'set', live: true, cols: ['The pile', 'All at once'],
       beats: [
-        { name: 'The cards', cap: 'Roll the pile, tap a card to pick it up and see what\'s linked to it, swipe one aside to file it. Green means it needs you. Hold the pill to withdraw.', srcs: ['worlds/cards-13.html', 'worlds/cards-13.html?view=all'], dur: 0 }
+        { name: 'The cards', cap: 'Roll the pile, tap a card to pick it up and see what\'s linked to it, swipe one aside to file it. Green means it needs you. Hold the pill to withdraw.', srcs: ['worlds/cards-14.html', 'worlds/cards-14.html?view=all'], dur: 0 }
       ],
       open: ['Mason\'s own figures stay as he has them. The other grants, the two banks and their dates are examples.'],
       breaks: ['These phones take touches: the cards are a working prototype.']

@@ -1,10 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=402, initial-scale=1, user-scalable=no">
-<title>The cards, v13: the column fades to the foot</title>
+<title>The cards, v14: a click, in focus</title>
 <link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="signal.css"><link rel="stylesheet" href="nav-10.css"><script src="clock.js"></script><script src="signal.js"></script><script src="nav-10.js"></script>
 <style>
-  /* The cards, v13, from Noah's notes of Dec 7 (on the desk), on The cards, all at once v6:
+  /* The cards, v14, from Noah, Dec 7, in chat, with a component study on X
+     (https://x.com/rakshaa_t/status/2129582928070144492/video/1): "Do you see this interaction? Like the slight blur? Or
+     the kind of weird effect that happens when you click on something? I kind of like it. Do you want to try emulating
+     that? Not as intense, but definitely something similar. On the cards when they're clicked."
+     In the study a tap goes like this: what you touch presses into a soft pill; a panel grows out of it and blurs what's
+     under it; then what's on the panel comes in top to bottom, out of focus to sharp. Closing runs it back: the contents
+     blur away first, the panel goes, and the value comes into focus where it sits. Here, softer:
+       the press: a card, or a row of the column, sinks 1.5 percent under the finger and lifts a shade; the lift that
+         follows lets it go;
+       the pile steps back out of focus as the card comes up, soft first (up to 6 px), then gone; put back, it comes in
+         soft and sharpens last;
+       the sheet's lines come in top to bottom from a 5 px blur to sharp, 70 ms apart, and blur away before it closes;
+         the card's foot line blurs out as it lifts and comes back into focus as it lands in the pile;
+       in the column, the row you open keeps its focus, the others dim (as before) and soften, 1.5 px; its lines
+         resolve as the sheet's do.
+     Departures from the study: its blur is about twice this, and its panel is frosted glass. Ours stays solid, since
+     nothing is see-through over anything else (Dec 6). With reduced motion there's no blur.
+     Kept from v13: everything else.
+
+     The cards, v13, from Noah's notes of Dec 7 (on the desk), on The cards, all at once v6:
        "Should be a fade underneath, but we should still be able to see some of the elements." and "All the way to the
          bottom too, we should be able to see the elements. It should just be a fade.": the column no longer stops above
          the withdraw pill. Its rows run on under the pill and the dot to the very foot of the screen, fading as they
@@ -241,12 +260,14 @@
   const bk = $('.head .bk'), ghost = $('.touch'), rlEl = $('.rl'), libEl = $('.lib'), dd = $('.dd'), flab = $('.flab'), toast = $('.toast');
   const icSt = $('.ic-st'), icGr = $('.ic-gr');
   const cards = $$('.pile .cd').map((el, i) => ({ i, el, fc: el.querySelector('.fc'), am: el.querySelector('.am'), kd: el.querySelector('.kd'), ft: el.querySelector('.ft'),
-    filed: false, slot: i, slotT: i, dx: 0, vx: 0, out: false, sg: 0 }));
-  const ctx = $$('.ctx'), tiles = $$('.tl');
+    filed: false, slot: i, slotT: i, dx: 0, vx: 0, out: false, sg: 0, pr: 0 }));
+  const ctx = $$('.ctx'), tiles = $$('.tl'), tpr = tiles.map(() => 0);
   const N = cards.length, D0 = N - 1, STEP = 110;
   const LAND = 124, FRONT = 476, BASE = 96, PACK = 6, SH0 = 884, OVT = .3;
   const ROW = 70, TH = 64, LTOP = 124, LFOOT = 704, FGAP = 40;
   const KEEP = new Set([0, 1]);                          // Available and Held hold back; everything else can be filed
+  // the click, softer than the study's: the pile's blur as it steps back, a line's as it comes and goes, the column's
+  const FOCUS = STILL ? 0 : 6, SOFT = STILL ? 0 : 5, DIMB = STILL ? 0 : 1.5;
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const outQ = (u) => 1 - Math.pow(1 - u, 4);
@@ -276,6 +297,7 @@
   let filedOrder = [], toastT = 0;
   let cclose = 0, lclose = 0;                             // a shelf empties before it closes
   let ptr = null;
+  let press = null;                                      // what the finger presses, until it moves or lets go
 
   const live = () => cards.filter((c) => !c.filed);
   const Dl = () => live().length - 1;
@@ -284,8 +306,8 @@
   function reset() {
     s = target = 0; oc = null; u = 0; tw = null; pend = null; h = 0; holding = false; wdT = 0; out0 = 0;
     rl0 = 0; rlDone = false; view = 'pile'; vT0 = 0; libOpen = libNext = null; lu = 0; ltw = null; ly = 0;
-    filedOrder = []; toastT = 0; cclose = lclose = 0;
-    cards.forEach((c) => { c.filed = false; c.out = false; c.dx = c.vx = 0; c.slot = c.slotT = c.i; c.sg = 0; if (c.el.parentNode !== pile) pile.appendChild(c.el); });
+    filedOrder = []; toastT = 0; cclose = lclose = 0; press = null;
+    cards.forEach((c) => { c.pr = 0; c.filed = false; c.out = false; c.dx = c.vx = 0; c.slot = c.slotT = c.i; c.sg = 0; if (c.el.parentNode !== pile) pile.appendChild(c.el); });
     intro0 = now();
   }
 
@@ -418,7 +440,8 @@
     {
       const L = laidAt((t - intro0) / 1000 - .1);
       let o = L.o, sc = L.s, b = L.b;
-      if (oc !== null) { const k = io(clamp(u / .5)); o *= 1 - k; sc *= 1 - .02 * k; }   // no blur: it cost frames
+      // as a card comes up the pile steps back out of focus, soft first, then gone; put back, it sharpens last
+      if (oc !== null) { const k = io(clamp(u / .5)); o *= 1 - k; sc *= 1 - .02 * k; b += FOCUS * outC(clamp(u / .3)); }
       if (view === 'lib') { const f = liftOff((t - vT0) / 1000); o *= f.o; sc *= f.s; b += f.b; }
       if (rl0 && !rlDone) { const f = io(clamp(rk / 300)); o *= 1 - f; b += 6 * f; sc *= 1 + .03 * f; }
       pg.style.opacity = o.toFixed(3);
@@ -449,6 +472,11 @@
         sc = (P.sc + (1 - P.sc) * flat) * (1 + .03 * arc);
         z = 400; tone = P.tone + (44 - P.tone) * flat; words = 1; lift = Math.max(arc, .3 * clamp(u / .2));
       }
+      // the press: the card under the finger sinks a little and lifts a shade, until the finger moves or lets go
+      const on = !!(press && press.k === 'cd' && press.i === i);
+      c.pr += ((on ? 1 : 0) - c.pr) * (1 - Math.exp(-dt / (on ? 45 : 110)));
+      // a grey card lifts a shade; a green one keeps its green (Mason's #C8FF8A) and only sinks
+      if (c.pr > .002) { sc *= 1 - .015 * c.pr; if (!SIGS[i] || c.sg < .01) tone += 3 * c.pr; }
       const rz = c.dx * .03;
       el.style.top = top.toFixed(2) + 'px';
       el.style.zIndex = z;
@@ -459,7 +487,9 @@
       // what the card is for shows only while the card in front leaves room for it: it fades as it goes under, never cut
       c.kd.style.opacity = oc === i ? 1 : clamp((seat(d - 1).top - P.top - 56) / 14).toFixed(3);
       // picked up, the shelf under it says the rest, so its foot line steps out of the way as it lifts
-      c.ft.style.opacity = oc === i ? (1 - io(clamp(u / .42))).toFixed(3) : 1;
+      const fo = oc === i ? 1 - io(clamp(u / .42)) : 1;
+      c.ft.style.opacity = fo.toFixed(3);
+      c.ft.style.filter = SOFT && fo < .998 && fo > .002 ? `blur(${(SOFT * (1 - fo)).toFixed(2)}px)` : '';
       // the signal: A colors the card, B shows its chip and pings once
       c.sg += ((needs(i, t) ? 1 : 0) - c.sg) * (1 - Math.exp(-dt / 220));
       paint(el, i, c.sg, Math.round(tone));
@@ -474,7 +504,9 @@
       const gone = cclose ? 1 - clamp((t - cclose) / 200) : tw && tw.to === 0 ? 0 : 1;
       el.querySelectorAll('.ln').forEach((ln) => {
         const a = openT + 1150 + (+ln.dataset.k || 0) * 70, w = clamp((t - a) / 260) * gone, y = 3 * (1 - outQ(clamp((t - a) / 420)));
+        const bl = SOFT * Math.max(1 - outC(clamp((t - a) / 380)), 1 - gone);   // out of focus to sharp, and back
         ln.style.opacity = w.toFixed(3); ln.style.transform = y > .01 ? `translateY(${y.toFixed(2)}px)` : '';
+        ln.style.filter = bl > .05 && w > 0 ? `blur(${bl.toFixed(2)}px)` : '';
       });
     });
     bk.style.opacity = oc !== null ? u.toFixed(3) : 0;
@@ -507,12 +539,16 @@
       const chosen = libOpen === i, dim = libOpen !== null && !chosen ? .55 * io(lu) : 0;
       el.classList.toggle('filed', cards[i].filed);
       el.style.top = (rowY(r) + below(r) + ly).toFixed(2) + 'px';
+      // pressed, it sinks a little; with another row open, it dims and softens, so the open one keeps the focus
+      const on = !!(press && press.k === 'tl' && press.i === i);
+      tpr[i] += ((on ? 1 : 0) - tpr[i]) * (1 - Math.exp(-dt / (on ? 45 : 110)));
+      const ts = T.s * (1 - .012 * tpr[i]), tb = T.b + (libOpen !== null && !chosen ? DIMB * io(lu) : 0);
       el.style.opacity = (T.o * (1 - dim)).toFixed(3);
-      el.style.transform = Math.abs(T.s - 1) > .0005 ? `scale(${T.s.toFixed(4)})` : '';
-      el.style.filter = T.b > .05 ? `blur(${T.b.toFixed(2)}px)` : '';
+      el.style.transform = Math.abs(ts - 1) > .0005 ? `scale(${ts.toFixed(4)})` : '';
+      el.style.filter = tb > .05 ? `blur(${tb.toFixed(2)}px)` : '';
       el.style.pointerEvents = libIn ? 'auto' : 'none';
       const sg = cards[i].filed ? 0 : cards[i].sg;
-      paint(el, i, sg, Math.round((cards[i].filed ? 32 : 44) + (chosen ? 6 * io(lu) : 0)));
+      paint(el, i, sg, Math.round((cards[i].filed ? 32 : 44) + (chosen ? 6 * io(lu) : 0) + (sg < .01 ? 3 * tpr[i] : 0)));
     });
     {
       const T = libIn ? laidAt((t - vT0) / 1000 - .12 - lv.length * .04) : vT0 ? liftOff((t - vT0) / 1000) : { o: 0 };
@@ -525,7 +561,9 @@
       const gone = lclose ? 1 - clamp((t - lclose) / 200) : ltw && ltw.to === 0 ? 0 : 1;
       dd.querySelectorAll('.ln').forEach((ln) => {
         const a = lopenT + 470 + (+ln.dataset.k || 0) * 70, w = clamp((t - a) / 260) * gone, y = 3 * (1 - outQ(clamp((t - a) / 420)));
+        const bl = SOFT * Math.max(1 - outC(clamp((t - a) / 380)), 1 - gone);
         ln.style.opacity = w.toFixed(3); ln.style.transform = y > .01 ? `translateY(${y.toFixed(2)}px)` : '';
+        ln.style.filter = bl > .05 && w > 0 ? `blur(${bl.toFixed(2)}px)` : '';
       });
     }
 
@@ -563,12 +601,17 @@
   };
 
   function pDown(x, y) {
+    press = null;
     if (rl0) { ptr = null; return; }
     const el = under(x, y), onPill = !wdT && el && el.closest('.pw');
     if (onPill) {
       holding = true; holdT0 = now() - h * 1200; ptr = { mode: 'hold' }; return;
     }
     ptr = { mode: 'tap', el, x0: x, y0: y, t0: now(), s0: s, ly0: ly, ys: [[now(), y]], xs: [[now(), x]] };
+    // what the finger presses: a card in the pile (or the one picked up, once it's settled), or a row of the column
+    const pc = el && el.closest('.pile .cd'), pt = el && el.closest('.tl');
+    if (view === 'pile' && pc && (oc === null || (+pc.dataset.i === oc && u >= .6))) press = { k: 'cd', i: +pc.dataset.i };
+    else if (view === 'lib' && pt) press = { k: 'tl', i: +pt.dataset.i };
   }
   function pMove(x, y) {
     if (!ptr || ptr.mode === 'hold') return;
@@ -578,6 +621,7 @@
       if (view === 'lib' && Math.abs(dy) > 8) ptr.mode = 'lscroll';
       else if (view === 'pile' && oc === null && pend === null && cd && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { ptr.mode = 'swipe'; ptr.ci = +cd.dataset.i; }
       else if (view === 'pile' && oc === null && Math.abs(dy) > 8) ptr.mode = 'roll';
+      if (ptr.mode !== 'tap') press = null;
     }
     if (ptr.mode === 'roll') {
       s = rubber(ptr.s0 + dy / STEP); pend = null;
@@ -591,6 +635,7 @@
     if (ptr.mode === 'lscroll') ly = rubberL(ptr.ly0 + dy);
   }
   function pUp(x, y) {
+    press = null;
     if (!ptr) return;
     const p = ptr; ptr = null;
     if (p.mode === 'hold') { holding = false; return; }
@@ -631,7 +676,7 @@
   });
   screen.addEventListener('pointermove', (e) => { if (e.pointerId === pid) { lastReal = now(); pMove(...local(e)); } });
   screen.addEventListener('pointerup', (e) => { if (e.pointerId === pid) { pid = null; lastReal = now(); pUp(...local(e)); } });
-  screen.addEventListener('pointercancel', (e) => { if (e.pointerId === pid) { pid = null; ptr = null; holding = false; } });
+  screen.addEventListener('pointercancel', (e) => { if (e.pointerId === pid) { pid = null; ptr = null; press = null; holding = false; } });
   addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 
   // The ghost finger: it plays the piece with the same calls, and gives way to a real hand.
@@ -644,6 +689,7 @@
     demoOn = false; run++;
     ghost.classList.remove('on', 'pr');
     if (ptr) { ptr = null; holding = false; }
+    press = null;
   }
   function startDemo() { demoOn = true; runT0 = null; loop(++run); }
 
@@ -743,7 +789,7 @@
 
   // For checks
   window.CARDS = {
-    get state() { return { s: +s.toFixed(3), oc, u: +u.toFixed(3), wd: !!wdT, view, libOpen, lu: +lu.toFixed(3), ly: +ly.toFixed(1), rl: !!rl0, filed: filedOrder.slice(), demo: demoOn }; },
+    get state() { return { press, s: +s.toFixed(3), oc, u: +u.toFixed(3), wd: !!wdT, view, libOpen, lu: +lu.toFixed(3), ly: +ly.toFixed(1), rl: !!rl0, filed: filedOrder.slice(), demo: demoOn }; },
     stop: stopDemo, play: startDemo, frame, open, close, roll(n) { target = clamp(n, 0, Dl()); }, reset() { stopDemo(); reset(); },
     withdraw() { wdT = now() - 2000; }, view: setView, lib: libTap, file(i) { file(i, 1, 2); }, putBack,
     pose(i, v) { stopDemo(); if (i === null) { if (oc !== null) pile.appendChild(cards[oc].el); oc = null; u = 0; tw = null; return; } oc = i; up.appendChild(cards[i].el); u = v; tw = null; openT = now() - 3000; },
