@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261207e';
+  const VER = '20261207f';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -248,23 +248,28 @@
     }
     show(0, true);
     // ---- a live set: the bar is one run of what plays on the phone in play (the last one touched; on a phone, the one
-    // showing). A hand on a phone turns the bar grey and holds it; a second after the hand is done, the phone plays on
-    // and the bar turns green again (Noah, Dec 7, in chat: "When he is touching them, can we make it possible that the
-    // progress bar goes gray for a bit and then resumes like a second after he's done?"). The cards and the dot start
-    // their run again from the top, since the hand has changed what's on them; Backing, a loop, carries on from where
-    // it held. A phone the hand has taken to another page goes back to its own after the same second. Each page says
+    // showing). A hand on a phone turns the bar grey and holds it, and the phone stays held for as long as they're
+    // playing with it: a touch, a click, a scroll, a key, the pointer moving over a phone already in hand, a note being
+    // typed. Two seconds after the last of it, the phone plays on and the bar turns green again (Noah, Dec 7, in chat:
+    // "When he is touching them, can we make it possible that the progress bar goes gray for a bit and then resumes like
+    // a second after he's done?"; then: "make sure that the video pauses when someone's interacting with it so that they
+    // can keep interacting and it only resumes after they're done playing with it ... 2 seconds or so after they're
+    // done"). The cards, Backing and the dot start their run again from the top, since the hand has changed what's on
+    // them. A phone the hand has taken to another page goes back to its own after the same two seconds. Each page says
     // how it plays through window.LIVE: on, p (0 to 1), hold() and play().
     if (live) {
-      const IDLE = 1000;
+      const IDLE = 2000;
       const bar = $('#time'), fill = $('#fill');
       bar.hidden = false; bar.classList.add('live'); fill.style.width = '0%';
-      const hands = phones.map(() => ({ down: new Set(), timer: 0 }));
+      const hands = phones.map(() => ({ down: new Set(), timer: 0, busy: false }));
       let fi = 0, wasOn = true, lastP = 0, raf2 = 0;
       const L = (f) => { try { return f && f._ok ? f.contentWindow.LIVE || null : null; } catch (_) { return null; } };
       const home = (f) => { try { return new URL(f.src, location.href).pathname === f.contentWindow.location.pathname; } catch (_) { return true; } };
       const resume = (i) => {
         const h = hands[i], f = frames[i][at];
         if (h.down.size || !f) return;
+        if (typing(f)) { later(i); return; }
+        h.busy = false;
         if (!home(f)) {
           f.style.opacity = 0;
           setTimeout(() => { f._ok = false; f.addEventListener('load', () => { f.style.opacity = 1; }, { once: true }); try { f.contentWindow.location.replace(f.src); } catch (_) { f.src = f.src; } }, 450);
@@ -272,17 +277,29 @@
         }
         const l = L(f); if (l) l.play();
       };
+      // a field on the phone (or a screen inside it) that still has the cursor: they're writing, so it stays held
+      const typing = (f) => { try { const d = f.contentDocument; if (!d || !d.hasFocus()) return false; const a = d.activeElement;
+        if (a && a.tagName === 'IFRAME') return typing(a); return !!(a && a.matches && a.matches('input, textarea, [contenteditable]')); } catch (_) { return false; } };
       const later = (i) => { clearTimeout(hands[i].timer); hands[i].timer = setTimeout(() => resume(i), IDLE); };
       // every pointer on the phone's page, and on the screens inside it (the dot's Wallet and Backing)
       const watch = (win, i) => {
         if (!win || win.__gcHand) return;
         try { win.__gcHand = 1; } catch (_) { return; }
         const h = hands[i];
-        win.addEventListener('pointerdown', (e) => { h.down.add(e.pointerId); fi = i; clearTimeout(h.timer); const l = L(frames[i][at]); if (l) l.hold(); }, true);
+        const hold = () => { fi = i; h.busy = true; clearTimeout(h.timer); const l = L(frames[i][at]); if (l) l.hold(); };
+        const nudge = () => { hold(); if (!h.down.size) later(i); };
+        win.addEventListener('pointerdown', (e) => { h.down.add(e.pointerId); hold(); }, true);
         const up = (e) => { if (h.down.delete(e.pointerId) && !h.down.size) later(i); };
         win.addEventListener('pointerup', up, true); win.addEventListener('pointercancel', up, true);
-        // a scroll (a trackpad, a wheel) is a hand too: it holds, and plays on a second after the last of it
-        win.addEventListener('wheel', () => { fi = i; const l = L(frames[i][at]); if (l) l.hold(); if (!h.down.size) later(i); }, { capture: true, passive: true });
+        // a scroll (a trackpad, a wheel) and a key are a hand too
+        win.addEventListener('wheel', nudge, { capture: true, passive: true });
+        win.addEventListener('keydown', nudge, true);
+        // the pointer moving over a phone already in hand keeps it held: they may be reading what they opened
+        win.addEventListener('pointermove', () => { if (h.busy && !h.down.size) later(i); }, { capture: true, passive: true });
+        // a note being written (Dialog): held for as long as the field has the cursor
+        win.addEventListener('focusin', (e) => { const t = e.target; if (t && t.matches && t.matches('input, textarea, [contenteditable]')) { h.down.add('field'); hold(); } }, true);
+        const off = () => { if (h.down.delete('field') && !h.down.size) later(i); };
+        win.addEventListener('focusout', off, true); win.addEventListener('blur', off);
         try {
           win.document.querySelectorAll('iframe').forEach((x) => { try { watch(x.contentWindow, i); } catch (_) {} });
           win.document.addEventListener('load', (e) => { if (e.target.tagName === 'IFRAME') { try { watch(e.target.contentWindow, i); } catch (_) {} } }, true);
@@ -291,7 +308,7 @@
       onLoad = (f, i) => { try { watch(f.contentWindow, i); } catch (_) {} };
       frames.forEach((fs, i) => { if (fs[at] && fs[at]._ok) onLoad(fs[at], i); });
       // a hand let go off the phone, over the page around it
-      const upTop = () => hands.forEach((h, i) => { if (h.down.size) { h.down.clear(); later(i); } });
+      const upTop = () => hands.forEach((h, i) => { if (h.down.size && !h.down.has('field')) { h.down.clear(); later(i); } });
       addEventListener('pointerup', upTop);
       const lt = () => {
         const i = small() ? sw.on : fi, l = L(frames[i] && frames[i][at]);
