@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Share, where it goes, v4</title>
+<!-- 01, the Share sheet, v4, from v3 B, search first (Noah, Dec 11, on the desk: "search is just so strong"), with
+     Noah's notes on v3 (in pull-4.js, word for word): the search at the very top, then the names, no To; the lines
+     kept; square corners; Enter Message and Send, without the work's name; More, to iOS's own sheet, at the foot.
+     ?r=a  without pictures: you need to know who they are.
+     ?r=b  with pictures: each person's picture beside their name; the build's grey initials where there's none.
+     Tap the share arrow under a post. The sheet is pull-4.js; Holding a post v4 opens it too. It plays by itself until
+     you touch it; ?demo=0 to stop that. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<link rel="stylesheet" href="share.css">
+<link rel="stylesheet" href="pull-4.css">
+</head>
+<body>
+<main class="gc-screen" id="s"></main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script src="share.js"></script>
+<script src="pull-4.js"></script>
+<script>
+const q = new URLSearchParams(location.search), R = (q.get('r') || 'a').toLowerCase(), FACES = R === 'b';
+const screen = document.getElementById('s');
+const POSTS = [GC.posts.dance, GC.posts.tarantula].map((p) => Object.assign({}, p, { href: '../00-as-is/profile.html' }));
+GC.feed(screen, POSTS, { base: '../00-as-is/' });
+const data = (post) => POSTS.find((p) => p.id === post.dataset.id);
+document.querySelectorAll('.gc-post').forEach((post) => post.querySelector('.gc-post__share').addEventListener('click', (e) => { e.stopPropagation(); PULL.open(data(post), { faces: FACES }); }));
+
+// it plays by itself until a hand takes over
+const dance = document.querySelector('.gc-post[data-id="dance"]');
+const tapEl = async (el, fn) => { if (!el) return; const c = SH.at(el); await DEMO.tap(c.x, c.y, fn || (() => el.click())); };
+const pick = (n) => PULL.el && PULL.el.querySelector(`[data-n="${n}"]`);
+const type = async (text) => {
+  const inp = PULL.el.querySelector('.pl-search input');
+  for (let i = 0; i <= text.length; i++) { inp.value = text.slice(0, i); inp.dispatchEvent(new Event('input')); await DEMO.sleep(170); }
+};
+DEMO.onstop = () => {};
+let n = 0;
+DEMO.loop(async () => {
+  PULL.close(true); SH.close(true);
+  await tapEl(dance.querySelector('.gc-post__share'), () => PULL.open(data(dance), { faces: FACES }));
+  await DEMO.sleep(1000);
+  if (n++ % 2) { // every other time, More: out of greenchip
+    await tapEl(PULL.el.querySelector('[data-out]')); await DEMO.sleep(1800); SH.close(); await DEMO.sleep(600); return;
+  }
+  await tapEl(pick('Kyle Morais')); await DEMO.sleep(600);
+  await tapEl(PULL.el.querySelector('.pl-search input'), () => {}); await type('pri'); await DEMO.sleep(700);
+  await tapEl(pick('Priya Nair')); await DEMO.sleep(700);
+  await type(''); await DEMO.sleep(900);
+  await tapEl(PULL.el.querySelector('.pl-go')); await DEMO.sleep(1600);
+}, 1200);
+</script>
+</body>
+</html>

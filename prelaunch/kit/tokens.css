@@ -1,0 +1,41 @@
+/* greenchip as it is in the TestFlight build, Dec 11 2026, for building the pre-launch changes in code.
+   Measured off Noah's screenshots (prelaunch/screens/, 1206 x 2622, 3x of 402 x 874), the same values as the kit in
+   the pre-launch Figma file (components page). There's no design system to lean on yet (Noah, Dec 11: "perhaps we
+   just try as to match it to the screens as much as possible"). Swap for Stan's values when they come. */
+:root {
+  /* colour. Clean Build's five, then what the build adds; its greys lean green */
+  --gc-off-black: #1A1A1A;   /* the ground */
+  --gc-off-white: #FBFBFB;   /* words, outlines */
+  --gc-green: #C8FF8A;       /* one thing per screen: Connected, a sent message, the unread dot */
+  --gc-error: #FF8F8F;
+  --gc-button-grey: #383838; /* Clean Build's; not seen in the screenshots */
+  --gc-text-grey: #858585;   /* secondary words, placeholders, inactive tabs and icons */
+  --gc-hairline: #8B8B8B;    /* under the tabs, above the message field */
+  --gc-divider: #333333;     /* between messages */
+  --gc-divider-form: #3E3E3E;/* between rows on Add Work */
+  --gc-field: #353535;       /* search on Messages */
+  --gc-field-dim: #2C2C2C;   /* search on Search, the Add Work fields, the date */
+  --gc-nav: rgba(72, 72, 72, .7); /* the floating bar, with a 12px blur; reads #393939 on the ground */
+  --gc-control: #3A3A3A;     /* the shuffle button */
+  --gc-send: #454745;        /* the send pill in a chat */
+  --gc-button-dim: #414241;  /* Preview */
+  --gc-button-upload: #707470; /* Upload */
+  --gc-initials: #313631;    /* a face with no photo */
+  --gc-toggle-off: #A7A7AA;
+
+  /* type. The app is set in PP Neue Montreal; without it, Helvetica Neue is the nearest here */
+  --gc-font: "PP Neue Montreal", "Neue Montreal", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --gc-track: -0.01em;
+  --gc-18: 18px; /* names on a profile, bios, tabs, Add Work, the message field. Line 1.2 */
+  --gc-16: 16px; /* the feed, chat, message rows. Line 1.3 */
+  --gc-13: 13px; /* pills, times, small print. Line 1.4 */
+
+  /* the screen */
+  --gc-w: 402px;  --gc-h: 874px;  /* iPhone 17 Pro */
+  --gc-edge: 20px;                /* the side margin everywhere */
+  --gc-nav-w: 301px; --gc-nav-h: 58px; --gc-nav-r: 8px; --gc-nav-y: 782px; /* the bar sits 34 from the foot */
+  --gc-pill-h: 25px;              /* Message, Connect; 26 for Edit Profile and the regular ones; 33 on Add Work */
+  --gc-field-h: 40px;  --gc-field-r: 20px;
+  --gc-radius: 10px;              /* Add Work's fields and the date */
+  --gc-avatar: 38px;              /* the feed; 40 in messages, 28 in the bar and the faces */
+}

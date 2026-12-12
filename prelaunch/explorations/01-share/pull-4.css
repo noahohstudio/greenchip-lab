@@ -1,0 +1,34 @@
+/* 01, Share, where it goes, v4: the pullover (pull-4.js). Square corners, the search at the very top, the lines kept,
+   no green on whoever you choose, More at the foot. */
+.pl-back { position: absolute; inset: 0; z-index: 69; background: #000; opacity: 0; transition: opacity .26s linear; }
+.pl-back.is-in { opacity: .55; }
+.pl { position: absolute; left: 0; right: 0; bottom: 0; z-index: 70; background: #232323;
+  opacity: 0; transform: translateY(6px); transition: opacity .24s linear, transform .3s cubic-bezier(.25, .8, .3, 1), height .36s cubic-bezier(.3, .7, .25, 1); }
+.pl.is-in { opacity: 1; transform: none; }
+.pl-grab { width: 36px; height: 5px; border-radius: 3px; background: #4A4A4A; margin: 8px auto 0; }
+/* what's on it fills only once it's up, and empties first when it goes or grows */
+.pl-in { position: absolute; left: var(--gc-edge); right: var(--gc-edge); top: 28px; bottom: 104px; display: flex; flex-direction: column; opacity: 0; transition: opacity .16s linear; }
+.pl.is-filled .pl-in { opacity: 1; }
+.pl.is-busy .pl-in { opacity: 0; }
+.pl-search { flex: none; }
+.pl-list { flex: 1 1 auto; min-height: 0; margin-top: 8px; border-top: 1px solid var(--gc-divider-form); overflow-y: auto; scrollbar-width: none; }
+/* the one 28 pt fade, once the list runs longer than the sheet */
+.pl.is-full .pl-list { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.pl-list::-webkit-scrollbar { display: none; }
+/* rows, set as Add Work sets its rows; chosen, the name turns white with a check */
+.pl-row { display: flex; align-items: center; gap: 12px; width: 100%; height: 52px; border-bottom: 1px solid var(--gc-divider-form); font-size: 18px; letter-spacing: -0.026em; text-align: left; color: var(--gc-text-grey); transition: color .14s linear; }
+.pl--faces .pl-row { height: 60px; }
+.pl-row > i { margin-left: auto; display: grid; place-items: center; color: var(--gc-off-white); opacity: 0; transition: opacity .14s linear; }
+.pl-row.on { color: var(--gc-off-white); }
+.pl-row.on > i { opacity: 1; }
+/* the faces: the build's grey initials where there's no picture */
+.pl-row .gc-face { opacity: .55; transition: opacity .14s linear; }
+.pl-row.on .gc-face { opacity: 1; }
+/* the foot: More, out of greenchip, always to hand; a note and Send, which wake once someone's chosen */
+.pl-foot { position: absolute; left: var(--gc-edge); right: var(--gc-edge); bottom: 40px; display: flex; gap: 10px; }
+.pl-more { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #383838; color: var(--gc-off-white); }
+.pl-send { flex: 1; min-width: 0; display: flex; gap: 10px; opacity: .35; transition: opacity .2s linear; }
+.pl.is-picked .pl-send { opacity: 1; }
+.pl-note { flex: 1; min-width: 0; }
+.pl-go { flex: none; height: 40px; padding: 0 20px; border-radius: 20px; background: #383838; color: var(--gc-text-grey); font-weight: 700; font-size: 16px; letter-spacing: -0.035em; white-space: nowrap; transition: background-color .16s linear, color .16s linear; }
+.pl.is-picked .pl-go { background: var(--gc-off-white); color: var(--gc-off-black); }

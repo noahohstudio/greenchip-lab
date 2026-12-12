@@ -8,67 +8,61 @@
    file has them.
    From Dec 7 the wallet, patronage and the dot are the directions Noah picked on Dec 6, pushed on since: the cards
    v13, Backing v14 and the dot v10, working prototypes you can touch (Noah, Dec 7, in chat: "lets push to the main
-   sharing website"). The dialog room is as it was on Dec 5. The Dec 5 set is kept at the git tag new-worlds-dec5. */
+   sharing website"). The dialog room is as it was on Dec 5. The Dec 5 set is kept at the git tag new-worlds-dec5.
+   From Dec 11 it holds the pre-launch work alone, the finals of Share inside greenchip and Save from the call with
+   Kyle and Stan (Noah, Dec 11, in chat: "Put in the showcase repo, replacing everything that we were talking about").
+   New worlds as it stood on Dec 8 (the cards v14, Backing v14, the dot v10, Dialog v2) is kept at the git tag
+   new-worlds-dec8 and on Noah's machine. The finals are copied from prelaunch/ by prelaunch/finals/ship.mjs, with
+   stand-ins for the pictures (Noah chose stand-ins for the public repo, Dec 11): every word is the app's. */
+
 window.LIB = {
   title: 'greenchip lab',
   // Where comments live once hosted: the Google Sheet's web app address (lab/hosting/comments-sheet.gs), ending in /exec.
   // Empty here means the local server's api/comments (Noah, Dec 1, chose GitHub Pages + Google Sheet).
   commentsApi: 'https://script.google.com/macros/s/AKfycbxRR41Nba_80ZUZLQdtpoiSQLo3OqdhstVCCzaSvualmTkkT1gBn3CXBRlDpO97K_p6/exec',  // deployed Dec 1 from Noah's Google account
-  lede: 'Concepts for Mason: new worlds for the wallet, patronage, Dialog and a way around. Each is a working prototype: it plays on its own, and you can take over.',
+  lede: 'Pre-launch, from the TestFlight call with Kyle and Stan on Dec 11: share inside greenchip, and save. Each is a working prototype: it plays on its own, and you can take over.',
   sections: [
-    { key: 'worlds', name: 'New worlds', items: ['nw-cards', 'nw-backing', 'nw-dialog', 'nw-dot2'] }
+    { key: 'share', name: 'Share inside greenchip', items: ['pl-hold', 'pl-send', 'pl-inbox'] },
+    { key: 'save', name: 'Save', items: ['pl-save'] }
   ],
   pieces: {
-    // ---- New worlds, Dec 5: whole new ways to see the wallet and patronage, pulled back (Noah, Dec 5: "I want to be a
-    // little bit more inferred and a little bit pulled back and restraint"), the dialog room and a way around. Each is
-    // a 'set': its directions play one after another on the phone, each loop once, with its caption under it. The
-    // sketches are copied from lab/explorations/07-worlds/s2 by its ship.mjs. Copy that isn't Mason's is drawn as bars.
-    // ---- From Dec 7: the directions Noah picked on Dec 6, pushed on since. Each is the live page itself, playing on
-    // its own with a ghost finger until someone touches it (live: true). Copied from lab/explorations/07-worlds/s2 by
-    // its ship.mjs.
-    'nw-cards': {
-      title: 'The wallet, as cards', line: 'Each card is where your money is, and says what it\'s for. The cards are the way in.',
-      date: 'Dec 7', kind: 'set', live: true, cols: ['The pile', 'All at once'],
+    // ---- Pre-launch, Dec 11: the finals Noah settled on the pre-launch desk, on the app as it is on TestFlight. Each is
+    // the live page, playing with a ghost finger until someone touches it (live: true).
+    'pl-hold': {
+      title: 'Holding a post', line: 'Hold a work for Save, Share and More, round your finger.',
+      date: 'Dec 11', kind: 'set', live: true, cols: [''],
       beats: [
-        { name: 'The cards', cap: 'Roll the pile, tap a card to pick it up and see what\'s linked to it, swipe one aside to file it. Green means it needs you. Hold the pill to withdraw.', srcs: ['worlds/cards-14.html', 'worlds/cards-14.html?view=all'], dur: 0 }
+        { name: 'Holding a post', cap: 'Hold a work: it zooms a touch inside its frame, and Save, Share and More come up round your finger. Slide to one and let go. Share opens who it goes to.', srcs: ['prelaunch/explorations/01-share/hold-4.html'], dur: 0 }
       ],
-      open: ['Mason\'s own figures stay as he has them. The other grants, the two banks and their dates are examples.'],
-      breaks: ['These phones take touches: the cards are a working prototype.']
+      open: ['Save, Share and More are example words.'],
+      breaks: ['This phone takes touches: it is a working prototype.']
     },
-    'nw-backing': {
-      title: 'Backing', line: 'Everyone you back on one dial, one artist at a time, their work on the wheel.',
-      date: 'Dec 7', kind: 'set', live: true, cols: ['Some', 'None yet', 'Many'],
+    'pl-send': {
+      title: 'Where it goes', line: 'Share pulls up your people, no pictures, and a search that reaches everyone.',
+      date: 'Dec 11', kind: 'set', live: true, cols: [''],
       beats: [
-        { name: 'Backing', cap: 'Turn the dial to go from artist to artist. A chip by a name means they need you. What you pay opens Pause, Change and End; the pie opens the total and the list, with one next charge for everyone.', srcs: ['worlds/backing-14.html?s=some', 'worlds/backing-14.html?s=none', 'worlds/backing-14.html?s=many'], dur: 0 }
+        { name: 'Where it goes', cap: 'Share pulls up your top three under a search that reaches all your connections. Choose as many as you like, add a message, send. More goes out of greenchip.', srcs: ['prelaunch/explorations/01-share/send-4.html?r=a'], dur: 0 }
       ],
-      breaks: ['These phones take touches: Backing is a working prototype.'],
-      open: ['Every name but Mason Webb, Dana Mehta and Kai O. is an example, and so is the next charge, Dec 12.']
+      open: ['Kyle Morais, Stan Wiechers and Mason Webb are as the app shows them; every name after them is an example.'],
+      breaks: ['This phone takes touches: it is a working prototype.',
+        'No profile pictures, on purpose (Noah, Dec 11: "having no profile pictures means that users really need to understand who they\'re sending it to").']
     },
-    // Dialog, from Dec 7 (Noah, Dec 7, in chat: "For the dialogue room, let's have placeholder text. And the pins, I
-    // think they should be toggleable, and you should be able to tell who's talking about what. So maybe when you click
-    // on a pin, it just fast forwards to whichever comment was made about it." ... "For now, let's remove version
-    // history. I don't think we need that, just the pins and the voice memos"). One live screen in place of Dec 5's five
-    // loops, which are at the git tag new-worlds-dec5.
-    'nw-dialog': {
-      title: 'Dialog', line: 'Pins on the work, and voice in the room. Tap a pin to go to what was said about it.',
-      date: 'Dec 7', kind: 'set', live: true, cols: [''],
+    'pl-inbox': {
+      title: 'In your inbox', line: 'A work sent to you, as it is on the feed, in your messages.',
+      date: 'Dec 11', kind: 'set', live: true, cols: ['Final', 'Edge case, long names'],
       beats: [
-        { name: 'Dialog', cap: 'Tap Pins to see who pointed at what: each pin carries the initial of whoever left it, and so does their note. Tap a pin and the room goes to what was said about it; a voice note plays from that moment. Hold the mic to speak.', srcs: ['worlds/dialog-2.html'], dur: 0 }
+        { name: 'In your inbox', cap: 'The work as it is on the feed, square, its title and the artist on one line, then the note. A long title and a long name each take a line, cut short if they still don\'t fit.', srcs: ['prelaunch/explorations/01-share/inbox.html?r=v3', 'prelaunch/explorations/01-share/inbox.html?r=v3&long=1'], dur: 0 }
       ],
-      open: ['The painting is a photo from Pexels. Every name but Mason Webb, Dana Mehta and Kai O. is an example, and so is every word in the room. The voice notes have no sound.'],
-      breaks: ['This phone takes touches: Dialog is a working prototype.',
-        'The pin you choose and its note turn green, the screen\'s one green; the dot is the noted exception.']
+      open: ['The note and the long title and name are examples.'],
+      breaks: ['These phones take touches: they are working prototypes.']
     },
-    'nw-dot2': {
-      title: 'The dot, a way around', line: 'Four places in a circle that opens out of the dot. Tap it, or hold it and slide.',
-      date: 'Dec 7', kind: 'set', live: true, cols: [''],
+    'pl-save': {
+      title: 'Save', line: 'Save a work, and its corner turns green.',
+      date: 'Dec 11', kind: 'set', live: true, cols: [''],
       beats: [
-        { name: 'Try it', cap: 'Tap the dot and the circle opens; tap a place. Or hold the dot and slide: it goes with your finger to the place, and the place opens from there. The Wallet and Backing here are the live screens.', srcs: ['worlds/dot-10.html?bk=wallet&demo=1'], dur: 0 }
+        { name: 'Save', cap: 'Tap save: the faintest press, the bookmark green for a moment, and the work\'s corner turns green. Tap again and the corner fades.', srcs: ['prelaunch/explorations/04-save/save-4.html'], dur: 0 }
       ],
-      open: ['The Wall, Dialog and the Studio are stand-ins until they have screens of their own.'],
-      breaks: ['This phone takes touches: the dot is something to try.',
-        'The dot stands in for the five-icon bottom bar (Noah, Dec 4: "Mason also wanted a re-imagined navigation, that differs from the standard 5 icon bottom bar").',
-        'The place you\'re going to turns green as well as the screen\'s own green, a noted exception to Mason\'s one green per screen.']
+      breaks: ['This phone takes touches: it is a working prototype.']
     }
   }
 };

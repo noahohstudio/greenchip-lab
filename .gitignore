@@ -26,3 +26,7 @@ kit/screen.js
 img/offer-shirt.jpg
 img/offer-studio-window.jpg
 img/offer-postcard.jpg
+
+# From Dec 11 the shared site holds the pre-launch finals alone (Noah, Dec 11, in chat: "Put in the showcase repo,
+# replacing everything that we were talking about"). New worlds as it stood on Dec 8 is at the git tag new-worlds-dec8.
+worlds/

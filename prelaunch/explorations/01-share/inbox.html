@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A work sent to you, in your inbox</title>
+<!-- 01, the other end. Noah, Dec 11, in chat: "I need to start designing what it looks like when someones post is sent
+     to you in your inbox - similar to how you can send an instagram post to someones dm's".
+     Kyle has sent Noah Mason's The Dance. ?s=list is Messages, Kyle's row first, unread; tap it for the chat (?s=chat).
+     The work in the chat, three ways:
+     ?r=a  as Instagram sends a post: the artist's face and name on top, the work, its title and the caption's first line.
+     ?r=b  the work alone, as it is on the feed, its title and the artist under it, no box.
+     ?r=c  the title card, small: the work beside its title and artist, in a bubble, like a link.
+     v2, from Noah's note on B: ?r=v2a the work square, its title and the artist on two lines set the same; ?r=v2b the
+     same on one line, with a comma. The row's thumbnail in Messages is square too.
+     v3, final, from Noah's note on v2 B (Dec 11, on the desk: "Great, but I think it could have a little bit more spacing
+     between it and the message being sent. Also, we need an edge case for longer project titles and longer artists'
+     names. But yeah, let's go ahead with this and do like a finalized v3 on this."): ?r=v3, one line, with more room
+     between the work and the note under it. ?r=v3&long=1 is the edge case: when the title and the name don't fit on one
+     line, each takes a line of its own, and each is cut short with the build's three dots if it still doesn't fit. The
+     long title and name are examples.
+     Tap the work to open it. Kyle's note under it is an example; so are "Sent a work" and the time. How a message you
+     receive looks isn't in the screenshots `[?]`: drawn here in the send pill's grey, #454745. It plays by itself until
+     you touch it; ?demo=0 to stop that. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<style>
+  .st { position: absolute; inset: 0; transition: opacity .3s linear; }
+  .st[hidden] { display: block; opacity: 0; pointer-events: none; }
+  /* the list: Kyle's row first, unread, with the work at its right */
+  .gc-row.is-new .gc-row__last { color: var(--gc-off-white); }
+  .gc-row__thumb { margin-left: auto; width: 33px; height: 44px; object-fit: cover; border-radius: 3px; align-self: center; }
+  /* the chat */
+  .in { display: flex; align-items: flex-end; gap: 8px; margin-top: 18px; }
+  .in > .gc-face { margin-bottom: 1px; }
+  .in__col { display: grid; gap: 3px; justify-items: start; }
+  .note { max-width: 250px; min-height: 35.33px; padding: 7.5px 13px 8px; border-radius: 17.67px; background: var(--gc-send); font-size: 16px; line-height: 20px; letter-spacing: -0.043em; }
+  .work { display: block; opacity: 0; transform: scale(1.04); filter: blur(6px); transition: opacity .35s linear, transform .45s cubic-bezier(.25, .8, .3, 1), filter .45s linear; }
+  .work.is-in { opacity: 1; transform: none; filter: none; }
+  .work:active { transform: scale(.985); }
+  /* A, as Instagram */
+  .wa { width: 236px; border-radius: 17.67px; overflow: hidden; background: #2A2A2A; }
+  .wa__head { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 11px; font-weight: 700; font-size: 14px; letter-spacing: -0.035em; }
+  .wa__head .gc-face { width: 24px; height: 24px; }
+  .wa img { width: 236px; }
+  .wa__foot { padding: 9px 12px 12px; }
+  .wa__foot b { display: block; font-size: 15px; line-height: 18px; letter-spacing: -0.035em; }
+  .wa__foot span { display: block; margin-top: 2px; font-size: 13px; line-height: 16px; letter-spacing: -0.044em; color: var(--gc-grey-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 212px; }
+  /* B, the work alone */
+  .wb img { width: 220px; border-radius: 6px; }
+  .wb b { display: block; margin-top: 8px; font-size: 15px; line-height: 18px; letter-spacing: -0.035em; }
+  .wb span { display: block; margin-top: 1px; font-size: 13px; line-height: 16px; letter-spacing: -0.044em; color: var(--gc-grey-2); }
+  /* v2, from Noah's note on B (Dec 11, on the desk: "the rounded edges aren't working as well for me. Neither is having
+     hierarchy on the artists name and the works name"): square, as the work is on the feed; the title and the artist
+     the same size, weight and colour */
+  .wv img { width: 220px; }
+  .wv__l { display: block; margin-top: 8px; font-size: 15px; line-height: 19px; letter-spacing: -0.037em; color: var(--gc-off-white); }
+  .sq .gc-row__thumb { border-radius: 0; }
+  /* v3: one line if it fits, else the title and the name each on a line, cut short with three dots; more room under it */
+  .v3 .in__col { gap: 14px; }
+  .w3 .wv__l { width: 220px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .w3.two .wv__l > span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  .w3.two .wv__l > .c { display: none; }
+  /* C, the title card, small */
+  .wc { display: flex; gap: 11px; width: 250px; padding: 7px; border-radius: 17.67px; background: var(--gc-send); }
+  .wc img { width: 54px; height: 72px; object-fit: cover; border-radius: 11px; }
+  .wc b { display: block; margin-top: 16px; font-size: 16px; line-height: 19px; letter-spacing: -0.035em; }
+  .wc span { display: block; margin-top: 2px; font-size: 13px; line-height: 16px; letter-spacing: -0.044em; color: #B5B8B5; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s">
+  <div data-gc="status" data-time="5:52"></div>
+
+  <section class="st" id="list">
+    <div class="gc-tabs"><span class="gc-tab">Feedback</span><span class="gc-tab on">Messages</span><span class="gc-tab">Notifications</span></div>
+    <div class="gc-scroll" style="top:105px">
+      <div style="padding:12px var(--gc-edge) 0">
+        <label class="gc-search"><i data-gc-icon="find"></i><input placeholder="Search messages" autocomplete="off"></label>
+        <div class="gc-rows">
+          <a class="gc-row is-new" href="?s=chat" id="kyle"><img class="gc-face gc-face--40" src="../../kit/img/face-km.svg" alt=""><div><span class="gc-row__name">Kyle Morais</span><span class="gc-row__last">Sent a work</span></div><img class="gc-row__thumb" src="../../kit/img/stand-in-1.jpg" alt=""></a>
+          <div class="gc-row"><span class="gc-face gc-face--40 gc-face--blank"></span><div><span class="gc-row__name">Stan Wiechers</span><span class="gc-row__last">Hi</span></div></div>
+          <div class="gc-row"><span class="gc-face gc-face--40" style="background:#E5E5E5"></span><div><span class="gc-row__name">Stan Wiechers</span><span class="gc-row__last">Testing messages</span></div></div>
+        </div>
+      </div>
+    </div>
+    <nav data-gc="nav" data-on="activity" data-dot="activity" data-base="../00-as-is/"></nav>
+  </section>
+
+  <section class="st" id="chat" hidden>
+    <div class="gc-head"><a class="gc-head__back" href="?s=list" aria-label="Back"><i data-gc-icon="back"></i></a><div class="gc-head__title">Kyle Morais</div></div>
+    <div class="gc-scroll" id="thread" style="top:107px;bottom:90px;padding:25.96px var(--gc-edge) 20px">
+      <div class="gc-chat__time">17:21</div>
+      <div class="gc-bubbles" style="margin-top:10.04px"><div class="gc-bubble">Hello</div><div class="gc-bubble">Testing messages</div></div>
+      <div class="gc-chat__time" style="margin-top:22px">17:48</div>
+      <div class="in"><img class="gc-face gc-face--28" src="../../kit/img/face-km.svg" alt=""><div class="in__col" id="col"></div></div>
+    </div>
+    <form class="gc-input" autocomplete="off" onsubmit="return false">
+      <button type="button" class="gc-input__photo" aria-label="Add a photo"><i data-gc-icon="photo"></i></button>
+      <input class="gc-input__field" placeholder="Enter Message">
+      <button class="gc-input__send" aria-label="Send"><i data-gc-icon="send"></i></button>
+    </form>
+  </section>
+</main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script src="share.js"></script>
+<script>
+const q = new URLSearchParams(location.search), R = (q.get('r') || 'a').toLowerCase();
+const LONG = q.get('long') === '1';
+// the edge case's title and name are examples
+const p = LONG ? Object.assign({}, GC.posts.dance, { title: 'Untitled (Study for a Room with Two Windows and a Ladder)', who: 'Anastasia Okonkwo-Halvorsen' }) : GC.posts.dance, open = '../00-as-is/feed.html';
+const WORK = {
+  a: `<a class="work wa" href="${open}"><div class="wa__head">${GC.face(p.face, 28)}${p.who}</div><img src="${p.work}" alt="${p.title}"><div class="wa__foot"><b>${p.title}</b><span>${p.caption[0]}</span></div></a>`,
+  b: `<a class="work wb" href="${open}"><img src="${p.work}" alt="${p.title}"><b>${p.title}</b><span>${p.who}</span></a>`,
+  c: `<a class="work wc" href="${open}"><img src="${p.work}" alt=""><div><b>${p.title}</b><span>${p.who}</span></div></a>`,
+  // v2 A: the title and the artist on two lines, set the same; v2 B: on one line, with a comma
+  v2a: `<a class="work wv" href="${open}"><img src="${p.work}" alt="${p.title}"><span class="wv__l">${p.title}<br>${p.who}</span></a>`,
+  v2b: `<a class="work wv" href="${open}"><img src="${p.work}" alt="${p.title}"><span class="wv__l">${p.title}, ${p.who}</span></a>`,
+  // v3: v2 B, final
+  v3: `<a class="work wv w3" href="${open}"><img src="${p.work}" alt="${p.title}"><span class="wv__l"><span class="t">${p.title}</span><span class="c">, </span><span class="a">${p.who}</span></span></a>`,
+}[R] || '';
+if (R.startsWith('v2') || R === 'v3') document.getElementById('s').classList.add('sq');
+if (R === 'v3') document.getElementById('s').classList.add('v3');
+document.getElementById('col').innerHTML = WORK + '<div class="note">This one made me think of you</div>';
+// v3: two lines only when one won't hold it
+const w3 = document.querySelector('.w3');
+const fit = () => { if (!w3) return; const l = w3.querySelector('.wv__l'); w3.classList.remove('two'); w3.classList.toggle('two', l.scrollWidth > l.clientWidth + 1); };
+fit(); document.fonts && document.fonts.ready.then(fit);
+
+// list and chat are one page, so going between them is a fade, never a slide
+const list = document.getElementById('list'), chat = document.getElementById('chat');
+const show = (s) => {
+  list.hidden = s !== 'list'; chat.hidden = s !== 'chat';
+  const w = chat.querySelector('.work');
+  if (s === 'chat') setTimeout(() => w.classList.add('is-in'), 220); else w.classList.remove('is-in');
+};
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="?s="]'); if (!a) return;
+  e.preventDefault(); show(a.getAttribute('href').slice(3));
+});
+show(q.get('s') === 'chat' ? 'chat' : 'list');
+
+DEMO.loop(async () => {
+  show('list'); await DEMO.sleep(1300);
+  const c = SH.at(document.getElementById('kyle'));
+  await DEMO.tap(c.x, c.y, () => show('chat'));
+  await DEMO.sleep(3200);
+}, 600);
+</script>
+</body>
+</html>

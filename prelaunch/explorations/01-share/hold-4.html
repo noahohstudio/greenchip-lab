@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Holding a post, v4</title>
+<!-- 01, Holding a post, v4, from v3 A, zoom in the frame. Noah, Dec 11, on the desk: "This is amazing. Maybe we dampen
+     the effect a little bit, but after that we're ready to go. Make sure that the send aligns with the actual new version
+     we're making right now."
+     As v3 A, quieter: the image zooms less (1.04, from 1.07), more slowly, and leans less (6 pt, from 10) inside its
+     frame toward the option you're on. The options come up round the finger once the image has gone in; the one under
+     it green, with its title. Share opens Where it goes v4 (?s=a without pictures, ?s=b with); More goes out of
+     greenchip, to iOS's own sheet. It plays by itself until you touch it; ?demo=0 to stop that. Example words: Save,
+     Share, More. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<link rel="stylesheet" href="share.css">
+<link rel="stylesheet" href="pull-4.css">
+<style>
+  /* the frame holds; only the image moves, inside it */
+  .gc-post__work { overflow: hidden; }
+  /* dampened: a slower, gentler curve than v3 */
+  .gc-post__work img { transition: transform .7s cubic-bezier(.3, .6, .3, 1), filter .4s linear; }
+  .gc-post.is-held .gc-post__work img { transition-duration: .7s; }
+  .gc-post.is-held.is-leaning .gc-post__work img { transition-duration: .45s; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s"></main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script src="share.js"></script>
+<script src="pull-4.js"></script>
+<script>
+const q = new URLSearchParams(location.search), R = 'a', FACES = (q.get('s') || 'a').toLowerCase() === 'b';
+const screen = document.getElementById('s'), L = SH.layer();
+screen.classList.add('r-' + R);
+const POSTS = [GC.posts.dance, GC.posts.tarantula].map((p) => Object.assign({}, p, { href: '../00-as-is/profile.html' }));
+const feed = GC.feed(screen, POSTS, { base: '../00-as-is/' });
+const data = (post) => POSTS.find((p) => p.id === post.dataset.id);
+const CMDS = [{ k: 'save', t: 'Save', ico: SH.icons.bookmark }, { k: 'send', t: 'Share', ico: SH.icons.share }, { k: 'more', t: 'More', ico: SH.icons.more }];
+// how far in, and how far it leans
+const ZOOM = 1.04, LEAN = 6;
+
+let st = null;
+const act = (k, post) => {
+  if (k === 'save') { const b = post.querySelector('.gc-post__save'); GC.setSaved(b, b.getAttribute('aria-pressed') !== 'true'); }
+  if (k === 'send') PULL.open(data(post), { faces: FACES });
+  if (k === 'more') SH.ios();
+};
+// the image, zoomed toward (ox, oy) inside its frame; a lean (dx, dy) only as far as the zoom leaves room for
+const frame = (img, ox, oy, s, dx = 0, dy = 0) => {
+  const w = img.offsetWidth, h = img.offsetHeight;
+  dx = Math.max(-(w - ox) * (s - 1), Math.min(ox * (s - 1), dx));
+  dy = Math.max(-(h - oy) * (s - 1), Math.min(oy * (s - 1), dy));
+  img.style.transformOrigin = `${ox}px ${oy}px`;
+  img.style.transform = `translate(${dx}px, ${dy}px) scale(${s})`;
+};
+const fade = (el, ms = 260) => { el.classList.remove('is-in'); setTimeout(() => el.remove(), ms); };
+const H = {
+  hold(x, y, post) {
+    screen.classList.add('is-holding'); feed.style.overflow = 'hidden';
+    post.dataset.justHeld = 1; post.classList.add('is-held');
+    const img = post.querySelector('.gc-post__work img');
+    const r = img.getBoundingClientRect(), s0 = screen.getBoundingClientRect();
+    const ox = Math.max(0, Math.min(r.width, x - (r.left - s0.left))), oy = Math.max(0, Math.min(r.height, y - (r.top - s0.top)));
+    frame(img, ox, oy, ZOOM);
+    let ang = x < 110 ? [-118, -64, -10] : x > 292 ? [-170, -116, -62] : [-150, -90, -30];
+    if (y < 190) ang = ang.map((a) => -a);
+    const els = CMDS.map((c, i) => {
+      const a = ang[i] * Math.PI / 180, cx = x + Math.cos(a) * 86, cy = y + Math.sin(a) * 86;
+      const el = document.createElement('div'); el.className = 'sh-cmd'; el.innerHTML = c.ico;
+      el.style.left = cx + 'px'; el.style.top = cy + 'px'; L.append(el);
+      // the options come up once the image has gone in, so you see it zoom, then react
+      setTimeout(() => el.classList.add('is-in'), 170 + i * 45);
+      return { c, el, x: cx, y: cy };
+    });
+    const title = document.createElement('div'); title.className = 'sh-title'; L.append(title);
+    st = { x, y, post, img, ox, oy, els, title, on: null };
+  },
+  move(x, y) {
+    if (!st) return;
+    let on = null, d = 48;
+    st.els.forEach((e) => { const dd = Math.hypot(e.x - x, e.y - y); if (dd < d) { d = dd; on = e; } });
+    if (on === st.on) return;
+    st.on = on;
+    st.els.forEach((e) => e.el.classList.toggle('is-on', e === on));
+    if (on) {
+      st.title.textContent = on.c.t; st.title.style.left = on.x + 'px'; st.title.style.top = (on.y + (on.y < st.y ? -66 : 36)) + 'px';
+      st.title.classList.add('is-in');
+    } else st.title.classList.remove('is-in');
+    // it leans inside the frame toward the option
+    if (R === 'a') {
+      st.post.classList.add('is-leaning');
+      if (on) { const vx = on.x - st.x, vy = on.y - st.y, n = Math.hypot(vx, vy) || 1; frame(st.img, st.ox, st.oy, ZOOM, vx / n * LEAN, vy / n * LEAN); }
+      else frame(st.img, st.ox, st.oy, ZOOM);
+    }
+  },
+  up() {
+    if (!st) return;
+    const { post, img, els, title, on } = st; st = null;
+    els.forEach((e) => fade(e.el)); fade(title);
+    screen.classList.remove('is-holding'); post.classList.remove('is-held', 'is-leaning'); feed.style.overflow = '';
+    img.style.transform = '';
+    setTimeout(() => { delete post.dataset.justHeld; }, 50);
+    if (on) setTimeout(() => act(on.c.k, post), 160);
+  },
+};
+document.querySelectorAll('.gc-post').forEach((post) => {
+  SH.press(post.querySelector('.gc-post__work'), { hold: (x, y) => H.hold(x, y, post), move: (x, y) => H.move(x, y), up: () => H.up() });
+  post.querySelector('.gc-post__share').addEventListener('click', (e) => { e.stopPropagation(); PULL.open(data(post), { faces: FACES }); });
+});
+
+// ── it plays by itself until a hand takes over
+const dance = document.querySelector('.gc-post[data-id="dance"]');
+const reset = () => { if (st) H.up(); PULL.close(true); SH.close(true); GC.setSaved(dance.querySelector('.gc-post__save'), false); };
+DEMO.onstop = () => { if (st) H.up(); };
+const tapEl = async (el, fn) => { if (!el) return; const c = SH.at(el); await DEMO.tap(c.x, c.y, fn || (() => el.click())); };
+let n = 0;
+DEMO.loop(async () => {
+  reset();
+  const k = n++ % 2 ? 'save' : 'send', x = k === 'send' ? 236 : 168, y = k === 'send' ? 452 : 400;
+  DEMO.at(x, y); await DEMO.sleep(300); DEMO.down(); await DEMO.sleep(400); H.hold(x, y, dance); await DEMO.sleep(900);
+  const t = st.els.find((e) => e.c.k === k);
+  await DEMO.move(t.x, t.y, 560, (a, b) => H.move(a, b));
+  await DEMO.sleep(800); DEMO.up(); H.up(); DEMO.hide();
+  if (k === 'send') {
+    await DEMO.sleep(1000);
+    await tapEl(PULL.el && PULL.el.querySelector('[data-n="Kyle Morais"]')); await DEMO.sleep(800);
+    await tapEl(PULL.el && PULL.el.querySelector('.pl-go')); await DEMO.sleep(1500);
+  } else await DEMO.sleep(1800);
+}, 1100);
+</script>
+</body>
+</html>

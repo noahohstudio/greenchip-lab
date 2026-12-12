@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Save, final</title>
+<!-- 04, v4, final. From v3 A, the corner, chosen by Noah on Dec 11, on the desk: "Corner is fine. I don't know why the
+     bump is there. I don't think the bump has to be there. Maybe very slightly or very subtly the bump is there. But
+     yeah, honestly, let's stick to the corner for now. It just sounds all right. It's what we can do for now. Yeah, let's
+     push this as final."
+     Tap save: the post gives the faintest press (to .996, from .985), the bookmark goes green for a split second, then
+     fades to white, and the work's top right corner turns green, drawn in from its point. Unsave and the corner fades.
+     It plays by itself until you touch it; ?demo=0 to stop that. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<style>
+  .gc-post { position: relative; transform-origin: 50% 42%; transition: opacity .3s linear, transform .2s cubic-bezier(.2, .9, .3, 1); }
+  /* the bump, barely there */
+  .gc-post.sv-press { transform: scale(.996); transition: opacity .3s linear, transform .07s cubic-bezier(.4, 0, 1, 1); }
+  .gc-post__work { overflow: hidden; }
+  /* the icon: green for a split second, then it fades to white */
+  .gc-post__save { transition: color .5s linear; }
+  .gc-post__save.flash { color: var(--gc-green); transition: none; }
+  .gc-post__save .gc-ico { transition: transform .18s cubic-bezier(.2, .9, .3, 1); }
+  .gc-post__save.flash .gc-ico { transform: scale(1.12); transition: none; }
+  /* the corner, as v1 B: 34 pt, cut on the diagonal */
+  .cn { position: absolute; right: 0; top: 0; width: 34px; height: 34px; background: var(--gc-green); pointer-events: none;
+    clip-path: polygon(0 0, 100% 0, 100% 100%); opacity: 0; transition: opacity .3s linear; }
+  .is-saved .cn { opacity: 1; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s"></main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script>
+const screen = document.getElementById('s');
+const POSTS = [GC.posts.dance, GC.posts.tarantula].map((p) => Object.assign({}, p, { href: '../00-as-is/profile.html' }));
+GC.feed(screen, POSTS, { base: '../00-as-is/' });
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const btnOf = (post) => post.querySelector('.gc-post__save');
+const isOn = (post) => btnOf(post).getAttribute('aria-pressed') === 'true';
+const TRI = 'polygon(0 0, 100% 0, 100% 100%)', DOT = 'polygon(100% 0, 100% 0, 100% 0)';
+
+// the corner, drawn in from its point
+const arrive = async (post) => {
+  post.classList.add('is-saved');
+  post.querySelector('.cn').animate([{ clipPath: DOT }, { clipPath: TRI }], { duration: 260, easing: 'cubic-bezier(.2, .9, .3, 1)' });
+};
+
+const tap = async (post) => {
+  const on = !isOn(post), b = btnOf(post);
+  post.classList.add('sv-press');
+  if (navigator.vibrate && navigator.userActivation && navigator.userActivation.isActive) navigator.vibrate(on ? 10 : 6);
+  await wait(70);
+  post.classList.remove('sv-press');
+  GC.setSaved(b, on);
+  if (!on) return post.classList.remove('is-saved');
+  b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 240);
+  await arrive(post);
+};
+
+document.querySelectorAll('.gc-post').forEach((post) => {
+  post.querySelector('.gc-post__work').insertAdjacentHTML('beforeend', '<i class="cn"></i>');
+  const b = btnOf(post); b.dataset.own = 1;
+  b.addEventListener('click', () => tap(post));
+});
+
+const dance = document.querySelector('.gc-post[data-id="dance"]');
+const at = (el) => { const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 }; };
+DEMO.loop(async () => {
+  for (const want of [true, false]) {
+    const c = at(btnOf(dance)); await DEMO.tap(c.x, c.y, () => tap(dance));
+    await DEMO.sleep(want ? 2600 : 1400);
+  }
+}, 800);
+</script>
+</body>
+</html>
