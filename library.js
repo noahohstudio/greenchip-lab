@@ -15,9 +15,9 @@
    new-worlds-dec8 and on Noah's machine. The finals are copied from prelaunch/ by prelaunch/finals/ship.mjs, with
    stand-ins for the pictures (Noah chose stand-ins for the public repo, Dec 11): every word is the app's.
    From Dec 12 (dated so, though some came in after midnight), each fix from the pre-launch desk sits on its own, above
-   the Dec 11 finals, which stay as they were. No captions: Noah explains them (Noah, Dec 13, in chat: "Keep whatever we
-   had there, but date it so that you know this is the newest stuff on the 12th"; "No captions at all. I'll do all the
-   explaining."). */
+   the Dec 11 finals, which stay as they were (Noah, Dec 13, in chat: "Keep whatever we had there, but date it so that you
+   know this is the newest stuff on the 12th"). Every piece has one short line under its phones saying what it does (Noah,
+   Dec 13, in chat: "Lets add simple, one-line captions explaining each"); the videos stay without captions. */
 
 window.LIB = {
   title: 'greenchip lab',
@@ -31,28 +31,28 @@ window.LIB = {
     { key: 'save', name: 'Save', items: ['pl-save'] }
   ],
   pieces: {
-    // ---- Pre-launch, Dec 12: each fix on its own, the version approved on the pre-launch desk, live, no captions
+    // ---- Pre-launch, Dec 12: each fix on its own, the version approved on the pre-launch desk, live, a one-line caption
     'd12-hold': { title: 'Holding a post', line: 'Hold a work, then share it.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/01-share/hold-8.html'], dur: 0 }] },
+      beats: [{ name: '', cap: 'Hold a work to save it, or to send it to someone.', srcs: ['prelaunch/explorations/01-share/hold-8.html'], dur: 0 }] },
     'd12-send': { title: 'Where it goes', line: 'Choose who a work goes to, and send.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/01-share/send-8.html?r=a'], dur: 0 }] },
+      beats: [{ name: '', cap: 'Find who it goes to and send, and Send turns into a check.', srcs: ['prelaunch/explorations/01-share/send-8.html?r=a'], dur: 0 }] },
     'd12-connect': { title: 'Connect', line: 'Connect on an artist\'s profile.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/03-connect/connect-8.html'], dur: 0 }] },
+      beats: [{ name: '', cap: 'Connect with an artist, then send them a note right away.', srcs: ['prelaunch/explorations/03-connect/connect-8.html'], dur: 0 }] },
     // Chats is folded into Typing, which plays the same arrival and the dots (Noah, Dec 13, in chat: "it seems that chats
     // and typing are basically the same thing, so let's just merge the two or just remove chats and keep typing.")
     'd12-typing': { title: 'Typing', line: 'How a message arrives, and when the other person is typing.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/05-chats/typing.html?r=b'], dur: 0 }] },
+      beats: [{ name: '', cap: 'A dot breathes as they type, then opens into the message.', srcs: ['prelaunch/explorations/05-chats/typing.html?r=b'], dur: 0 }] },
     'd12-tags': { title: 'Tags', line: 'Tags on a work, and its series.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/09-tags/tags-3.html?r=a'], dur: 0 }] },
+      beats: [{ name: '', cap: 'Tags sit under the caption, with Series for works in a set.', srcs: ['prelaunch/explorations/09-tags/tags-3.html?r=a'], dur: 0 }] },
     'd12-faces': { title: 'Faces on a work', line: 'Faces go grey while you look at a work.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/07-faces/feed-2.html?r=b'], dur: 0 }] },
+      beats: [{ name: '', cap: 'Faces turn black and white on a work, so the work leads.', srcs: ['prelaunch/explorations/07-faces/feed-2.html?r=b'], dur: 0 }] },
     'd12-loading': { title: 'Posting', line: 'A work loading onto the feed.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/08-upload/loading-feed-4.html?r=c&w=tall'], dur: 0 }] },
+      beats: [{ name: '', cap: 'Your post takes no room until it\'s ready, then drops into place.', srcs: ['prelaunch/explorations/08-upload/loading-feed-4.html?r=c&w=tall'], dur: 0 }] },
     'd12-pull': { title: 'Pull to refresh', line: 'Pull the feed down, and the mark comes in.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/06-buffering/pull-4.html'], dur: 0 }] },
+      beats: [{ name: '', cap: 'Pull down, and the square grows into the mark as it loads.', srcs: ['prelaunch/explorations/06-buffering/pull-4.html'], dur: 0 }] },
     // the mark on its own, on its own 6.3 s clock (no ghost finger, so not live)
     'd12-icon': { title: 'The mark, loading', line: 'The mark as it loads.', date: 'Dec 12', kind: 'set', cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/06-buffering/morph-5.html'], dur: 6300 }] },
+      beats: [{ name: '', cap: 'The square rounds into the head, and the mark grows out of it.', srcs: ['prelaunch/explorations/06-buffering/morph-5.html'], dur: 6300 }] },
 
     // ---- Pre-launch, Dec 11: the finals Noah settled on the pre-launch desk, on the app as it is on TestFlight. Each is
     // the live page, playing with a ghost finger until someone touches it (live: true).
@@ -63,7 +63,7 @@ window.LIB = {
       title: 'In your inbox', line: 'A work sent to you, as it is on the feed, in your messages.',
       date: 'Dec 11', kind: 'set', live: true, cols: ['Final', 'Edge case, long names'],
       beats: [
-        { name: 'In your inbox', cap: 'The work as it is on the feed, square, its title and the artist on one line, then the note. A long title and a long name each take a line, cut short if they still don\'t fit.', srcs: ['prelaunch/explorations/01-share/inbox.html?r=v3', 'prelaunch/explorations/01-share/inbox.html?r=v3&long=1'], dur: 0 }
+        { name: 'In your inbox', cap: 'A work sent to you arrives as it is on the feed.', srcs: ['prelaunch/explorations/01-share/inbox.html?r=v3', 'prelaunch/explorations/01-share/inbox.html?r=v3&long=1'], dur: 0 }
       ],
       open: ['The note and the long title and name are examples.'],
       breaks: ['These phones take touches: they are working prototypes.']
@@ -72,7 +72,7 @@ window.LIB = {
       title: 'Save', line: 'Save a work, and its corner turns green.',
       date: 'Dec 11', kind: 'set', live: true, cols: [''],
       beats: [
-        { name: 'Save', cap: 'Tap save: the faintest press, the bookmark green for a moment, and the work\'s corner turns green. Tap again and the corner fades.', srcs: ['prelaunch/explorations/04-save/save-4.html'], dur: 0 }
+        { name: 'Save', cap: 'Tap save, and the bookmark and the work\'s corner turn green.', srcs: ['prelaunch/explorations/04-save/save-4.html'], dur: 0 }
       ],
       breaks: ['This phone takes touches: it is a working prototype.']
     }
