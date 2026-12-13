@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Faces on a work, v2</title>
+<!-- 07, Faces on a work, v2: v1's A and D, with loud faces and quiet works, to see how much it helps. Noah, Dec 12, on
+     the desk, on v1 D: "interested in black and white, and with while you look. Lets bring these two to the next
+     version, where we have more bright and neon profile pictures present, with simpler artwork just to see how much it
+     helps".
+       ?r=a  Black and white, as v1 A: every face on a post.
+       ?r=b  While you look, as v1 D: a face is in colour as its post comes up, black and white once the post settles in
+             the middle, colour again as you scroll on.
+       ?r=0  The same feed with the faces as they are, to compare.
+     The works are simpler: two white plaster pieces, quiet on purpose. The faces are louder: real photos already on
+     disk (the kit's faces from the build, and two CC0 portraits from StockSnap, img/CREDITS.md), cropped and given
+     bright neon colour maps here, the way a loud profile picture can be; the kit's green face is as it is. Nothing is
+     drawn by AI. Example names and words: Ada Lin, Felix Okafor, the titles and the captions. It scrolls by itself, the
+     first post and then the second and back, until you touch it; ?demo=0 to stop that. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<style>
+  .gc-post img.gc-face { transition: filter .3s linear; }
+  .fx-a .gc-post img.gc-face { filter: grayscale(1); }
+  .fx-b .gc-post img.gc-face { transition: filter .5s linear; }
+  .fx-b .gc-post:not(.is-dim) img.gc-face { filter: grayscale(1); transition: filter .7s linear .35s; }
+  /* no fading on the way in: the feed finds its middle post first */
+  .fx-b:not(.is-ready) .gc-post img.gc-face { transition: none !important; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s"></main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script>
+const q = new URLSearchParams(location.search), R = (q.get('r') || 'a').toLowerCase();
+const screen = document.getElementById('s');
+if (R !== '0') screen.classList.add('fx-' + R);
+
+// ── loud faces: a real photo, cropped square, its light mapped through three bright colours
+const MAPS = {
+  pink:   ['#2a0030', '#ff2bd6', '#ffef7a'],
+  cyan:   ['#001b3a', '#00e1ff', '#effffb'],
+  orange: ['#300008', '#ff4f1a', '#fff45c'],
+  violet: ['#160033', '#8b2cff', '#5effd1'],
+};
+const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const face = (src, crop, map) => new Promise((ok) => {
+  const im = new Image();
+  im.onload = () => {
+    const n = 120, c = document.createElement('canvas'); c.width = c.height = n;
+    const x = c.getContext('2d');
+    const s = crop || [(im.width - Math.min(im.width, im.height)) / 2, (im.height - Math.min(im.width, im.height)) / 2, Math.min(im.width, im.height)];
+    x.drawImage(im, s[0], s[1], s[2], s[2], 0, 0, n, n);
+    if (map) {
+      const d = x.getImageData(0, 0, n, n), p = d.data, L = [], st = MAPS[map].map(hex);
+      for (let i = 0; i < p.length; i += 4) L.push(.2126 * p[i] + .7152 * p[i + 1] + .0722 * p[i + 2]);
+      const sorted = L.slice().sort((a, b) => a - b), lo = sorted[Math.floor(L.length * .03)], hi = sorted[Math.floor(L.length * .97)];
+      L.forEach((l, j) => {
+        const t = Math.min(1, Math.max(0, (l - lo) / (hi - lo || 1))), k = t < .5 ? t * 2 : (t - .5) * 2, a = st[t < .5 ? 0 : 1], b = st[t < .5 ? 1 : 2];
+        for (let ch = 0; ch < 3; ch++) p[j * 4 + ch] = a[ch] + (b[ch] - a[ch]) * k;
+      });
+      x.putImageData(d, 0, 0);
+    }
+    ok({ img: c.toDataURL('image/png') });
+  };
+  im.onerror = () => ok({ initials: '?' });
+  im.src = src;
+});
+
+const K = '../../kit/img/', I = 'img/';
+Promise.all([
+  face(I + 'work-drawing.jpg', [615, 55, 165], 'pink'),
+  face(K + 'face-blank.svg'),
+  face(K + 'face-km.svg', null, 'cyan'),
+  face(I + 'offer-class.jpg', [372, 38, 112], 'orange'),
+  face(I + 'offer-class.jpg', [372, 38, 112], 'violet'),
+  face(K + 'face-no.svg', null, 'pink'),
+  face(I + 'work-drawing.jpg', [615, 55, 165], 'cyan'),
+  face(K + 'face-mw.svg', null, 'orange'),
+]).then(([ada, green, kyle, felix, felix2, noah, ada2, mason]) => {
+  const posts = [
+    { who: 'Ada Lin', face: ada, title: 'Plaster, 3', time: '2h ago', work: I + 'work-cast.jpg', w: 960, h: 699, caption: ['Third in the plaster series. Trying to keep the surface', 'as quiet as I can and let the light do the rest.'], faces: [green, kyle, felix] },
+    { who: 'Felix Okafor', face: felix2, title: 'Lines in white', time: '1d ago', work: I + 'work-beams.jpg', w: 960, h: 693, caption: ['Combed into wet plaster. Does the left side hold', 'up against the right, or is it too even?'], faces: [noah, ada2, mason] },
+  ];
+  const feed = GC.feed(screen, posts);
+  setTimeout(() => screen.classList.add('is-ready'), 300);
+
+  const glide = async (to, ms) => { const from = feed.scrollTop, t0 = performance.now(); for (;;) { const k = Math.min(1, (performance.now() - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; feed.scrollTop = from + (to - from) * e; if (k >= 1) break; await DEMO.sleep(16); } };
+  DEMO.loop(async () => {
+    await DEMO.sleep(2600);
+    const t = feed.querySelectorAll('.gc-post')[1].offsetTop - 117;
+    await glide(t, 1400); await DEMO.sleep(2800);
+    await glide(0, 1400);
+  }, 600, 9000);
+});
+</script>
+</body>
+</html>

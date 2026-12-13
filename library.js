@@ -13,19 +13,47 @@
    Kyle and Stan (Noah, Dec 11, in chat: "Put in the showcase repo, replacing everything that we were talking about").
    New worlds as it stood on Dec 8 (the cards v14, Backing v14, the dot v10, Dialog v2) is kept at the git tag
    new-worlds-dec8 and on Noah's machine. The finals are copied from prelaunch/ by prelaunch/finals/ship.mjs, with
-   stand-ins for the pictures (Noah chose stand-ins for the public repo, Dec 11): every word is the app's. */
+   stand-ins for the pictures (Noah chose stand-ins for the public repo, Dec 11): every word is the app's.
+   From Dec 12 (dated so, though some came in after midnight), each fix from the pre-launch desk sits on its own, above
+   the Dec 11 finals, which stay as they were. No captions: Noah explains them (Noah, Dec 13, in chat: "Keep whatever we
+   had there, but date it so that you know this is the newest stuff on the 12th"; "No captions at all. I'll do all the
+   explaining."). */
 
 window.LIB = {
   title: 'greenchip lab',
   // Where comments live once hosted: the Google Sheet's web app address (lab/hosting/comments-sheet.gs), ending in /exec.
   // Empty here means the local server's api/comments (Noah, Dec 1, chose GitHub Pages + Google Sheet).
   commentsApi: 'https://script.google.com/macros/s/AKfycbxRR41Nba_80ZUZLQdtpoiSQLo3OqdhstVCCzaSvualmTkkT1gBn3CXBRlDpO97K_p6/exec',  // deployed Dec 1 from Noah's Google account
-  lede: 'Pre-launch, from the TestFlight call with Kyle and Stan on Dec 11: share inside greenchip, and save. Each is a working prototype: it plays on its own, and you can take over.',
+  lede: 'Pre-launch, from the TestFlight call with Kyle and Stan on Dec 11: the fixes of Dec 12, then share inside greenchip and save. Each is a working prototype: it plays on its own, and you can take over.',
   sections: [
+    { key: 'dec12', name: 'Pre-launch fixes, Dec 12', items: ['d12-hold', 'd12-send', 'd12-connect', 'd12-chats', 'd12-typing', 'd12-tags', 'd12-faces', 'd12-loading', 'd12-pull', 'd12-icon'] },
     { key: 'share', name: 'Share inside greenchip', items: ['pl-hold', 'pl-send', 'pl-inbox'] },
     { key: 'save', name: 'Save', items: ['pl-save'] }
   ],
   pieces: {
+    // ---- Pre-launch, Dec 12: each fix on its own, the version approved on the pre-launch desk, live, no captions
+    'd12-hold': { title: 'Holding a post', line: 'Hold a work, then share it.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/01-share/hold-8.html'], dur: 0 }] },
+    'd12-send': { title: 'Where it goes', line: 'Choose who a work goes to, and send.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/01-share/send-8.html?r=a'], dur: 0 }] },
+    'd12-connect': { title: 'Connect', line: 'Connect on an artist\'s profile.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/03-connect/connect-8.html'], dur: 0 }] },
+    'd12-chats': { title: 'Chats', line: 'How a message arrives.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/05-chats/chat-2.html?r=c'], dur: 0 }] },
+    'd12-typing': { title: 'Typing', line: 'When the other person is typing.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/05-chats/typing.html?r=b'], dur: 0 }] },
+    'd12-tags': { title: 'Tags', line: 'Tags on a work, and its series.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/09-tags/tags-3.html?r=a'], dur: 0 }] },
+    'd12-faces': { title: 'Faces on a work', line: 'Faces go grey while you look at a work.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/07-faces/feed-2.html?r=b'], dur: 0 }] },
+    'd12-loading': { title: 'Posting', line: 'A work loading onto the feed.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/08-upload/loading-feed-4.html?r=c&w=tall'], dur: 0 }] },
+    'd12-pull': { title: 'Pull to refresh', line: 'Pull the feed down, and the mark comes in.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/06-buffering/pull-4.html'], dur: 0 }] },
+    // the mark on its own, on its own 6.3 s clock (no ghost finger, so not live)
+    'd12-icon': { title: 'The mark, loading', line: 'The mark as it loads.', date: 'Dec 12', kind: 'set', cols: [''],
+      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/06-buffering/morph-5.html'], dur: 6300 }] },
+
     // ---- Pre-launch, Dec 11: the finals Noah settled on the pre-launch desk, on the app as it is on TestFlight. Each is
     // the live page, playing with a ghost finger until someone touches it (live: true).
     'pl-hold': {

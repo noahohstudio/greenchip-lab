@@ -1,0 +1,18 @@
+/* 04, Save, as one piece. Save v4, the final, wherever a post is saved: its bookmark, and Save when you hold the work.
+   Noah, Dec 12, in chat: "Lets make sure bookmarking/saving a post through other methods (such as holding a post)
+   reflect the interaction of the very subtle bump, the color change of the bookmark icon for a little, as well as the
+   corner". The values are save-4's. Opacity runs .28 s, as share.css has it, so a held post steps back as before. */
+.gc-screen .gc-post { position: relative; transform-origin: 50% 42%; transition: opacity .28s linear, transform .2s cubic-bezier(.2, .9, .3, 1); }
+/* the bump, barely there */
+.gc-screen .gc-post.sv-press { transform: scale(.996); transition: opacity .28s linear, transform .07s cubic-bezier(.4, 0, 1, 1); }
+.gc-post__work { overflow: hidden; }
+/* the icon: green for a split second, then it fades to white. A page can lengthen the fade (--sv-fade, --sv-fade-ease);
+   unset, it's v4's .5 s, linear. Holding a post v7 sets it slower. */
+.gc-post__save { transition: color var(--sv-fade, .5s) var(--sv-fade-ease, linear); }
+.gc-post__save.flash { color: var(--gc-green); transition: none; }
+.gc-post__save .gc-ico { transition: transform .18s cubic-bezier(.2, .9, .3, 1); }
+.gc-post__save.flash .gc-ico { transform: scale(1.12); transition: none; }
+/* the corner: 34 pt, cut on the diagonal, on the frame, so it holds still while the image moves inside it */
+.sv-cn { position: absolute; z-index: 1; right: 0; top: 0; width: 34px; height: 34px; background: var(--gc-green); pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 100% 100%); opacity: 0; transition: opacity .3s linear; }
+.is-saved .sv-cn { opacity: 1; }

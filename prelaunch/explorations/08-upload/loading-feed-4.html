@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The upload, loading, on the feed, v4</title>
+<!-- 08, the upload's loading on the feed, v4, one phone of three (loading-phones-4.html). Noah, Dec 13, on the desk,
+     on v3: "Looks good though, and this is the kind of one I want to push." And: "Could there be more padding almost?
+     Kind of like buffer between them so that it's not as rigid but a little bit more, you know, fluid. Maybe even the
+     work beneath could slide a little bit before the box is made with a cleaner ease in and out."
+     So, on v3: while yours loads, Mason's post sits a buffer further down (24 pt). When the bar is full, Mason's post
+     starts moving first, a little; then the box drops and Mason's post keeps ahead of it, the gap between them opening
+     and closing, and both land together, softly, where the feed has them. Both on one cleaner curve. The outline draws
+     down the sides with the box, then closes across the foot; the work fades in. 08-upload/loading-4.js.
+     Between runs the whole feed fades out and back in, so nothing jumps when it starts over (in v3, Mason's post
+     jumped back up each time).
+     v3, as it was:
+     08, the upload's loading on the feed, v3, one phone of three (loading-phones-3.html). Noah, Dec 13, on the desk,
+     on v2: "I honestly really like this. It's just that, it shouldn't be taking space until it's fully made. Like, there
+     shouldn't be that gray area with nothing in it until the loading is done and then the box drops down. So if we could
+     just animate that, that would be good."
+     So your work takes no room while it loads: the thin bar sits under your name and title, and Mason's post right
+     under it. When the bar is full, the box drops down as the outline draws down its sides, and Mason's post moves
+     down with it to make room; the outline closes across the foot, and the work fades in. 08-upload/loading-3.js.
+     This replaces v2's kept place (where nothing on the feed moved).
+     v2, as it was:
+     08, the upload's loading on the feed, one phone of three (loading-phones.html). Noah, Dec 13, on the desk, on the
+     loading v1 C, drawn: "this one is really cool, can I see it with the actual phone? With different sized media too,
+     maybe 3 phones side by side".
+     The feed as it is just after you post: your work at the top, under your name and title, Mason's post under it,
+     dimmed as the feed dims every post but the one in focus (35%). While it uploads, your work's place is kept, empty,
+     with the thin green bar along its top, so nothing on the feed moves when it arrives; then C, drawn: the green line
+     draws on down both sides and across the foot, the work fades in inside it, and the outline goes; the save and
+     share come in under it. Then it starts over. 08-upload/loading-2.js.
+       ?w=tall    The Dance, 3 by 4 (Mason's, from the kit)
+       ?w=square  Blue Abstract, square (CC0, kit/img/CREDITS.md)
+       ?w=wide    Tarantula, 3 by 2 (Mason's, from the kit)
+     ?r=a|b|d plays another ending; ?speed=.25 slows it. Each work stands in for yours; the titles and "Just now" are
+     examples. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<style>
+  .lf-next { opacity: .35; } /* the feed dims every post but the one in focus (IMG_0166, IMG_0168) */
+  .lf-mine .gc-post__actions { transition: opacity .3s linear; }
+  .lf-mine.is-up .gc-post__actions { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s"></main>
+<script src="../../kit/screen.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script src="loading-4.js"></script>
+<script>
+const q = new URLSearchParams(location.search), K = (q.get('r') || 'c').toLowerCase(), WK = (q.get('w') || 'tall').toLowerCase();
+const WORKS = {
+  tall: { work: GC.kit + 'img/stand-in-1.jpg', w: 1086, h: 1449, title: 'Study in red, second state', next: 'tarantula' },
+  square: { work: GC.kit + 'img/work-blue-square.jpg', w: 699, h: 699, title: 'Blue, in progress', next: 'dance' },
+  wide: { work: GC.kit + 'img/stand-in-2.jpg', w: 1086, h: 723, title: 'Left panel, first pass', next: 'dance' },
+};
+const W = WORKS[WK] || WORKS.tall;
+const mine = () => ({ id: 'new', who: 'Noah Oh', face: GC.people.noah, title: W.title, time: 'Just now', work: W.work, w: W.w, h: W.h, of: 1, caption: [''], faces: [] });
+const screen = document.getElementById('s');
+screen.innerHTML = `<div data-gc="status" data-time="5:48"></div><div class="gc-scroll" id="fs"><div style="height:117px"></div><div id="slot"></div>${GC.post(GC.posts[W.next])}<div style="height:320px"></div></div><nav data-gc="nav" data-on="home" data-base="../00-as-is/"></nav>`;
+GC.status(screen.querySelector('[data-gc="status"]')); GC.nav(screen.querySelector('nav'));
+screen.querySelector('#fs > .gc-post').classList.add('lf-next');
+screen.querySelector('#fs').style.overflow = 'hidden'; // it plays; nothing to scroll
+const holder = document.getElementById('slot');
+const wait = (t) => new Promise((ok) => setTimeout(ok, LOADING.ms(t)));
+
+const fs = document.getElementById('fs'), next = fs.querySelector('.lf-next');
+const once = async () => {
+  holder.innerHTML = GC.post(mine());
+  const post = holder.firstElementChild;
+  post.classList.add('lf-mine', 'is-up');
+  post.querySelector('.gc-post__caption').remove();
+  post.querySelector('.gc-post__bar').remove(); // one work, so no carousel bar (Dec 13)
+  post.style.marginBottom = '47.67px'; // the feed's gap between posts
+  // v4: no room until it's made, and Mason's post a buffer further down while it loads
+  const s = LOADING.slot(post.querySelector('.gc-post__work'), { next, buffer: 24 });
+  // the whole feed fades in, already in place, so nothing moves but the drop
+  await fs.animate([{ opacity: 0 }, { opacity: 1 }], { duration: LOADING.ms(420), fill: 'forwards' }).finished;
+  await wait(500);
+  await LOADING.fill(s.line.firstElementChild, { duration: 3000 }).finished;
+  await wait(180);
+  await LOADING.form(s, K);
+  post.classList.remove('is-up');
+  await wait(2400);
+  await fs.animate([{ opacity: 1 }, { opacity: 0 }], { duration: LOADING.ms(420), fill: 'forwards' }).finished;
+  await wait(300);
+};
+if (q.get('demo') !== '0') (async () => { for (;;) await once(); })(); // ?demo=0 holds it still
+</script>
+</body>
+</html>

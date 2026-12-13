@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A chat with Kyle · as it is</title>
+<!-- A chat with Kyle in the TestFlight build, Dec 11 (IMG_0164). Live: type and press return, or the send pill, and it
+     goes up as a green bubble. Back goes to Messages. [?] How the send pill looks once there's something to send. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+</head>
+<body>
+<main class="gc-screen">
+  <div data-gc="status" data-time="5:47"></div>
+  <div class="gc-head"><a class="gc-head__back" href="messages.html" aria-label="Back"><i data-gc-icon="back"></i></a><div class="gc-head__title">Kyle Morais</div></div>
+  <div class="gc-scroll" id="thread" style="top:107px;bottom:90px;padding:25.96px var(--gc-edge) 20px">
+    <div class="gc-chat__time">17:21</div>
+    <div class="gc-bubbles" id="bubbles" style="margin-top:10.04px">
+      <div class="gc-bubble">Hello</div>
+      <div class="gc-bubble">Testing messages</div>
+    </div>
+  </div>
+  <form class="gc-input" id="say" autocomplete="off">
+    <button type="button" class="gc-input__photo" aria-label="Add a photo"><i data-gc-icon="photo"></i></button>
+    <input class="gc-input__field" id="words" placeholder="Enter Message" enterkeyhint="send">
+    <button class="gc-input__send" aria-label="Send"><i data-gc-icon="send"></i></button>
+  </form>
+</main>
+<script src="../../kit/screen.js"></script>
+<script>
+  const f = document.getElementById('say'), w = document.getElementById('words'), b = document.getElementById('bubbles'), t = document.getElementById('thread');
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = w.value.trim(); if (!v) return;
+    const d = document.createElement('div'); d.className = 'gc-bubble'; d.textContent = v; b.append(d);
+    w.value = ''; t.scrollTop = t.scrollHeight;
+  });
+</script>
+</body>
+</html>

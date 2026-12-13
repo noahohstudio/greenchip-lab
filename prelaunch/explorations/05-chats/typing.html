@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Typing indicator, v1</title>
+<!-- 05, Chats, the typing indicator, v1. Noah, Dec 13, on the desk, choosing Chats v2 B: "Looks good. Let's just go with
+     this and then share it. The only thing we need to kind of work on now is the typing indicator. So let's go with this
+     for the appear, but the typing indicator is something we have to workshop. So yeah, approve this for chats, but open
+     another shelf called typing indicator, and then let's decide how it looks like." From Noah's ask of Dec 12, in chat:
+     "Also, just creating subtle animation within chats, and how chats are received, along with typing animations. What
+     does it look like when a user on the other end is typing?"
+     The chat is Chats v2 B as approved: what you send fades in and rises 2 px; what they send opens out of the bubble
+     that showed them typing. Only the bubble that shows them typing changes. Each is the bubble's own grey, the size of
+     one line or less, and opens into their message the same way.
+       ?r=a  Three dots, as v2 B has them: they light one after another. To compare.
+       ?r=b  One dot. A single dot that breathes, slowly, in a round bubble.
+       ?r=c  The bubble alone. No dots: the bubble's grey lifts a little and settles, like a breath.
+       ?r=d  A stroke. A short line is drawn across the bubble and lifted from where it began, like a pen, again and again.
+     The loop has the edge case in it: they start typing, stop without sending (the bubble fades, then its row closes),
+     and start again; then their message comes. (v1 tried two more: their next message out of focus, widening as they
+     write, and "typing" under their name at the top; v2 B left both, since the bubble is what opens into the message.)
+     It plays by itself until you touch it; ?demo=0 to stop that. Then type and send, and Kyle answers. "Hello" and
+     "Testing messages" at 17:21 are the build's; every other message and both times above them are examples. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<style>
+  .ch-thread { top: 107px; bottom: 90px; touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; }
+  .ch-list { position: relative; padding: 25.96px var(--gc-edge) 20px; }
+  /* a row per message; the message sits at the row's foot, so it stays where it lands while the row opens above it */
+  .ch-row { display: flex; justify-content: flex-end; align-items: flex-end; margin-top: 3px; }
+  .ch-row:first-child { margin-top: 0; }
+  .ch-row.is-in { justify-content: flex-start; }
+  .ch-row.is-turn { margin-top: 9px; }
+  .ch-row.is-time { justify-content: center; margin: 22px 0 7px; }
+  .ch-row.is-time:first-child { margin-top: 0; }
+  /* a note under a work, as In your inbox v3 spaces it */
+  .ch-row.is-after-work { margin-top: 14px; }
+  .ch-row .gc-bubble { transform-origin: 100% 100%; white-space: pre-line; }
+  .ch-row .gc-bubble--in { transform-origin: 0 100%; }
+  .ch-w { display: inline-block; }
+
+  /* their typing: three dots in their bubble, fading one after another */
+  .ch-dots { display: flex; align-items: center; gap: 4px; }
+  .ch-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--gc-grey-2); opacity: .35; animation: ch-wave 1.2s ease-in-out infinite; }
+  .ch-dots i:nth-child(2) { animation-delay: .16s; }
+  .ch-dots i:nth-child(3) { animation-delay: .32s; }
+  @keyframes ch-wave { 0%, 60%, 100% { opacity: .35; } 30% { opacity: 1; } }
+  /* B: one dot, breathing, in a round bubble */
+  .ch-one { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 35.33px; padding-left: 0; padding-right: 0; }
+  .ch-one i { width: 8px; height: 8px; border-radius: 50%; background: var(--gc-grey-2); animation: ch-breathe 1.6s ease-in-out infinite; }
+  @keyframes ch-breathe { 0%, 100% { transform: scale(.7); opacity: .4; } 50% { transform: scale(1); opacity: 1; } }
+  /* C: the bubble alone, its grey lifting and settling. D: a stroke, drawn and lifted. Both the dots' size. */
+  .ch-empty, .ch-stroke { position: relative; }
+  .ch-empty i, .ch-stroke i { visibility: hidden; animation: none; }
+  .ch-empty::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--gc-off-white); opacity: 0; animation: ch-lift 1.8s ease-in-out infinite; }
+  @keyframes ch-lift { 0%, 100% { opacity: 0; } 50% { opacity: .08; } }
+  .ch-empty.is-going::after { animation: none; opacity: 0; }
+  .ch-stroke b { position: absolute; left: 14px; right: 14px; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--gc-grey-2); animation: ch-write 1.5s cubic-bezier(.45, 0, .3, 1) infinite; }
+  @keyframes ch-write { 0% { clip-path: inset(0 100% 0 0); } 45% { clip-path: inset(0 0 0 0); } 80%, 100% { clip-path: inset(0 0 0 100%); } }
+
+  /* a photo: square cornered, as a work is */
+  .ch-photo { display: block; overflow: hidden; background: var(--gc-send); transform-origin: 100% 100%; }
+  .is-in .ch-photo { transform-origin: 0 100%; }
+  .ch-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* a post: as In your inbox v3 sets a work sent to you, the work square at 220, its title and artist on one line */
+  .ch-post { display: block; width: 220px; color: var(--gc-off-white); text-decoration: none; transform-origin: 100% 100%; }
+  .ch-post__w { display: block; width: 220px; overflow: hidden; background: var(--gc-send); }
+  .ch-post__w img { display: block; width: 220px; height: 100%; object-fit: cover; }
+  .ch-post__l { display: block; margin-top: 8px; width: 220px; font-size: 15px; line-height: 19px; letter-spacing: -0.037em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s">
+  <div data-gc="status" data-time="5:47"></div>
+  <div class="gc-head"><a class="gc-head__back" href="../00-as-is/messages.html" aria-label="Back"><i data-gc-icon="back"></i></a><div class="gc-head__title">Kyle Morais</div></div>
+  <div class="gc-scroll ch-thread" id="thread"><div class="ch-list" id="list"></div></div>
+  <form class="gc-input" id="say" autocomplete="off">
+    <button type="button" class="gc-input__photo" id="photo" aria-label="Add a photo"><i data-gc-icon="photo"></i></button>
+    <input class="gc-input__field" id="words" placeholder="Enter Message" enterkeyhint="send">
+    <button class="gc-input__send" aria-label="Send"><i data-gc-icon="send"></i></button>
+  </form>
+</main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script>
+const q = new URLSearchParams(location.search), E = '';
+const R = 'c', TYR = (q.get('r') || 'a').toLowerCase(); // the motion is v2 B's; ?r= is the indicator
+const thread = document.getElementById('thread'), list = document.getElementById('list');
+const field = document.getElementById('words'), form = document.getElementById('say');
+const EASE = 'cubic-bezier(.25, .8, .3, 1)';
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+// ── the motion. A: a soft press in, v1's morph as it was. C: a fade and a 2 px rise, the morph a touch slower.
+const M = R === 'a'
+  ? { grow: 260, inKf: [{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'scale(1)' }], inMs: 420, inEase: 'cubic-bezier(.22, .7, .25, 1)',
+      morph: 280, morphEase: EASE, fill: 200, fillAt: 170 }
+  : { grow: 320, inKf: [{ opacity: 0, transform: 'translateY(2px)' }, { opacity: 1, transform: 'none' }], inMs: 340, inEase: 'cubic-bezier(.3, .6, .3, 1)',
+      morph: 360, morphEase: 'cubic-bezier(.3, .7, .3, 1)', fill: 260, fillAt: 220 };
+
+// ── the pictures: the kit's own
+const D = GC.posts.dance, T = GC.posts.tarantula;
+const PHOTOS = [
+  { src: T.work, w: 200, h: Math.round(200 * T.h / T.w) },           // Tarantula, the install
+  { src: D.work, w: 200, h: 200, z: 2.6, at: '16% 17%' },            // a detail of The Dance: the red and the green at its top
+];
+
+// ── the thread: the build's two at 17:21, and examples above them
+const HISTORY = [
+  { t: '15:31' },
+  { in: 1, w: 'Studio is open late tonight if you want to paint' },
+  { w: 'Might come by after 8' },
+  { in: 1, w: 'I’ll leave the side door open' },
+  { t: '15:48' },
+  { in: 1, w: 'Are you coming to the crit on Thursday?' },
+  { w: 'Yes' },
+  { w: 'Bringing the two small ones' },
+  { in: 1, w: 'Good. Bring the blue one too' },
+  { in: 1, w: 'People kept asking about it' },
+  { w: 'It’s not done' },
+  { w: 'That might be the point though' },
+  { in: 1, w: 'Exactly. Half finished is the whole idea' },
+  { t: '16:02' },
+  { in: 1, w: 'Did you see Mason’s new one?' },
+  { w: 'The Dance? Just now' },
+  { w: 'The red at the top is doing a lot' },
+  { in: 1, w: 'Agreed. I left him a note on the colors' },
+  { in: 1, w: 'Curious what you think of the balance' },
+  { w: 'The left side feels heavier to me, but I think I like that it does' },
+  { in: 1, w: 'Same. Tell him' },
+  { t: '17:21' },
+  { w: 'Hello' },
+  { w: 'Testing messages' },
+];
+const ANSWERS = ['Ha, fair', 'Send me a photo of it', 'Tomorrow works', 'Let me look tonight', 'Yes'];
+// the edge case's paragraphs: examples
+const LONG_ME = 'Okay, so I tried what you said about the left side. I took the red down and let the blue carry more of it, and now the whole thing leans the other way. Not sure if that’s better or just different.';
+const LONG_KYLE = 'Different is good. The left side was carrying everything before, and your eye had nowhere to go once it got there. Now it moves. I’d look at where it ends up, though: right now it lands on that bottom corner and stops, and the corner isn’t doing enough to earn it.\n\nTwo things I’d try before Thursday. First, the blue band through the middle. It’s the same value as the ground around it, so from across the room it disappears and the painting splits in two. Push it a step darker, or cut into it with something warm so it holds the halves together. Second, the drips at the top. I know they’re the most alive part for you, but next to how deliberate everything else is now they read as an accident. Either commit to them across the top, or paint them out.\n\nBring it as it is, though. Half finished is the whole point of the crit, and people will have more to say about this version than the last one. I’d rather hear what Mason makes of the blue than guess. If you want, come by Wednesday night and we can hang it next to the small ones and see how it sits in a row. I’ll be at the studio until late.\n\nAnd give it a title this time. Untitled is doing it no favours.';
+
+let lastWho = null;
+const inner = (m) => {
+  if (m.img) return `<div class="ch-photo" style="width:${m.img.w}px;height:${m.img.h}px"><img src="${m.img.src}" alt="" style="${imgStyle(m.img)}"></div>`;
+  if (m.post) return postHTML(m.post);
+  return `<div class="gc-bubble${m.in ? ' gc-bubble--in' : ''}"><span class="ch-w">${m.w}</span></div>`;
+};
+// a photo's picture: cover, or a detail of it, z times as large about a point
+const imgStyle = (i) => (i.z ? `transform:scale(${i.z});transform-origin:${i.at}` : `object-position:${i.pos || '50% 50%'}`);
+const postH = (p) => Math.round(220 * p.h / p.w);
+const postHTML = (p) => `<a class="ch-post" href="../00-as-is/feed.html"><span class="ch-post__w" style="height:${postH(p)}px"><img src="${p.work}" alt="${p.title}"></span><span class="ch-post__l">${p.title}, ${p.who}</span></a>`;
+const mkRow = (m, html) => {
+  const r = document.createElement('div');
+  if (m.t) { r.className = 'ch-row is-time'; r.innerHTML = `<div class="gc-chat__time">${m.t}</div>`; lastWho = null; return r; }
+  const who = m.in ? 'in' : 'me';
+  r.className = 'ch-row' + (m.in ? ' is-in' : '') + (m.after ? ' is-after-work' : lastWho && lastWho !== who ? ' is-turn' : '');
+  r.innerHTML = html || inner(m);
+  lastWho = who;
+  return r;
+};
+const build = () => { list.innerHTML = ''; lastWho = null; HISTORY.forEach((m) => list.append(mkRow(m))); };
+build();
+
+// ── the scroll: the thread scrolls under the finger, and each row follows on its own spring (v1's)
+const maxS = () => thread.scrollHeight - thread.clientHeight;
+let over = 0, overV = 0, drag = null, vel = 0, mom = false, thumb = null, stick = 0, raw = 0;
+const rubber = (x) => { const d = thread.clientHeight; return Math.sign(x) * (1 - 1 / (Math.abs(x) * .55 / d + 1)) * d; };
+// where the thread holds while something opens: its foot, or, for a message taller than the thread, that message's start
+let pin = null;
+const tall = (h) => h > thread.clientHeight - 80;
+const holdAt = () => (pin && pin.isConnected ? Math.min(maxS(), pin.offsetTop - 14) : maxS());
+const settle = () => { thread.scrollTop = holdAt(); };
+const hold = (anim, row) => { pin = row || null; stick++; anim.finished.catch(() => {}).then(() => { stick--; if (!drag) settle(); }); };
+const atFoot = (slack = 0) => thread.scrollTop > maxS() - slack - 60;
+const local = (clientY) => clientY - thread.getBoundingClientRect().top;
+const dragStart = (y) => { mom = false; overV = 0; drag = { y, s: [[performance.now(), 0]] }; raw = thread.scrollTop + over / .55; thumb = y; };
+const dragMove = (y) => {
+  if (!drag) return;
+  raw -= y - drag.y; drag.y = y; thumb = y;
+  const c = Math.min(Math.max(raw, 0), maxS());
+  thread.scrollTop = c; over = rubber(raw - c);
+  const now = performance.now(); drag.s.push([now, raw]); while (drag.s.length > 2 && now - drag.s[0][0] > 90) drag.s.shift();
+};
+const dragEnd = () => {
+  if (!drag) return;
+  const s = drag.s, a = s[0], b = s[s.length - 1]; drag = null;
+  if (over) return; // past an end: it springs back
+  const dt = b[0] - a[0]; vel = dt > 8 ? Math.max(-4, Math.min(4, (b[1] - a[1]) / dt)) : 0;
+  mom = Math.abs(vel) > .05;
+};
+thread.addEventListener('pointerdown', (e) => { if (e.button) return; thread.setPointerCapture(e.pointerId); dragStart(local(e.clientY)); pin = null; });
+thread.addEventListener('pointermove', (e) => { if (drag) dragMove(local(e.clientY)); else thumb = local(e.clientY); });
+thread.addEventListener('pointerup', dragEnd);
+thread.addEventListener('pointercancel', dragEnd);
+
+const Z = .68;
+let last = performance.now();
+const tick = (now) => {
+  const dtms = Math.min(34, now - last); last = now;
+  const max = maxS();
+  if (!drag && stick > 0) thread.scrollTop = holdAt();
+  if (mom) {
+    vel *= Math.pow(.998, dtms);
+    const next = thread.scrollTop + vel * dtms;
+    if (next < 0 || next > max) { thread.scrollTop = next < 0 ? 0 : max; overV = vel * 1000; mom = false; }
+    else { thread.scrollTop = next; if (Math.abs(vel) < .02) mom = false; }
+  }
+  // past an end, it comes back: a spring, critically damped
+  if (!drag && (over || overV)) {
+    const k = 246, c = 2 * Math.sqrt(k), dt = dtms / 1000;
+    for (let i = 0; i < 4; i++) { overV += (-k * over - c * overV) * dt / 4; over += overV * dt / 4; }
+    if (Math.abs(over) < .1 && Math.abs(overV) < 2) { over = 0; overV = 0; }
+  }
+  const st = thread.scrollTop, target = st + over, th = thumb == null ? thread.clientHeight - 40 : thumb;
+  const steps = Math.ceil(dtms / 2), h = dtms / 1000 / steps;
+  const rows = [...list.children], ys = rows.map((r) => r.offsetTop + r.offsetHeight / 2); // read every row, then write
+  rows.forEach((r, n) => {
+    const y = ys[n] - st, d = Math.min(1, Math.abs(y - th) / 460);
+    const w = 420 * Math.pow(55 / 420, d); // stiff by the thumb, looser further off
+    if (r._s == null) { r._s = target; r._v = 0; }
+    for (let i = 0; i < steps; i++) { r._v += (w * w * (target - r._s) - 2 * Z * w * r._v) * h; r._s += r._v * h; }
+    const lag = target - r._s, off = 30 * Math.tanh(lag / 30) - over;
+    r.style.transform = Math.abs(off) < .05 ? '' : `translateY(${off.toFixed(2)}px)`;
+  });
+  requestAnimationFrame(tick);
+};
+requestAnimationFrame((t) => { last = t; thread.scrollTop = maxS(); requestAnimationFrame(tick); });
+
+// ── a row opens above its message, and the thread makes room
+// what you send takes you to it; what comes in does only if you're already at the foot
+const grow = (r, mine, ms = M.grow) => {
+  const h = r.offsetHeight, m = parseFloat(getComputedStyle(r).marginTop);
+  const foot = mine || atFoot(h + m);
+  const a = r.animate([{ height: '0px', marginTop: '0px' }, { height: h + 'px', marginTop: m + 'px' }], { duration: ms, easing: EASE });
+  if (foot) { hold(a, tall(h) ? r : null); settle(); }
+  return a;
+};
+const measure = (text) => {
+  const g = document.createElement('div'); g.className = 'gc-bubble gc-bubble--in'; g.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:pre-line';
+  g.textContent = text; list.append(g); const b = g.getBoundingClientRect(); g.remove(); return { w: b.width, h: b.height };
+};
+
+// ── sent: a message, a photo or a post. m: {w} | {img} | {post}, and after: true for a note under a work
+const send = (m) => {
+  if (typeof m === 'string') m = { w: m };
+  const r = mkRow(m); r.dataset.new = 1; list.append(r); grow(r, true);
+  r.firstElementChild.animate(M.inKf, { duration: M.inMs, delay: 90, easing: M.inEase, fill: 'backwards' });
+  return r;
+};
+
+// ── they're typing: the bubble the morph opens, four ways
+const DOTS = '<i></i><i></i><i></i>';
+const IND = {
+  a: `<div class="gc-bubble gc-bubble--in ch-dots">${DOTS}</div>`,
+  b: '<div class="gc-bubble gc-bubble--in ch-one"><i></i></div>',
+  c: `<div class="gc-bubble gc-bubble--in ch-dots ch-empty">${DOTS}</div>`,
+  d: `<div class="gc-bubble gc-bubble--in ch-dots ch-stroke"><b></b>${DOTS}</div>`,
+}[TYR] || `<div class="gc-bubble gc-bubble--in ch-dots">${DOTS}</div>`;
+let TY = null;
+const typing = () => {
+  if (TY) return TY;
+  const r = mkRow({ in: 1 }, IND);
+  r.dataset.new = 1; list.append(r); grow(r);
+  const b = r.firstElementChild;
+  b.animate(M.inKf, { duration: R === 'a' ? 320 : M.inMs, delay: 90, easing: R === 'a' ? EASE : M.inEase, fill: 'backwards' });
+  return (TY = { r, b });
+};
+// they stop without sending: the bubble fades, then its row closes
+const pauseTyping = async () => {
+  if (!TY) return; const t = TY; TY = null;
+  await t.b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, easing: 'linear', fill: 'forwards' }).finished;
+  const h = t.r.offsetHeight, m = parseFloat(getComputedStyle(t.r).marginTop);
+  const a = t.r.animate([{ height: h + 'px', marginTop: m + 'px' }, { height: '0px', marginTop: '0px' }], { duration: M.grow, easing: EASE, fill: 'forwards' });
+  if (atFoot(h + m)) hold(a);
+  await a.finished.catch(() => {}); t.r.remove();
+  const L = list.lastElementChild; lastWho = !L || L.classList.contains('is-time') ? null : L.classList.contains('is-in') ? 'in' : 'me';
+};
+const stopTyping = () => {
+  if (!TY) return; const t = TY; TY = null;
+  t.r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' }).onfinish = () => t.r.remove();
+};
+
+// ── received: the bubble that was typing opens to what came, in place: a message's size, a photo's or a work's frame
+const receive = (m) => new Promise((done) => {
+  if (typeof m === 'string') m = { w: m };
+  const t = TY || typing(); TY = null;
+  const b = t.b, r = t.r, from = b.getBoundingClientRect();
+  const media = !!(m.img || m.post);
+  const to = m.img ? { w: m.img.w, h: m.img.h } : m.post ? { w: 220, h: postH(m.post) } : measure(m.w);
+  const open = () => {
+    b.getAnimations().forEach((a) => a.cancel());
+    b.className = 'gc-bubble gc-bubble--in';
+    b.style.cssText = `box-sizing:border-box;width:${from.width}px;height:${from.height}px` + (media ? ';padding:0;overflow:hidden;min-height:0;max-width:none' : '');
+    if (media) {
+      const src = m.img ? m.img.src : m.post.work;
+      b.innerHTML = `<img src="${src}" alt="" style="display:block;width:${to.w}px;height:${to.h}px;object-fit:cover;${m.img ? imgStyle(m.img) : ''};opacity:0">`;
+    } else b.innerHTML = `<span class="ch-w" style="opacity:0;display:block;width:${to.w - 26}px">${m.w}</span>`; // at its final width, so it wraps as it will
+    const fillEl = b.firstElementChild;
+    let fillA;
+    const kf = [{ width: from.width + 'px', height: from.height + 'px' }, { width: to.w + 'px', height: to.h + 'px' }];
+    if (media) { kf[0].borderRadius = '17.67px'; kf[1].borderRadius = '0px'; } // a photo's corners square as it opens
+    const size = b.animate(kf, { duration: M.morph, easing: M.morphEase, fill: 'forwards' });
+    if (atFoot(to.h)) hold(size, tall(to.h) ? r : null);
+    fillA = fillEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: M.fill, delay: M.fillAt, easing: 'linear', fill: 'forwards' });
+    // a post waits for its work to be fully in before it becomes the post
+    Promise.all([size.finished, m.post ? fillA.finished : null]).catch(() => {}).then(() => {
+      if (m.post) {
+        // the work is in: it becomes the post, and its title line opens under it
+        const p = m.post, a = document.createElement('div'); a.innerHTML = postHTML(p); const post = a.firstElementChild;
+        b.getAnimations().forEach((x) => x.cancel()); b.replaceWith(post);
+        const l = post.querySelector('.ch-post__l');
+        const la = l.animate([{ height: '0px', marginTop: '0px' }, { height: '19px', marginTop: '8px' }], { duration: M.grow, easing: EASE });
+        l.animate([{ opacity: 0 }, { opacity: 1 }], { duration: M.fill, delay: 80, easing: 'linear', fill: 'backwards' });
+        if (atFoot(40)) hold(la);
+        la.onfinish = () => done();
+        return;
+      }
+      setTimeout(() => {
+        fillEl.getAnimations().forEach((x) => x.cancel()); b.getAnimations().forEach((x) => x.cancel());
+        if (m.img) { b.className = 'ch-photo'; b.style.cssText = `width:${to.w}px;height:${to.h}px`; fillEl.style.cssText = imgStyle(m.img); }
+        else { b.style.cssText = ''; fillEl.style.cssText = ''; }
+        if (!drag && stick === 0 && atFoot(40)) settle();
+        done();
+      }, 300);
+    });
+  };
+  // the dots go, then the bubble opens
+  b.querySelectorAll('i, b').forEach((i) => i.animate([{ opacity: getComputedStyle(i).opacity }, { opacity: 0 }], { duration: 120, fill: 'forwards' }));
+  b.classList.add('is-going'); // C: the lift stops
+  setTimeout(open, 120);
+});
+// a note that comes with a work: sent with it, so it comes in quietly under it, no typing
+const arrive = (m) => {
+  const r = mkRow(Object.assign({ in: 1 }, m)); r.dataset.new = 1; list.append(r); grow(r);
+  r.firstElementChild.animate([{ opacity: 0, transform: 'translateY(2px)' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: 90, easing: 'cubic-bezier(.3, .6, .3, 1)', fill: 'backwards' });
+  return r;
+};
+
+// ── live: type and send, or send a photo, and Kyle answers
+let answering = false, nth = 0, pix = 0;
+const answer = async () => {
+  if (answering) return; answering = true;
+  await wait(900); typing(); await wait(1700); await receive(ANSWERS[nth++ % ANSWERS.length]); answering = false;
+};
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = field.value.trim(); if (!v) return;
+  field.value = ''; field.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 });
+  send(v); answer();
+});
+document.getElementById('photo').addEventListener('click', () => { send({ img: PHOTOS[pix++ % PHOTOS.length] }); answer(); });
+
+// ── it plays by itself until a hand takes over
+const type = async (text) => { for (let i = 0; i <= text.length; i++) { field.value = text.slice(0, i); await DEMO.sleep(60); } };
+const flick = async (x, y0, y1, ms) => { // screen coordinates; the finger speeds up, so it lets go moving
+  DEMO.at(x, y0); await DEMO.sleep(240); DEMO.down(); dragStart(y0 - 107); pin = null;
+  const t0 = performance.now();
+  for (;;) { const k = Math.min(1, (performance.now() - t0) / ms), y = y0 + (y1 - y0) * k * k; DEMO.at(x, y); dragMove(y - 107); if (k >= 1) break; await DEMO.sleep(16); }
+  dragEnd(); DEMO.up(); await DEMO.sleep(200); DEMO.hide();
+};
+const reset = async () => {
+  if (!list.querySelector('[data-new]')) return;
+  // the fade out is held only until the fade in takes over, so the thread isn't left at nothing after the first loop
+  // (fixed Dec 13: from the second loop on it stayed blank)
+  const out = thread.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }); await out.finished;
+  build(); TY = null; pin = null; over = 0; overV = 0; mom = false; thumb = null; field.value = '';
+  thread.scrollTop = maxS();
+  thread.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 }); out.cancel();
+};
+const tapSend = (text) => DEMO.tap(360, 813, () => { field.value = ''; send(text); }); // the ghost's own, so the answers are the loop's
+DEMO.onstop = () => { if (TY) stopTyping(); drag = null; };
+
+const LOOPS = {
+  // you ask; they start typing, stop, start again, and answer; then once more
+  '': async () => {
+    await DEMO.tap(190, 814);
+    await type('Around tomorrow?');
+    await DEMO.sleep(250);
+    await tapSend('Around tomorrow?');
+    await DEMO.sleep(900);
+    typing(); await DEMO.sleep(1800);
+    await pauseTyping(); await DEMO.sleep(1300);
+    typing(); await DEMO.sleep(1700);
+    await receive('Yes, after 3');
+    await DEMO.sleep(500);
+    typing(); await DEMO.sleep(1300);
+    await receive('Come by the studio');
+    await DEMO.sleep(2400);
+  },
+};
+DEMO.loop(async () => {
+  await reset();
+  await DEMO.sleep(500);
+  await (LOOPS[E] || LOOPS[''])();
+}, 600, 16000);
+</script>
+</body>
+</html>

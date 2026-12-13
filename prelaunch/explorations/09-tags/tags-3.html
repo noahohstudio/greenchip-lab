@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tags, v3</title>
+<!-- 09, Tags, v3, for Kyle. Noah, Dec 12, in chat: "we could add "series" to tags."
+     Series joins the presets, after Wip, Research and Talk. On Mason's page it's on Tarantula, which his caption calls
+     "1/3 of a triptych". It shows on the work as any tag does, in the filter row where it fits, and in More's sheet with
+     every tag. Choose it and you see the works in a series.
+     The rest as v2 (tags-2.html), from Noah's note of Dec 12: "for the edge case that there are multiple tag filters,
+     more than say 4, lets have a "more" pill for more filters. Maybe this is a simple overlay?" The row keeps All and
+     the first tags that fit, four at most; More takes the rest, and a tag chosen there takes More's place, on.
+       ?r=a  Pills under the caption, and pills to filter, More a pill.
+       ?r=b  Pills on the work itself, at its foot; pills to filter, More a pill.
+       ?r=c  Words after the time; the filter as words, More a word. The sheet is the same in all three.
+     It plays by itself until you touch it; ?demo=0 to stop that.
+     Mason as an artist with eight tags is an example, and so is every tag on his works: Wip, Research, Talk and Series
+     are Noah's words, Study, Finished, Process and Show are examples. The sheet's heading, Tags, is an example.
+     `[?]` Whether a Series tag names its series, say "Series: Plaster", or is the word alone (as here). `[?]` Four in
+     the row before More. `[?]` Which tags ask for feedback (Wip and Talk here). `[?]` Whether the filter shows only the
+     tags an artist uses (as here) or every preset. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<link rel="stylesheet" href="tags-3.css">
+<style>
+  #works .gc-post { transition: none; }
+  .tg-list { transition: opacity .18s linear; }
+  .tg-list.is-out { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s">
+  <div data-gc="status" data-time="5:48"></div>
+  <div class="gc-scroll" id="page">
+    <img class="gc-cover" src="../../kit/img/stand-in-3.jpg" alt="Mason Webb">
+    <div class="gc-profile__top">
+      <div class="gc-profile__name">Mason Webb</div>
+      <div class="gc-pills"><button class="gc-pill">Message</button><button class="gc-pill">Connect</button></div>
+    </div>
+    <p class="gc-profile__bio">Mason Webb,&nbsp; B.1994 Grew up in both Carefree,<br>Arizona and Atlanta, Georgia, two regions with<br>distinct topographies, cultural traditions, and hi<span class="gc-cut">...</span><br><span class="gc-profile__more">more</span></p>
+    <div class="gc-profile__rule"></div>
+    <div class="gc-profile__works">Works</div>
+    <div id="filter"></div>
+    <div class="tg-list" id="works"></div>
+    <div style="height:160px"></div>
+  </div>
+  <nav data-gc="nav" data-on="home" data-base="../00-as-is/"></nav>
+</main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script src="tags-3.js"></script>
+<script>
+const q = new URLSearchParams(location.search), R = (q.get('r') || 'a').toLowerCase();
+const screen = document.getElementById('s'), page = document.getElementById('page'), list = document.getElementById('works');
+const WORKS = [Object.assign({}, GC.posts.dance, { href: null, tags: ['wip', 'talk', 'study', 'process'] }), Object.assign({}, GC.posts.tarantula, { href: null, tags: ['research', 'series', 'finished', 'show'] })];
+list.innerHTML = WORKS.map(GC.post).join('');
+// each work shows its tags
+list.querySelectorAll('.gc-post').forEach((post, i) => {
+  const t = WORKS[i].tags; post.dataset.tags = t.join(' ');
+  if (R === 'a') post.querySelector('.gc-post__caption').insertAdjacentHTML('afterend', TAGS.show(t, 'a'));
+  else if (R === 'b') post.querySelector('.gc-post__work').insertAdjacentHTML('beforeend', TAGS.show(t, 'b'));
+  else post.querySelector('.gc-post__title').insertAdjacentHTML('beforeend', TAGS.show(t, 'c'));
+});
+// the tags he uses, in the presets' order, to narrow his works
+const used = TAGS.presets.map((p) => p.k).filter((k) => WORKS.some((w) => w.tags.includes(k)));
+let busy = null;
+const show = (k) => {
+  clearTimeout(busy); list.classList.add('is-out');
+  busy = setTimeout(() => {
+    list.querySelectorAll('.gc-post').forEach((p) => { p.style.display = !k || p.dataset.tags.split(' ').includes(k) ? '' : 'none'; });
+    const vis = [...list.querySelectorAll('.gc-post')].filter((p) => p.style.display !== 'none');
+    vis.forEach((p, i) => { p.style.marginTop = i ? '' : '0'; });
+    list.classList.remove('is-out');
+  }, 190);
+};
+const filter = TAGS.filter(document.getElementById('filter'), used, show, { words: R === 'c', host: screen });
+
+// ── it plays by itself until a hand takes over
+const at = (el) => { const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 }; };
+const tapEl = async (el) => { const p = at(el); await DEMO.tap(p.x, p.y, () => el.click()); };
+const scrollTo = async (y) => { DEMO.at(200, 640); DEMO.down(); const y0 = page.scrollTop, t0 = performance.now(), T = 620;
+  for (;;) { const k = Math.min(1, (performance.now() - t0) / T), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; page.scrollTop = y0 + (y - y0) * e; DEMO.at(200, 640 - (y - y0) * e * .5); if (k >= 1) break; await DEMO.sleep(16); }
+  DEMO.up(); await DEMO.sleep(120); DEMO.hide(); };
+DEMO.loop(async () => {
+  filter.reset(); show(null); page.scrollTop = 0;
+  await DEMO.sleep(900);
+  await scrollTo(document.getElementById('filter').offsetTop - 150);
+  await DEMO.sleep(700);
+  // Series, from the row if it fits there, from More's sheet if not
+  const fromMore = async (k) => { await tapEl(filter.more()); await DEMO.sleep(1300); const sh = filter.sheet(); if (sh) await tapEl(sh.sh.querySelector(`[data-tag="${k}"]`)); };
+  if (filter.inRow().includes('series')) await tapEl(filter.el('series')); else await fromMore('series');
+  await DEMO.sleep(2200);
+  await fromMore(filter.inRow().includes('process') ? 'show' : 'process');
+  await DEMO.sleep(2400);
+  await tapEl(filter.el(null)); await DEMO.sleep(1400);
+  await scrollTo(0); await DEMO.sleep(600);
+}, 800, 14000);
+</script>
+</body>
+</html>

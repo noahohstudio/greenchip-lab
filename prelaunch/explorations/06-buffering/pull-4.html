@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pull to refresh, v4</title>
+<!-- 06, Pull to refresh with the logo, v4: the final icon (the icon alone v5, mark-5.js) put into the refresh. Noah,
+     Dec 13, in chat: "Some final notes on the icon morphing, but after that's done, we can use that to do the load
+     screen, the overscroll." And on the desk, on the icon alone v4: "Let's have very little bounce with the circle. So
+     like it can be there, but it should be part of the, you know, the curve of the square turning into the circle,
+     not a separate action". So v3 as it was, on the final icon, and the circle no longer presses and stretches on its
+     own when the pull reaches the point; its give is in the square's rounding, which the pull draws.
+     Pull the feed down. The green square comes in with the pull; past halfway its corners round, swelling a touch,
+     and at the point where letting go refreshes it's a circle, the same size (with a light haptic where the browser
+     allows). Let go: the circle is the head, and the rest of the mark grows out of it, the dip pinching in and the
+     slit cut last; the eye appears and pulses, once every 1.3 s, for as long as the loading lasts. Loaded: the eye
+     closes, the mark goes back into the circle and the square, and the square goes as the feed settles back. Let go
+     before the point, and it all goes back the way it came.
+     It plays by itself until you touch it; ?demo=0 to stop that. ?load=<ms> sets how long the loading lasts (3200).
+     v3 (pull-3.html, on mark.js) stays as it was.
+     v3, as it was:
+06, Pull to refresh with the logo, v3: the icon alone v4 put into the refresh. Noah, Dec 13, on the desk, on the
+     icon alone v3: "Nice! Let's try this for the refresh." And, on the same note: "The square shouldn't resize to the
+     circle. It should just become a circle at its current size, and then that circle should morph into the icon."
+     "I think to symbolize buffering, the circle within the icon, like the hole in it, could kind of like pulsate to
+     mimic like some action being done. So whenever we're loading or, you know, the buffer is happening, as it's
+     happening, maybe the inside pulsates a little."
+     Pull the feed down. The green square comes in with the pull; past halfway its corners round, and at the point where
+     letting go refreshes it's a circle, the same size, and it presses and stretches once (with a light haptic where
+     the browser allows). Let go: the circle becomes the mark, the parts nearest the eye first, the slit in the tail cut
+     in last, and the eye opens; then the eye pulses a little for as long as the loading lasts. Loaded: the eye closes,
+     the mark draws back into the circle and the square, and the square goes as the feed settles back. Let go before
+     the point, and it all goes back the way it came. The shapes are mark.js, the same as the icon alone v4.
+     The real mark, logo/logomark.svg, in the green, the kit's #C8FF8A, 38 pt wide over the feed, as in v2.
+     It plays by itself until you touch it; ?demo=0 to stop that. ?load=<ms> sets how long the loading lasts (2800).
+     Drag the feed down from the top, or pull with a trackpad. The posts are the kit's, from The Dance and Tarantula.
+     v2, the three loops on the mark (Swims, Two, Wakes), is pull-2.html, as it was. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<style>
+  #feed { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .pr-mark { position: absolute; left: 50%; top: 92px; width: 46px; height: 46px; margin: -23px 0 0 -23px; z-index: 1; pointer-events: none; overflow: visible; }
+  .pr-mark path { fill: var(--gc-green); }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s">
+  <svg class="pr-mark" viewBox="-320 -320 640 640" aria-hidden="true">
+    <defs>
+      <mask id="eye" maskUnits="userSpaceOnUse" x="-900" y="-900" width="1800" height="1800"><rect x="-900" y="-900" width="1800" height="1800" fill="#fff"/><circle id="pl" cx="0" cy="0" r="0" fill="#000"/></mask>
+    </defs>
+    <g id="g" opacity="0"><path id="pb" mask="url(#eye)" d=""/></g>
+  </svg>
+</main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script src="mark-5.js"></script>
+<script>
+const q = new URLSearchParams(location.search), LOAD = +(q.get('load') || 3200);
+const screen = document.getElementById('s');
+const feed = GC.feed(screen, [GC.posts.dance, GC.posts.tarantula].map((p) => Object.assign({}, p, { href: null })));
+const g = document.getElementById('g'), pb = document.getElementById('pb'), pl = document.getElementById('pl');
+const { inout, clamp } = MARK;
+const ARM = 80, HOLD = 80, GROW = 1200;
+const out = (t) => 1 - Math.pow(1 - clamp(t), 3);
+const rubber = (x) => (1 - 1 / (x * .55 / 380 + 1)) * 380;
+// one moment: the outline and the eye (mark-5.js gives both, in the frame's units), how much it shows, its scale
+const put = (m, op = 1, sc = 1) => {
+  pb.setAttribute('d', MARK.d(m.pts));
+  pl.setAttribute('cx', m.eye.x.toFixed(2)); pl.setAttribute('cy', m.eye.y.toFixed(2)); pl.setAttribute('r', Math.max(0, m.eye.r).toFixed(2));
+  g.setAttribute('opacity', clamp(op).toFixed(3)); g.setAttribute('transform', `scale(${sc.toFixed(3)})`);
+};
+
+// ── what the mark is at any moment follows the state: the pull, the loading, the leaving
+let st = 'idle', raw = 0, vis = 0, armed = false, t0 = 0, leaveAt = 0, r0 = MARK.ER, y0 = 0, wheelT = null, READY = false;
+const render = (now) => {
+  if (st === 'pulling' || st === 'back') {
+    const p = clamp(vis / ARM);
+    put(MARK.sq((p - .45) / .55), p * 2.5, .6 + .4 * out(p / .45)); // the square comes in, then rounds, its give in the rounding
+  } else if (st === 'loading') {
+    const t = now - t0;
+    if (t < GROW) put(MARK.grow(t / GROW));                          // the circle is the head; the rest grows out of it
+    else put(MARK.rest(MARK.pulse(t - GROW)));                       // loading: the eye pulses, as long as it lasts
+  } else if (st === 'leaving') {
+    const t = now - leaveAt;
+    if (t < 200) put(MARK.rest(r0 * (1 - inout(t / 200))));          // the eye closes
+    else if (t < 860) put(MARK.back((t - 200) / 660));              // the mark, back into the circle and the square
+    else { const k = clamp((t - 860) / 380); put(MARK.sq(0), 1 - k, 1 - .4 * out(k)); } // and it goes
+  }
+  if (st !== 'idle') requestAnimationFrame(render);
+};
+const go = (state) => { const was = st; st = state; if (was === 'idle' && state !== 'idle') requestAnimationFrame(render); };
+
+// ── the pull: the feed follows the hand from the top, and lets go
+const setVis = (v) => { vis = v; feed.style.transform = v ? `translateY(${v.toFixed(2)}px)` : ''; };
+const buzz = () => { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.isActive) navigator.vibrate(8); };
+const start = (y) => { if (st !== 'idle' || feed.scrollTop > 0 || !READY) return false; go('pulling'); y0 = y; raw = 0; armed = false; return true; };
+const move = (y) => {
+  if (st !== 'pulling') return;
+  raw = Math.max(0, y - y0); setVis(rubber(raw));
+  const p = clamp(vis / ARM);
+  if (p >= 1 && !armed) { armed = true; buzz(); } else if (p < .9) armed = false;
+};
+const tween = (from, to, ms, ease, each) => new Promise((ok) => { const s = performance.now(); const f = (n) => { const k = clamp((n - s) / ms); each(from + (to - from) * ease(k), k); if (k < 1) requestAnimationFrame(f); else ok(); }; requestAnimationFrame(f); });
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const end = async () => {
+  if (st !== 'pulling') return;
+  if (!armed) { st = 'back'; await tween(vis, 0, 320, out, setVis); st = 'idle'; g.setAttribute('opacity', 0); return; }
+  t0 = performance.now(); st = 'loading';
+  tween(vis, HOLD, 260, out, setVis);
+  // the loading lasts LOAD; the mark is always whole, and has pulsed once, before it goes
+  await sleep(Math.max(LOAD, GROW + MARK.PULSE.ms));
+  r0 = MARK.pulse(performance.now() - t0 - GROW); leaveAt = performance.now(); st = 'leaving';
+  await sleep(860);
+  await tween(vis, 0, 380, out, setVis);
+  st = 'idle'; g.setAttribute('opacity', 0);
+};
+feed.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' || e.button) return; if (start(e.clientY)) feed.setPointerCapture(e.pointerId); });
+feed.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') move(e.clientY); });
+feed.addEventListener('pointerup', (e) => { if (e.pointerType !== 'touch') end(); });
+feed.addEventListener('touchstart', (e) => { start(e.touches[0].clientY); }, { passive: true });
+feed.addEventListener('touchmove', (e) => { if (st === 'pulling' && e.touches[0].clientY > y0) { e.preventDefault(); move(e.touches[0].clientY); } }, { passive: false });
+feed.addEventListener('touchend', end);
+feed.addEventListener('wheel', (e) => {
+  if (feed.scrollTop > 0 || e.deltaY >= 0 && st !== 'pulling') return;
+  if (st === 'idle') start(0);
+  if (st !== 'pulling') return;
+  e.preventDefault(); move(Math.max(0, raw - e.deltaY));
+  clearTimeout(wheelT); wheelT = setTimeout(end, 160);
+}, { passive: false });
+
+// ── it plays by itself until a hand takes over
+MARK.load('../../logo/logomark.svg').then(() => {
+  READY = true;
+  DEMO.loop(async () => {
+    DEMO.at(200, 300); await DEMO.sleep(260); DEMO.down(); start(300);
+    await DEMO.move(200, 540, 900, (x, y) => move(y));
+    await DEMO.sleep(420); DEMO.up(); DEMO.hide(); end();
+    await DEMO.sleep(Math.max(LOAD, GROW + MARK.PULSE.ms) + 1500);
+  }, 1400, 7700);
+});
+</script>
+</body>
+</html>

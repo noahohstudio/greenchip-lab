@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Messages · as it is</title>
+<!-- Activity, on Messages, in the TestFlight build, Dec 11 (IMG_0163). Live: tap Kyle to open the chat. The search
+     field takes typing and filters the rows. Feedback and Notifications aren't in the screenshots yet. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+</head>
+<body>
+<main class="gc-screen">
+  <div data-gc="status" data-time="5:47"></div>
+  <div class="gc-tabs"><span class="gc-tab">Feedback</span><span class="gc-tab on">Messages</span><span class="gc-tab">Notifications</span></div>
+  <div class="gc-scroll" style="top:105px">
+    <div style="padding:12px var(--gc-edge) 0">
+      <label class="gc-search"><i data-gc-icon="find"></i><input id="find" placeholder="Search messages" autocomplete="off"></label>
+      <div class="gc-rows" id="rows">
+        <div class="gc-row" data-who="stan"><span class="gc-face gc-face--40 gc-face--blank"></span><div><span class="gc-row__name">Stan Wiechers</span><span class="gc-row__last">Hi</span></div></div>
+        <div class="gc-row" data-who="stan"><span class="gc-face gc-face--40" style="background:#E5E5E5"></span><div><span class="gc-row__name">Stan Wiechers</span><span class="gc-row__last">Testing messages</span></div></div>
+        <a class="gc-row" href="chat.html" data-who="kyle"><img class="gc-face gc-face--40" src="../../kit/img/face-km.svg" alt=""><div><span class="gc-row__name">Kyle Morais</span><span class="gc-row__last">Testing messages</span></div></a>
+      </div>
+    </div>
+  </div>
+  <nav data-gc="nav" data-on="activity" data-dot="activity"></nav>
+</main>
+<script src="../../kit/screen.js"></script>
+<script>
+  document.getElementById('find').addEventListener('input', (e) => {
+    const t = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#rows .gc-row').forEach((r) => { r.style.display = !t || r.textContent.toLowerCase().includes(t) ? '' : 'none'; });
+  });
+</script>
+</body>
+</html>

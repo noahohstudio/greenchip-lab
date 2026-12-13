@@ -1,0 +1,51 @@
+/* 09, Tags, v3: tags-2.css as it was; v3 adds Series in tags-3.js and needs nothing new here. Versioned so v2 stays as it was. */
+/* 09, Tags: the pills, one piece (tags.js). Set from the kit's pill (.gc-pill: 13, a 1 pt outline, fully round), regular
+   weight rather than Connect's bold, since a tag says what a work is, it doesn't act. */
+
+/* to pick: every preset, off as a grey outline, on in off-white with dark words */
+.tg-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg { height: 28px; padding: 0 11px; border-radius: 14px; border: 1px solid #5C5C5C; color: #C5C5C5; font-size: 13px; line-height: 26px; letter-spacing: -0.03em; white-space: nowrap;
+  transition: background-color .18s linear, border-color .18s linear, color .18s linear; }
+.tg.is-on { background: var(--gc-off-white); border-color: var(--gc-off-white); color: var(--gc-off-black); }
+.tg:active { opacity: .8; }
+
+/* on a work. A: small pills under the caption; B: on the work's foot, solid, never see-through; C: words after the time */
+.tg-on-a { display: flex; gap: 5px; margin-top: 9px; }
+.tg-on-a span, .tg-on-b span { height: 22px; padding: 0 8px; border-radius: 11px; font-size: 12px; line-height: 20px; letter-spacing: -0.02em; white-space: nowrap; }
+.tg-on-a span { border: 1px solid #4A4A4A; color: #BDBDBD; }
+.tg-on-b { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; z-index: 2; }
+.tg-on-b span { background: var(--gc-off-black); border: 1px solid var(--gc-off-black); color: var(--gc-off-white); }
+.tg-on-c { font-size: 13px; letter-spacing: -0.044em; color: var(--gc-off-white); margin-left: 8px; }
+.tg-on-c + .tg-on-c { margin-left: 6px; }
+
+/* to filter an artist's works: All, then the tags they use; the one you're on in off-white */
+.tg-filter { display: flex; gap: 6px; padding: 0 var(--gc-edge); margin: -14px 0 24px; }
+.tg-filter .tg { height: 26px; line-height: 24px; padding: 0 10px; }
+/* C: the filter as words, as the build's tabs are */
+.tg-filter--words { gap: 18px; margin: -16px 0 22px; }
+.tg-filter--words .tg { height: auto; padding: 0; border: 0; border-radius: 0; background: none; font-size: 16px; line-height: 20px; color: var(--gc-text-grey); }
+.tg-filter--words .tg.is-on { background: none; color: var(--gc-off-white); }
+
+/* v2, from Noah's note of Dec 12 on v1: "for the edge case that there are multiple tag filters, more than say 4, lets have
+   a "more" pill for more filters. Maybe this is a simple overlay?" The row keeps All and the first tags that fit, four at
+   most; More takes the rest and opens them on a sheet. A tag chosen there takes More's place in the row, on, until you
+   choose another. */
+.tg-filter { flex-wrap: nowrap; }
+.tg-more { display: inline-flex; align-items: center; gap: 5px; }
+.tg-more svg { flex: none; }
+.tg-more span { transition: opacity .14s linear; }
+.tg-more.is-swap span { opacity: 0; }
+.tg-filter .tg[hidden] { display: none; }
+
+/* the sheet, as the upload page's: the ground dimmed, #232323 from the foot, square corners; it fills once it's up and
+   empties before it goes */
+.tg-back { position: absolute; inset: 0; z-index: 69; background: #000; opacity: 0; transition: opacity .26s linear; }
+.tg-back.is-in { opacity: .55; }
+.tg-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 70; background: #232323; opacity: 0; transform: translateY(6px);
+  transition: opacity .24s linear, transform .3s cubic-bezier(.25, .8, .3, 1); }
+.tg-sheet.is-in { opacity: 1; transform: none; }
+.tg-sheet .grab { width: 36px; height: 5px; border-radius: 3px; background: #4A4A4A; margin: 8px auto 0; }
+.tg-sheet .inner { padding: 18px var(--gc-edge) 46px; opacity: 0; transition: opacity .16s linear; }
+.tg-sheet.is-filled .inner { opacity: 1; }
+.tg-sheet h2 { margin: 0 0 16px; font-size: 18px; line-height: 22px; letter-spacing: -0.03em; }
+.tg-sheet .tg-pick { gap: 8px; }

@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Connect, v8</title>
+<!-- 03, Connect, v8, the final: v7 with the newest Send, nothing else changed. Noah, Dec 13, in chat:
+     "Can we make sure for all instances where there's like the send button and then the check mark, we have the
+     updated send that morphs into the check a little bit, you know, slower, and then inverts the colors? I know we
+     worked on that and built it, but it's showing for not, it's not showing for some of the screens such as, you
+     know, v7 for connect. Let's just make sure those types of things are taken care of."
+     Send is 01-share/go-2.js, Where it goes v8's to the value: the press to .95, the bump to 1.03, the 760 ms turn on
+     cubic-bezier(.45, 0, .2, 1), and the invert, the circle off-white to the chat's grey and the mark near-black to
+     off-white. The sheet closes 1.25 s after the tap (v7: .95 s), so the turn lands first.
+     Connect, v7, the final: v6 A, quieter and shorter. Noah, Dec 13, on the desk, on v6 A: "Nice. Let's make the
+     picture shaking a little bit more subtle, and the actual duration of green being on the screen just a little bit less
+     as well. But then after that, I think this is ready to go. It looks pretty good."
+     The photo swells 2% under the green (v6: 4%). Each edge crosses in 540 ms (v6: 600), the bottom 290 ms behind, still
+     just after the top's top speed, so the green is on the picture for 830 ms (v6: 950). One version; ?r is ignored.
+     Connect, v6: v5 A, faster, and grander two ways. Noah, Dec 13, on the desk, on v5 A: "Looks really good. I think
+     it could be a little bit faster and maybe a little grander. I don't know what that means, but looks pretty good for
+     now."
+     Still the kit's green, solid, inside the cover only, at 14 degrees, on v5's curve (cubic-bezier(.76, 0, .24, 1)).
+       ?r=a  The picture swells. Each edge crosses in 600 ms (v5: 720), the bottom 350 ms behind, just after the top's
+             top speed, so 950 ms in all (v5: 1140). Under the green the photo grows 4% and settles back, inside its
+             frame, so the moment has some weight.
+       ?r=b  The green holds. Each edge crosses in 480 ms; the bottom waits until the top is off the picture, and 80 ms
+             more, so the whole picture is green for a beat before the green lifts off upward. 1.04 s in all.
+     Connect, v5: v4's band, slower to start and to stop, its bottom later. Noah, Dec 13, on the desk, on v4: "This
+     looks good. I don't know why though, it seems like with the bar there's like a thinner gray line that also follows it.
+     Maybe that's just my eye, but that's to say I think this could take a little longer. The speed is fine. I think there
+     could be a little bit more ease coming in and going out again. But like I said, the bottom of the green rectangle
+     should be a little bit staggered so it follows the top one a little after it goes and reaches the peak of its
+     speed. So yeah, try that. I think it could be thicker for that reason, or I think it would just happen automatically
+     if we did that."
+     The band is still the kit's green, solid, inside the cover only, cut at 14 degrees. Each edge now crosses in 720 ms
+     on a stronger in-and-out curve (cubic-bezier(.76, 0, .24, 1)), so it starts and stops slower and its top speed is
+     v4's. The two edges are two moves, the bottom's delayed:
+       ?r=a  As asked. The bottom sets off 420 ms in, just after the top passes its top speed (360 ms). The cover goes
+             almost all green for a moment, then the green wipes off upward. 1.14 s in all.
+       ?r=b  Sooner, to compare. The bottom sets off 150 ms in, as the top gathers speed, so the band is about 300 pt at
+             its widest, three times v4's, and never covers the whole picture. 870 ms in all.
+     The grey line: no still frame shows one, so it came with the motion. v4 redrew the band's outline every frame
+     (an animated clip-path, drawn on the page's main thread), which can drop frames and leave a ghost of the last
+     position; v5 moves the band and its two edges by transforms, which the phone's compositor runs. A bright band on
+     a dark photo can also leave an afterimage in the eye. The prompt to say hello now waits for the band to clear.
+     Connect, v4: v3 A's line, inside the cover only, chunky and diagonal, its top and bottom staggered. Noah, Dec 12,
+     on the desk, on v3: "line should only appear within the picture frame, nowhere else on the profile, and be much
+     chunkier. Also, the shape should be diagonal, and the top of the rectangle should swipe up first, followed closely
+     by the bottom of the rectangle, but staggered, so that there is a period of time where the rectangle grows in width"
+     As the green lands on the pill, a band of the green crosses the cover photo, and only the cover, from its foot to its
+     top. It's cut on a diagonal, rising to the right (about 14 degrees). Its top edge sets off first and the bottom
+     follows 40 ms behind on the same curve, so the band opens to about 110 pt at its fastest and closes again as it
+     leaves at the top, in 600 ms all told.
+       ?r=a  Solid, the kit's green.
+       ?r=b  Multiplied with the photo, as v3 B: the photo's whites go green as it passes, its blacks stay black.
+     The swipe across the frame is Noah's ask; it stays inside the picture.
+     Connect, v3: v2 B's tap, and a bar of green over Mason's profile. Noah, Dec 12, on the desk, on v2 B:
+     "this is the best, perhaps a bar of green slides over the users profile too? Quickly, just to show interaction with the artist"
+     The tap is v2 B's in every rendition: the pill sinks under the finger, comes back a touch past its size and
+     settles, the green fades in and "Connected" rises 3 px. As the green lands, the bar goes over the profile, once:
+       ?r=a  A line. A 3 pt bar of the green runs up the profile from the pill to the top of the cover, in 420 ms.
+       ?r=b  A band. A band of the green, as tall as the cover, crosses it from left to right in 480 ms; it multiplies
+             with the photo, so the photo's whites go green and its blacks stay black as it passes.
+       ?r=c  In place. The cover takes the green the same way, all at once, and lets it go, in 700 ms. Nothing moves.
+     A and B move across the screen, as the note asks; that goes against "don't slide elements across the screen"
+     (Noah, Dec 6, on the lab desk). C keeps to it. While the bar shows, the pill's green and the bar's are two
+     greens on the screen for a moment. Then v1 A's prompt to say hello, as in v2.
+     Connect, v2: the tap itself. Noah, Dec 12, on the desk, on v1 A:
+     "this looks good, but we also just need an interaction when clicking the button - what reacts? I'm curious to explore what things can slightly change color, what things can move slightly, what could feel rewarding?"
+     So v2 is the moment you tap Connect, three ways, one for each of Noah's questions; what follows is v1's (A, the
+     prompt to say hello, unless ?then=b or ?then=c). Each keeps the pill where it is; it only widens to "Connected",
+     which moves Message aside by the difference, as the build's layout does.
+       ?r=a  Colour. The green fills the pill from where your finger was, out to its edges, and the word turns dark as
+             the green reaches it. A light haptic.
+       ?r=b  Movement. The pill sinks a little under your finger, comes back a touch past its size and settles; the
+             green fades in and "Connected" rises 3 px into place. A light haptic.
+       ?r=c  Reward. The green comes in, and inside the pill your face and theirs come together from either side and
+             overlap, and stay there while you're connected; a ring of the green leaves the pill once and fades. Two
+             light taps of haptic. The faces are Noah's and Mason's from the build.
+     Tap Connected to undo: it goes back quietly. 
+     Connect, v1, on an artist's profile. Noah, Dec 12, in chat: "lets start on connect in the code-first session, on
+     an artists profile. Whats the interaction that happens when i want to connect with someone?" From the call of Dec 11
+     (01:01 to 01:39): today you press Connect, it turns to Connected in green, and nothing follows. "I wonder what
+     happens when you connect with someone? Is there a prompt that pops up that encourages you to... like open a dialogue
+     with them" (01:11 to 01:20), then a line the recording garbles, "Or is it encouraging you to share your [?] with
+     them?" (01:23), and "just taking other ways to further elevate that experience" (01:28).
+     The press is the same in all three: Connect turns to Connected where it is, the green fading in, with a light
+     haptic where the browser allows one. What follows it:
+       ?r=a  Say hello. Once Connected has settled, a prompt comes up from the foot, as Where it goes does: you're
+             connected, and a note to start the dialogue, with the circle Send of Where it goes v6 (01-share/go.js).
+       ?r=b  Over their work. The same prompt, opened on their newest work, so the dialogue starts on something they
+             made: the work, its title and the artist, as a work sent to you in your inbox reads, and the note under it.
+       ?r=c  In place. No prompt: Message, beside Connected, wakes to off-white, and a line under the name asks you
+             to say hello. Message is the build's own, so it goes where it goes now.
+     Tap Connected to undo, as the build does; anything that followed goes with it. It plays by itself until you touch
+     it; ?demo=0 to stop that. Example words: "You and Mason are connected", "Start a dialogue", "Say hello",
+     "What do you see in it?", "Connected. Say hello?", and both notes the ghost types. `[?]` Whether the prompt shows
+     every time you connect, or only the first time. `[?]` The garbled line at 01:23: if it's "share your work with
+     them", that's a fourth way, not built. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+<style>
+  /* the press: the green fades in where it is, and the word changes there */
+  .gc-pill { transition: background-color .22s linear, border-color .22s linear, color .22s linear; }
+  /* v2: the pill widens to its word, and everything in it stays inside it */
+  #connect { position: relative; box-sizing: border-box; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    transition: width .26s cubic-bezier(.25, .8, .3, 1), background-color .22s linear, border-color .22s linear, color .22s linear; }
+  #connect .w { display: block; }
+  /* A: the green, filling from the finger, with the word in the dark on it */
+  .cn-fill { position: absolute; inset: -1px; border-radius: 12.5px; background: var(--gc-green); color: var(--gc-off-black); display: grid; place-items: center; }
+  /* C: the two of you, in the pill, and a ring of the green that leaves it once */
+  #connect.has-meet { overflow: visible; padding-left: 3px; }
+  .cn-meet { display: flex; }
+  .cn-meet img { width: 17px; height: 17px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1px var(--gc-green); }
+  .cn-meet img + img { margin-left: -6px; }
+  /* v3: the bar of green over the profile */
+  /* v5: the band, inside the cover's frame only, moved by transforms. .cn-r is the band's own frame, turned 14 degrees;
+     .cn-clip moves with the bottom edge and hides what's below it; .cn-band moves with the top edge (translate) less
+     the bottom's move (transform), so what shows is what lies between the two edges. */
+  .cn-cov { width: 402px; height: 430px; overflow: hidden; }
+  .cn-cov .gc-cover { display: block; transform-origin: 50% 55%; }
+  .cn-frame { position: absolute; z-index: 2; left: 0; top: 0; width: 402px; height: 430px; overflow: hidden; pointer-events: none; }
+  .cn-r { position: absolute; left: 201px; top: 215px; width: 0; height: 0; transform: rotate(-14deg); }
+  .cn-clip { position: absolute; left: -500px; top: -1200px; width: 1000px; height: 1200px; overflow: hidden; will-change: transform; }
+  .cn-band { position: absolute; left: 0; top: 1200px; width: 1000px; height: 1200px; background: var(--gc-green); will-change: transform, translate; }
+  .cn-ring { position: absolute; inset: -1px; border-radius: 12.5px; border: 1px solid var(--gc-green); pointer-events: none; }
+  .gc-profile__top { position: relative; }
+
+  /* ── A and B: the prompt, set as Where it goes is: square corners, #232323, the ground dimmed to .55 */
+  .cn-back { position: absolute; inset: 0; z-index: 69; background: #000; opacity: 0; transition: opacity .26s linear; }
+  .cn-back.is-in { opacity: .55; }
+  .cn { position: absolute; left: 0; right: 0; bottom: 0; z-index: 70; background: #232323; opacity: 0; transform: translateY(6px);
+    transition: opacity .24s linear, transform .3s cubic-bezier(.25, .8, .3, 1); }
+  .cn.is-in { opacity: 1; transform: none; }
+  .cn-grab { width: 36px; height: 5px; border-radius: 3px; background: #4A4A4A; margin: 8px auto 0; }
+  /* what's on it fills once it's up, and empties before it goes */
+  .cn-in { padding: 20px var(--gc-edge) 40px; opacity: 0; transition: opacity .16s linear; }
+  .cn.is-filled .cn-in { opacity: 1; }
+  .cn-title { font-weight: 700; font-size: 18px; line-height: 22px; letter-spacing: -0.03em; }
+  .cn-line { margin-top: 3px; font-size: 15px; line-height: 19px; letter-spacing: -0.037em; color: var(--gc-grey-2); }
+  /* B: their newest work, as the inbox sets a work sent to you: the work, its title, the artist */
+  .cn-work { display: flex; gap: 12px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gc-divider-form); }
+  .cn-work img { width: 52px; height: 69px; object-fit: cover; flex: none; }
+  .cn-work b { display: block; font-size: 16px; line-height: 19px; letter-spacing: -0.035em; }
+  .cn-work span { display: block; font-size: 13px; line-height: 16px; letter-spacing: -0.044em; color: var(--gc-grey-2); margin-top: 2px; }
+  .cn-foot { display: flex; gap: 10px; margin-top: 22px; }
+  .cn-note { flex: 1; min-width: 0; height: 40px; }
+  /* Send, the circle of Where it goes v6: the chat's grey until there's something to send, then off-white */
+  .go { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--gc-send); color: var(--gc-grey-2); transition: background-color .16s linear, color .16s linear; }
+  .go.is-ready { background: var(--gc-off-white); color: var(--gc-off-black); }
+  .go__ico { display: block; transform-origin: 50% 50%; }
+
+  /* ── C: in place. Message wakes, and a line under the name */
+  .gc-pill#message { transition: background-color .3s linear, color .3s linear; }
+  .gc-pill#message.is-awake { background: var(--gc-off-white); color: var(--gc-off-black); }
+  .cn-hello { position: absolute; left: var(--gc-edge); top: 46px; font-size: 13px; line-height: 16px; letter-spacing: -0.044em; color: var(--gc-grey-2); opacity: 0; transition: opacity .3s linear; }
+  .cn-hello.is-in { opacity: 1; }
+</style>
+</head>
+<body>
+<main class="gc-screen" id="s">
+  <div data-gc="status" data-time="5:48"></div>
+  <div class="gc-scroll">
+    <img class="gc-cover" src="../../kit/img/stand-in-3.jpg" alt="Mason Webb">
+    <div class="gc-profile__top">
+      <div class="gc-profile__name">Mason Webb</div>
+      <div class="gc-pills"><button class="gc-pill" id="message">Message</button><button class="gc-pill" id="connect" aria-pressed="false"><span class="w">Connect</span></button></div>
+      <div class="cn-hello" aria-live="polite">Connected. Say hello?</div>
+    </div>
+    <p class="gc-profile__bio">Mason Webb,&nbsp; B.1994 Grew up in both Carefree,<br>Arizona and Atlanta, Georgia, two regions with<br>distinct topographies, cultural traditions, and hi<span class="gc-cut">...</span><br><span class="gc-profile__more">more</span></p>
+    <div class="gc-profile__rule"></div>
+    <div class="gc-profile__works">Works</div>
+    <div id="works"></div>
+    <div style="height:140px"></div>
+  </div>
+  <nav data-gc="nav" data-on="home"></nav>
+</main>
+<script src="../../kit/screen.js"></script>
+<script src="../../kit/demo.js"></script>
+<script src="../00-as-is/content.js"></script>
+<script src="../01-share/go-2.js"></script>
+<script>
+const q = new URLSearchParams(location.search), R = 'b', BAR = 'a', THEN = (q.get('then') || 'a').toLowerCase();
+const screen = document.getElementById('s');
+const works = [GC.posts.dance, GC.posts.tarantula].map((p) => Object.assign({}, p, { href: null }));
+document.getElementById('works').innerHTML = works.map(GC.post).join('');
+const c = document.getElementById('connect'), msg = document.getElementById('message'), hello = document.querySelector('.cn-hello');
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const buzz = () => { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.isActive) navigator.vibrate(10); };
+
+// ── the prompt (A and B)
+let up = null;
+const W = GC.posts.dance;
+const open = () => {
+  if (up) return;
+  const back = document.createElement('div'); back.className = 'cn-back';
+  const sh = document.createElement('div'); sh.className = 'cn';
+  sh.innerHTML = `<div class="cn-grab"></div><div class="cn-in">
+      <div class="cn-title">You and Mason are connected</div>
+      <div class="cn-line">${THEN === 'b' ? 'Start a dialogue on their newest work.' : 'Start a dialogue.'}</div>
+      ${THEN === 'b' ? `<div class="cn-work"><img src="${W.work}" alt=""><div><b>${W.title}</b><span>${W.who}, ${W.time}</span></div></div>` : ''}
+      <div class="cn-foot"><label class="gc-search cn-note"><input placeholder="${THEN === 'b' ? 'What do you see in it?' : 'Say hello'}" autocomplete="off"></label>
+        <button class="go" aria-label="Send" disabled>${GO.html()}</button></div></div>`;
+  screen.append(back, sh);
+  const inp = sh.querySelector('input'), go = sh.querySelector('.go');
+  inp.addEventListener('input', () => { const on = !!inp.value.trim(); go.disabled = !on; go.classList.toggle('is-ready', on); });
+  GO.wire(go);
+  go.addEventListener('click', () => { if (go.disabled || go.classList.contains('is-sent')) return; GO.sent(go); setTimeout(close, 1250); });
+  back.onclick = () => close();
+  requestAnimationFrame(() => requestAnimationFrame(() => { back.classList.add('is-in'); sh.classList.add('is-in'); }));
+  setTimeout(() => sh.classList.add('is-filled'), 220);
+  up = { back, sh, inp, go };
+};
+// a sheet empties before it closes
+const close = (now) => {
+  if (!up) return;
+  const { back, sh } = up; up = null;
+  if (now) { back.remove(); sh.remove(); return; }
+  sh.classList.remove('is-filled');
+  setTimeout(() => { back.classList.remove('is-in'); sh.classList.remove('is-in'); }, 150);
+  setTimeout(() => { back.remove(); sh.remove(); }, 480);
+};
+
+// ── connect: the tap, then what follows it
+let follow = null, sinking = null;
+const EASE = 'cubic-bezier(.25, .8, .3, 1)';
+const on = () => c.getAttribute('aria-pressed') === 'true';
+const haptic = (p) => { if (navigator.vibrate && navigator.userActivation && navigator.userActivation.isActive) navigator.vibrate(p); };
+const still = (fn) => { c.style.transition = 'none'; fn(); void c.offsetWidth; c.style.transition = ''; };
+// widen or narrow the pill to what's going in it, then let it size itself again
+const resize = (html, cls) => {
+  const w0 = c.getBoundingClientRect().width;
+  const probe = c.cloneNode(false); probe.removeAttribute('id'); probe.className = c.className + (cls ? ' ' + cls : '');
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:auto;box-sizing:border-box;display:inline-flex;gap:4px;align-items:center' + (cls === 'has-meet' ? ';padding-left:3px' : '');
+  probe.innerHTML = html; c.parentNode.append(probe); const w1 = probe.getBoundingClientRect().width; probe.remove();
+  still(() => { c.style.width = w0 + 'px'; });
+  c.style.width = w1 + 'px';
+  setTimeout(() => still(() => { c.style.width = ''; }), 300);
+  return { w0, w1 };
+};
+const word = (text, rise) => {
+  const old = c.querySelector('.w');
+  const put = () => { const w = document.createElement('span'); w.className = 'w'; w.textContent = text; if (old) old.replaceWith(w); else c.append(w);
+    w.animate(rise ? [{ opacity: 0, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }] : [{ opacity: 0 }, { opacity: 1 }], { duration: rise ? 240 : 160, easing: EASE }); };
+  if (old) old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: 'forwards' }).onfinish = put; else put();
+};
+const sink = () => { if (R !== 'b' || sinking) return; sinking = c.animate([{ transform: 'scale(1)' }, { transform: 'scale(.94)' }], { duration: 90, easing: 'ease-out', fill: 'forwards' }); };
+const connect = (pt) => {
+  pt = pt || { x: c.offsetWidth / 2, y: 12.5 };
+  if (R === 'a') {
+    haptic(10);
+    const { w0, w1 } = resize('<span class="w">Connected</span>'); word('Connected');
+    const f = document.createElement('span'); f.className = 'cn-fill'; f.innerHTML = '<span>Connected</span>'; c.append(f);
+    const fromRight = w0 - pt.x, rad = Math.hypot(Math.max(w1 - fromRight, fromRight), 13) + 2;
+    f.animate([{ clipPath: `circle(0px at calc(100% - ${fromRight}px) ${pt.y}px)` }, { clipPath: `circle(${rad}px at calc(100% - ${fromRight}px) ${pt.y}px)` }], { duration: 420, delay: 40, easing: 'cubic-bezier(.3, .7, .2, 1)', fill: 'backwards' })
+      .onfinish = () => { still(() => c.classList.add('gc-pill--on')); f.remove(); };
+  } else if (R === 'b') {
+    haptic(10);
+    if (sinking) { sinking.cancel(); sinking = null; }
+    c.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1.05)', offset: .4 }, { transform: 'scale(1)' }], { duration: 460, easing: 'cubic-bezier(.3, .7, .3, 1)' });
+    c.classList.add('gc-pill--on'); resize('<span class="w">Connected</span>'); word('Connected', true);
+  } else {
+    haptic([10, 60, 14]);
+    const P = GC.people, html = `<span class="cn-meet"><img src="${P.noah.img}" alt="You"><img src="${P.mason.img}" alt="Mason Webb"></span><span class="w">Connected</span>`;
+    c.classList.add('gc-pill--on'); resize(html, 'has-meet'); c.classList.add('has-meet');
+    const old = c.querySelector('.w'); old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 90, fill: 'forwards' }).onfinish = () => {
+      c.innerHTML = html;
+      const [you, them] = c.querySelectorAll('.cn-meet img');
+      you.animate([{ opacity: 0, transform: 'translateX(-5px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 60, easing: EASE, fill: 'backwards' });
+      them.animate([{ opacity: 0, transform: 'translateX(5px)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: 60, easing: EASE, fill: 'backwards' });
+      c.querySelector('.w').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'linear' });
+      const ring = document.createElement('span'); ring.className = 'cn-ring'; c.append(ring);
+      ring.animate([{ opacity: .9, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.32, 1.6)' }], { duration: 700, delay: 380, easing: 'cubic-bezier(.2, .6, .3, 1)', fill: 'both' }).onfinish = () => ring.remove();
+    };
+  }
+};
+const disconnect = (quiet) => {
+  if (sinking) { sinking.cancel(); sinking = null; }
+  const html = '<span class="w">Connect</span>';
+  if (quiet) { still(() => { c.classList.remove('gc-pill--on', 'has-meet'); c.style.width = ''; c.innerHTML = html; }); return; }
+  resize(html); c.classList.remove('gc-pill--on');
+  const meet = c.querySelector('.cn-meet');
+  if (meet) meet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
+  setTimeout(() => { c.classList.remove('has-meet'); c.innerHTML = ''; word('Connect'); }, meet ? 120 : 0);
+};
+// the cover sits in a frame of its own, so it can swell without leaving it
+const cover = document.querySelector('.gc-cover');
+{ const w = document.createElement('div'); w.className = 'cn-cov'; cover.replaceWith(w); w.append(cover); }
+// the band: once, over the cover, as the green lands. Two edges, each crossing on the same curve, the bottom later.
+const BT = 540, LAG = 290, BEZ = 'cubic-bezier(.76, 0, .24, 1)';
+const BL = (215 + 201 * Math.tan(14 * Math.PI / 180)) * Math.cos(14 * Math.PI / 180); // an edge just off the picture, in the band's frame
+const bar = () => {
+  const fr = document.createElement('div'); fr.className = 'cn-frame';
+  fr.innerHTML = '<div class="cn-r"><div class="cn-clip"><div class="cn-band"></div></div></div>';
+  document.querySelector('.gc-scroll').append(fr);
+  const clip = fr.querySelector('.cn-clip'), band = fr.querySelector('.cn-band');
+  const top = { duration: BT, easing: BEZ, fill: 'both' }, bot = { duration: BT, delay: LAG, easing: BEZ, fill: 'both' };
+  band.animate([{ translate: `0 ${BL}px` }, { translate: `0 ${-BL}px` }], top);
+  band.animate([{ transform: `translateY(${-BL}px)` }, { transform: `translateY(${BL}px)` }], bot);
+  clip.animate([{ transform: `translateY(${BL}px)` }, { transform: `translateY(${-BL}px)` }], bot).onfinish = () => fr.remove();
+  // A: the photo swells under the green, inside its frame, and settles as the green leaves
+  if (BAR !== 'b') cover.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.02)', offset: .45 }, { transform: 'scale(1)' }], { duration: BT + LAG, easing: 'cubic-bezier(.45, 0, .4, 1)' });
+};
+const set = (yes, quiet, pt) => {
+  c.setAttribute('aria-pressed', yes);
+  clearTimeout(follow);
+  if (!yes) { disconnect(quiet); close(quiet); msg.classList.remove('is-awake'); hello.classList.remove('is-in'); return; }
+  connect(pt);
+  if (!quiet) setTimeout(bar, 180);
+  // what follows waits for the tap to settle
+  follow = setTimeout(() => {
+    if (THEN === 'c') { msg.classList.add('is-awake'); hello.classList.add('is-in'); } else open();
+  }, quiet ? 950 : 180 + LAG + BT - 150);
+};
+c.addEventListener('pointerdown', () => { if (!on()) sink(); });
+c.addEventListener('pointerleave', () => { if (sinking) { sinking.reverse(); sinking = null; } });
+c.addEventListener('click', (e) => { const r = c.getBoundingClientRect(); set(!on(), false, e.detail ? { x: e.clientX - r.left, y: e.clientY - r.top } : null); });
+msg.addEventListener('click', () => { msg.classList.remove('is-awake'); hello.classList.remove('is-in'); });
+
+// ── it plays by itself until a hand takes over
+const at = (el) => { const r = el.getBoundingClientRect(), s = screen.getBoundingClientRect(); return { x: r.left - s.left + r.width / 2, y: r.top - s.top + r.height / 2 }; };
+const tapEl = async (el, fn) => { if (!el) return; const p = at(el); await DEMO.tap(p.x, p.y, fn || (() => el.click())); };
+const type = async (inp, text) => { for (let i = 0; i <= text.length; i++) { inp.value = text.slice(0, i); inp.dispatchEvent(new Event('input')); await DEMO.sleep(55); } };
+DEMO.onstop = () => {};
+DEMO.loop(async () => {
+  set(false, true);
+  await DEMO.sleep(600);
+  { const p = at(c); DEMO.at(p.x + 14, p.y + 2); await DEMO.sleep(300); DEMO.down(); sink(); await DEMO.sleep(150); DEMO.up(); const r = c.getBoundingClientRect(), s0 = screen.getBoundingClientRect(); set(true, false, { x: p.x + 14 - (r.left - s0.left), y: 14.5 }); await DEMO.sleep(160); DEMO.hide(); }
+  if (THEN === 'c') { await DEMO.sleep(2600); await tapEl(msg); await DEMO.sleep(1200); return; }
+  await DEMO.sleep(1750);
+  await tapEl(up.inp, () => {}); // no real focus, so the loop never takes the keyboard from the desk
+  await type(up.inp, THEN === 'b' ? 'The purple holds it together.' : 'Hi Mason, glad to be connected.');
+  await DEMO.sleep(500);
+  { const g = up.go; await tapEl(g, () => { g.dispatchEvent(new PointerEvent('pointerdown')); setTimeout(() => g.click(), 120); }); } await DEMO.sleep(2000);
+}, 1400, 9000);
+</script>
+</body>
+</html>

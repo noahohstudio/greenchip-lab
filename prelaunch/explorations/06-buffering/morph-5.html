@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pull to refresh, the icon alone, v5</title>
+<!-- 06, the pull to refresh icon alone, v5, the final. Noah, Dec 13, on the desk, on v4: "Almost there. Instead of
+     having the circle be the center of the icon, when we transform into the icon itself from the circle, let's have no
+     bounce on the circle and instead have the circle kind of become where the head of the icon is, where the dot is.
+     And then, you know, it grows this extension almost. That's the morph we're taking right now. And then as that
+     morphs, we have that circle within the hole within the icon kind of appear and then pulsate. Right now the
+     pulsating is a little bit strong, which is fine. I just think it could be a little bit, you know, slightly slower.
+     But yeah, looks really good. Let's have very little bounce with the circle. So like it can be there, but it should
+     be part of the, you know, the curve of the square turning into the circle, not a separate action, because when
+     it's a separate action, it feels a little bit sudden. So if we can integrate that into the actual transformation,
+     that would be good just to keep it fluid throughout."
+     A loop, without end: the green square rests; its corners round into the circle, the same size, swelling a touch as
+     they round and settling as it becomes the circle, one move; the circle is the head, and the rest of the mark grows
+     out of it to the right, the dip under it pinching in and the slit in the tail cut last, the whole easing left so
+     the mark ends centred; the eye appears as the morph ends and goes on into its pulse, slower than v4 (1.3 s a beat,
+     two beats here); then the eye closes and the mark goes back into the circle and the square. 6.3 s a loop. Large,
+     and under it at the size it would be over the feed. The shapes are mark-5.js, which Pull to refresh v4 and the
+     load screen use too. ?t=<ms> holds one moment; ?speed=.25 slows it. v4 is morph-4.html, as it was. -->
+<style>
+  html, body { margin: 0; height: 100%; background: #1A1A1A; overflow: hidden; }
+  body { display: grid; place-items: center; }
+  .big { width: 230px; height: 230px; }
+  .small { position: fixed; left: 50%; bottom: 44px; width: 46px; height: 46px; margin-left: -23px; }
+  svg { overflow: visible; display: block; }
+  .mk { fill: #C8FF8A; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <mask id="eye" maskUnits="userSpaceOnUse" x="-900" y="-900" width="1800" height="1800">
+      <rect x="-900" y="-900" width="1800" height="1800" fill="#fff"/>
+      <circle id="lid" cx="0" cy="0" r="0" fill="#000"/>
+    </mask>
+    <g id="mark"><path id="body" class="mk" mask="url(#eye)" d=""/></g>
+  </defs>
+</svg>
+<svg class="big" viewBox="-320 -320 640 640" aria-label="The greenchip mark"><use href="#mark"/></svg>
+<svg class="small" viewBox="-320 -320 640 640" aria-hidden="true"><use href="#mark"/></svg>
+<script src="mark-5.js"></script>
+<script>
+const q = new URLSearchParams(location.search), HOLD = q.has('t') ? +q.get('t') : null, SPEED = +(q.get('speed') || 1);
+const body = document.getElementById('body'), lid = document.getElementById('lid');
+const { inout } = MARK;
+const put = (g) => {
+  body.setAttribute('d', MARK.d(g.pts));
+  lid.setAttribute('cx', g.eye.x.toFixed(2)); lid.setAttribute('cy', g.eye.y.toFixed(2)); lid.setAttribute('r', Math.max(0, g.eye.r).toFixed(2));
+};
+const LOOP = 6300;
+const draw = (ms) => {
+  const t = ((ms % LOOP) + LOOP) % LOOP;
+  if (t < 500) return put(MARK.sq(0));                                   // the square, resting
+  if (t < 1150) return put(MARK.sq((t - 500) / 650));                     // its corners round into the circle, its give in the same move
+  if (t < 2350) return put(MARK.grow((t - 1150) / 1200));                 // the circle is the head; the rest grows out of it
+  if (t < 4950) return put(MARK.rest(MARK.pulse(t - 2350)));              // loading: the eye pulses, two beats
+  if (t < 5200) return put(MARK.rest(MARK.ER * (1 - inout((t - 4950) / 250)))); // the eye closes
+  return put(MARK.back((t - 5200) / 1100));                               // back into the circle, then the square
+};
+MARK.load('../../logo/logomark.svg').then(() => {
+  const t0 = performance.now();
+  const tick = (now) => { draw(HOLD !== null ? HOLD : (now - t0) * SPEED); if (HOLD === null) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=402, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Feed, The Dance · as it is</title>
+<!-- The feed in the TestFlight build, Dec 11 (IMG_0166; ?s=saved is IMG_0167). Live: scroll, and the post in the
+     middle of the screen comes up while the others dim; tap the bookmark to save. Mason's name opens his profile. -->
+<link rel="stylesheet" href="../../kit/screen.css">
+</head>
+<body>
+<main class="gc-screen">
+  <div data-gc="status" data-time="5:48"></div>
+  <div class="gc-scroll" id="feed">
+    <div style="height:117px"></div>
+    <div id="posts"></div>
+    <div style="height:320px"></div>
+  </div>
+  <nav data-gc="nav" data-on="home"></nav>
+</main>
+<script src="../../kit/screen.js"></script>
+<script src="content.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const dance = Object.assign({}, GC.posts.dance, { saved: q.get('s') === 'saved' });
+  document.getElementById('posts').innerHTML = GC.post(dance) + GC.post(GC.posts.tarantula);
+  GC.focusFeed(document.getElementById('feed'));
+</script>
+</body>
+</html>
