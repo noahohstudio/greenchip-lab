@@ -26,7 +26,7 @@ window.LIB = {
   commentsApi: 'https://script.google.com/macros/s/AKfycbxRR41Nba_80ZUZLQdtpoiSQLo3OqdhstVCCzaSvualmTkkT1gBn3CXBRlDpO97K_p6/exec',  // deployed Dec 1 from Noah's Google account
   lede: 'Pre-launch, from the TestFlight call with Kyle and Stan on Dec 11: the fixes of Dec 12, then share inside greenchip and save. Each is a working prototype: it plays on its own, and you can take over.',
   sections: [
-    { key: 'dec12', name: 'Pre-launch fixes, Dec 12', items: ['d12-hold', 'd12-send', 'd12-connect', 'd12-chats', 'd12-typing', 'd12-tags', 'd12-faces', 'd12-loading', 'd12-pull', 'd12-icon'] },
+    { key: 'dec12', name: 'Pre-launch fixes, Dec 12', items: ['d12-hold', 'd12-send', 'd12-connect', 'd12-typing', 'd12-tags', 'd12-faces', 'd12-loading', 'd12-pull', 'd12-icon'] },
     { key: 'share', name: 'Share inside greenchip', items: ['pl-hold', 'pl-send', 'pl-inbox'] },
     { key: 'save', name: 'Save', items: ['pl-save'] }
   ],
@@ -38,9 +38,9 @@ window.LIB = {
       beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/01-share/send-8.html?r=a'], dur: 0 }] },
     'd12-connect': { title: 'Connect', line: 'Connect on an artist\'s profile.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
       beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/03-connect/connect-8.html'], dur: 0 }] },
-    'd12-chats': { title: 'Chats', line: 'How a message arrives.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
-      beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/05-chats/chat-2.html?r=c'], dur: 0 }] },
-    'd12-typing': { title: 'Typing', line: 'When the other person is typing.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
+    // Chats is folded into Typing, which plays the same arrival and the dots (Noah, Dec 13, in chat: "it seems that chats
+    // and typing are basically the same thing, so let's just merge the two or just remove chats and keep typing.")
+    'd12-typing': { title: 'Typing', line: 'How a message arrives, and when the other person is typing.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
       beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/05-chats/typing.html?r=b'], dur: 0 }] },
     'd12-tags': { title: 'Tags', line: 'Tags on a work, and its series.', date: 'Dec 12', kind: 'set', live: true, cols: [''],
       beats: [{ name: '', cap: '', srcs: ['prelaunch/explorations/09-tags/tags-3.html?r=a'], dur: 0 }] },
