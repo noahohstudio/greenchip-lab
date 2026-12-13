@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261212e';
+  const VER = '20261212f';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -225,7 +225,9 @@
         // The next one loads while this one plays.
         if (beats.length > 1) frame(i, (j + 1) % beats.length);
       });
-      const cap = $('#cap'), put = () => { $('#tag').textContent = b.name; $('#capText').textContent = b.cap; cap.classList.remove('swap'); };
+      // The caption alone, no eyebrow over it (Noah, Dec 13, in chat, on Save's name over its caption: "No need for the
+      // eyebrow."). The beat's name still titles its phones and places its comments.
+      const cap = $('#cap'), put = () => { $('#tag').textContent = ''; $('#capText').textContent = b.cap; cap.classList.remove('swap'); };
       clearTimeout(capT);
       if (first || instant) put(); else { cap.classList.add('swap'); capT = setTimeout(put, 380); }
       comments.where(b.t0, b.name);
