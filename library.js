@@ -27,7 +27,7 @@ window.LIB = {
   lede: 'Pre-launch, from the TestFlight call with Kyle and Stan on Dec 11: the fixes of Dec 12, then share inside greenchip and save. Each is a working prototype: it plays on its own, and you can take over.',
   sections: [
     { key: 'dec12', name: 'Pre-launch fixes, Dec 12', items: ['d12-hold', 'd12-send', 'd12-connect', 'd12-typing', 'd12-tags', 'd12-faces', 'd12-loading', 'd12-pull', 'd12-icon'] },
-    { key: 'share', name: 'Share inside greenchip', items: ['pl-hold', 'pl-send', 'pl-inbox'] },
+    { key: 'share', name: 'Share inside greenchip', items: ['pl-inbox'] },
     { key: 'save', name: 'Save', items: ['pl-save'] }
   ],
   pieces: {
@@ -56,25 +56,9 @@ window.LIB = {
 
     // ---- Pre-launch, Dec 11: the finals Noah settled on the pre-launch desk, on the app as it is on TestFlight. Each is
     // the live page, playing with a ghost finger until someone touches it (live: true).
-    'pl-hold': {
-      title: 'Holding a post', line: 'Hold a work for Save, Share and More, round your finger.',
-      date: 'Dec 11', kind: 'set', live: true, cols: [''],
-      beats: [
-        { name: 'Holding a post', cap: 'Hold a work: it zooms a touch inside its frame, and Save, Share and More come up round your finger. Slide to one and let go. Share opens who it goes to.', srcs: ['prelaunch/explorations/01-share/hold-4.html'], dur: 0 }
-      ],
-      open: ['Save, Share and More are example words.'],
-      breaks: ['This phone takes touches: it is a working prototype.']
-    },
-    'pl-send': {
-      title: 'Where it goes', line: 'Share pulls up your people, no pictures, and a search that reaches everyone.',
-      date: 'Dec 11', kind: 'set', live: true, cols: [''],
-      beats: [
-        { name: 'Where it goes', cap: 'Share pulls up your top three under a search that reaches all your connections. Choose as many as you like, add a message, send. More goes out of greenchip.', srcs: ['prelaunch/explorations/01-share/send-4.html?r=a'], dur: 0 }
-      ],
-      open: ['Kyle Morais, Stan Wiechers and Mason Webb are as the app shows them; every name after them is an example.'],
-      breaks: ['This phone takes touches: it is a working prototype.',
-        'No profile pictures, on purpose (Noah, Dec 11: "having no profile pictures means that users really need to understand who they\'re sending it to").']
-    },
+    // Holding a post and Where it goes of Dec 11 are off: the Dec 12 versions cover them (Noah, Dec 13, in chat: "we've
+    // already built upgrades of these or things that already kind of cover them, so we can remove it. In your inbox though is
+    // important, so let's keep that.")
     'pl-inbox': {
       title: 'In your inbox', line: 'A work sent to you, as it is on the feed, in your messages.',
       date: 'Dec 11', kind: 'set', live: true, cols: ['Final', 'Edge case, long names'],
