@@ -6,7 +6,7 @@
 (function () {
   const L = window.LIB;
   // A version tag on every page the phones load, so a browser never keeps showing an old copy.
-  const VER = '20261212c';
+  const VER = '20261212d';
   const $ = (s, el = document) => el.querySelector(s);
   const root = document.documentElement;
   const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } };
@@ -288,16 +288,19 @@
         const h = hands[i];
         const hold = () => { fi = i; h.busy = true; clearTimeout(h.timer); const l = L(frames[i][at]); if (l) l.hold(); };
         const nudge = () => { hold(); if (!h.down.size) later(i); };
-        win.addEventListener('pointerdown', (e) => { h.down.add(e.pointerId); hold(); }, true);
-        const up = (e) => { if (h.down.delete(e.pointerId) && !h.down.size) later(i); };
+        // only a real hand counts: a page presses its own buttons with made-up pointer events, and taking one of those for a
+        // hand held the loop for good, its bar grey (Noah, Dec 13, in chat: "some of the loops just stop on their own near the
+        // end of them. The bars turn gray for them and they don't have a replay.")
+        win.addEventListener('pointerdown', (e) => { if (!e.isTrusted) return; h.down.add(e.pointerId); hold(); }, true);
+        const up = (e) => { if (!e.isTrusted) return; if (h.down.delete(e.pointerId) && !h.down.size) later(i); };
         win.addEventListener('pointerup', up, true); win.addEventListener('pointercancel', up, true);
         // a scroll (a trackpad, a wheel) and a key are a hand too
-        win.addEventListener('wheel', nudge, { capture: true, passive: true });
-        win.addEventListener('keydown', nudge, true);
+        win.addEventListener('wheel', (e) => { if (e.isTrusted) nudge(); }, { capture: true, passive: true });
+        win.addEventListener('keydown', (e) => { if (e.isTrusted) nudge(); }, true);
         // the pointer moving over a phone already in hand keeps it held: they may be reading what they opened
-        win.addEventListener('pointermove', () => { if (h.busy && !h.down.size) later(i); }, { capture: true, passive: true });
+        win.addEventListener('pointermove', (e) => { if (e.isTrusted && h.busy && !h.down.size) later(i); }, { capture: true, passive: true });
         // a note being written (Dialog): held for as long as the field has the cursor
-        win.addEventListener('focusin', (e) => { const t = e.target; if (t && t.matches && t.matches('input, textarea, [contenteditable]')) { h.down.add('field'); hold(); } }, true);
+        win.addEventListener('focusin', (e) => { if (!e.isTrusted) return; const t = e.target; if (t && t.matches && t.matches('input, textarea, [contenteditable]')) { h.down.add('field'); hold(); } }, true);
         const off = () => { if (h.down.delete('field') && !h.down.size) later(i); };
         win.addEventListener('focusout', off, true); win.addEventListener('blur', off);
         try {
