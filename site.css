@@ -142,7 +142,9 @@ main { height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-dire
 .device .btn.l { left: calc(-2.4px * var(--k)); }
 .device .btn.r { right: calc(-2.4px * var(--k)); background: linear-gradient(270deg, #1b222c, #455163 55%, #222a35); }
 .device .btn.cc { right: calc(-1.2px * var(--k)); width: calc(2px * var(--k)); background: linear-gradient(270deg, #07090d, #2a3340 60%, #0d1117); }
-.phone { position: relative; z-index: 1; border-radius: calc(55px * var(--k)); overflow: hidden; background: var(--gc-off-black); width: calc(402px * var(--k)); height: calc(874px * var(--k)); }
+/* clip-path too: a sheet that's moving is drawn on its own layer, which the rounded overflow alone let out past the corners (Dec 13) */
+.phone { position: relative; z-index: 1; border-radius: calc(55px * var(--k)); overflow: hidden; background: var(--gc-off-black); width: calc(402px * var(--k)); height: calc(874px * var(--k));
+  clip-path: inset(0 round calc(55px * var(--k))); isolation: isolate; }
 /* Nothing on a phone takes a touch or a scroll: the screens only play (Noah, Dec 1). */
 .phone iframe { pointer-events: none; }
 .phone > iframe, .phone > img, .phone > .blank { position: absolute; left: 0; top: 0; width: 402px; height: 874px; border: 0; transform: scale(var(--k)); transform-origin: 0 0; transition: opacity .6s var(--soft); background: var(--gc-off-black); }
